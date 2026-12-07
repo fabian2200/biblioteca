@@ -3,12 +3,15 @@ const { request } = require('@playwright/test');
 const path = require('path');
 const cuentas = require('./cuentas');
 
+// Con CORRECTOR_INTERNO=false /api/v1/corregir responde 404 a propósito (el cliente cae al servicio externo): no es un fallo.
+const ESPERADOS = [/^404 .*\/api\/v1\/corregir$/];
+
 /** Registra respuestas 4xx/5xx y errores de página para afirmar que no hay ninguno inesperado. */
 function vigilar(page, permitidos = []) {
     const fallos = [];
     page.on('response', r => {
         const url = r.url();
-        if (r.status() >= 400 && !permitidos.some(p => p.test(`${r.status()} ${url}`))) {
+        if (r.status() >= 400 && ![...ESPERADOS, ...permitidos].some(p => p.test(`${r.status()} ${url}`))) {
             fallos.push(`${r.status()} ${url}`);
         }
     });

@@ -4,7 +4,7 @@
         "dev": "vite",
         "build": "node scripts/empaquetar-tema.mjs && vite build",
         "e2e": "playwright test",
-        "test:js": "node --test tests/JS/sanear.test.mjs",
+        "test:js": "node --test tests/JS/sanear.test.mjs tests/JS/corrector.test.mjs",
         "predev": "node scripts/empaquetar-tema.mjs"
     },
     "devDependencies": {

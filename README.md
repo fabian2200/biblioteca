@@ -41,6 +41,8 @@ php artisan serve    # http://127.0.0.1:8000
 | `VITE_API_URL` | Host de la API para el frontend; vacío = mismo origen que la página | vacío |
 | `VITE_IA_URL` | Servicio de IA local (Ollama) | `http://localhost:11434` |
 | `VITE_CORRECTOR_URL` | Servicio corrector de texto | `http://192.168.1.80:9000` |
+| `BUSQUEDA_MODERNA` | Búsqueda por relevancia con índice de texto (ver «Búsqueda y corrector») | `false` |
+| `CORRECTOR_INTERNO` | Corrector ortográfico integrado `POST /api/v1/corregir` | `false` |
 
 El `.env` no se versiona. Las variables `VITE_*` se aplican al **reconstruir el frontend** (`npm run dev` o
 `npm run build`); el resultado de producción es `public/build/` (no se versiona).
@@ -78,6 +80,12 @@ Las pruebas **nunca** tocan la base real: `phpunit.xml` fuerza `MONGO_DATABASE=p
 - `php artisan mongo:indices [--base=<base>]` crea los índices de MongoDB (es idempotente). Ejecútalo tras cada despliegue y, la primera vez, después de un respaldo.
 - `php scripts/bench_busqueda.php sembrar|medir|indices|quitar` mide la búsqueda sobre una base sintética `ped_biblioteca_perf` (nunca la real).
 - Las cifras del panel de administración se cachean 5 minutos.
+
+## Búsqueda y corrector
+
+- **`BUSQUEDA_MODERNA=true`**: ordena por relevancia con un índice de texto en español (ignora tildes, encuentra plurales), devuelve un fragmento con `<mark>` y sirve la imagen por `/api/v1/busqueda/imagen/{id}`. Antes, en cada base: `php artisan mongo:indices` (crea el índice de texto; **en la base real puede tardar: ejecútalo tras un respaldo**) y `php artisan busqueda:reconstruir` (llena la copia liviana `busqueda_texto`; repetirlo si se cargó contenido sin pasar por la aplicación). Si el índice falta o no hay resultados, responde como siempre.
+- **`CORRECTOR_INTERNO=true`**: habilita `POST /api/v1/corregir`. Antes: `php artisan corrector:construir` (lee `palabras` y el catálogo y escribe `storage/app/corrector/indice.sqlite`, ~1 min y ~60 MB; **reconstruir tras cargar contenido o palabras nuevas**). Sin el archivo responde `503`; apagado, `404`; en ambos casos el cliente usa el servicio externo de `VITE_CORRECTOR_URL`.
+- Mediciones: `scripts/bench_busqueda_real.php` y `scripts/bench_corrector_real.php` (solo sobre bases `_test` o `_copia_test`). Cifras en `DOCUMENTACION_MEJORAMIENTO/INFORME_BUSQUEDA_FASE_9B1.md`.
 
 ## Operación y monitoreo
 

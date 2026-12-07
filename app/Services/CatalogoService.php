@@ -5,7 +5,10 @@ namespace App\Services;
 use App\Repositories\BusquedaRepositorio;
 use App\Repositories\ContenidoRepositorio;
 use App\Repositories\MultimediaRepositorio;
+use App\Support\Fragmento;
 use Carbon\Carbon;
+use finfo;
+use MongoDB\Driver\Exception\Exception;
 
 /** Consulta pública del catálogo: búsqueda por tipo, totales para paginar y lectura de un contenido. */
 class CatalogoService
@@ -34,7 +37,7 @@ class CatalogoService
         $this->registrar($tipo, $texto, $pagina, $idUsuario);
 
         return match ($tipo) {
-            'contenido' => $this->buscarContenido($texto, $pagina, $asignatura, $grado),
+            'contenido' => $this->aligerar($this->buscarContenido($texto, $pagina, $asignatura, $grado), $texto),
             'imagenes' => $this->buscarImagenes($texto, $pagina),
             'videos' => $this->buscarVideos($texto, $pagina, $asignatura, $grado),
             default => $this->multimedia->mentefactosPorTema($texto, 10 * ($pagina - 1), 10),
@@ -62,6 +65,24 @@ class CatalogoService
         ];
     }
 
+    /**
+     * Imagen de un contenido del índice, decodificada de su data URI. null si no hay o no es una imagen conocida.
+     *
+     * @return array{bytes: string, mime: string}|null
+     */
+    public function imagen(int $id): ?array
+    {
+        $uri = (string) ($this->contenido->imagenesDe([$id])[$id] ?? '');
+        if (! preg_match('#^data:[^;,]*;base64,(.+)$#s', $uri, $m)) {
+            return null;
+        }
+
+        $bytes = base64_decode($m[1], true);
+        $mime = $bytes === false ? false : (new finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
+
+        return in_array($mime, ['image/png', 'image/jpeg', 'image/gif', 'image/webp'], true) ? ['bytes' => $bytes, 'mime' => $mime] : null;
+    }
+
     /** @return array<int, object> mentefactos de la asignatura */
     public function mentefactos(string $asignatura): array
     {
@@ -80,9 +101,56 @@ class CatalogoService
 
     // ---- Contenido ----
 
+    /**
+     * Con la búsqueda moderna encendida, cada resultado lleva un fragmento resaltado (`parrafo`, HTML ya escapado) y deja de
+     * llevar el texto completo del contenido (era ~1 MB de respuesta por página de 10).
+     *
+     * @param  array<int, object>  $resultados
+     * @return array<int, object>
+     */
+    private function aligerar(array $resultados, string $texto): array
+    {
+        if (! config('busqueda.moderna')) {
+            return $resultados;
+        }
+
+        foreach ($resultados as $resultado) {
+            $c = $resultado->contenido_busqueda;
+            $resultado->parrafo = Fragmento::de((string) ($c->contenido_texto ?? ''), $texto);
+            unset($c->contenido_texto, $c->contenido_texto_sin_tilde);
+            // La imagen (data URI de hasta cientos de KB) sale como URL: el navegador la pide aparte, la guarda en caché y solo si la muestra.
+            $c->imagen = ($c->imagen ?? '') === '' ? '' : '/api/v1/busqueda/imagen/'.$c->id;
+        }
+
+        return $resultados;
+    }
+
+    /** Resultados por relevancia (índice de texto), o null si no se puede o no hay nada: entonces responde el camino de siempre. */
+    private function buscarModerno(string $texto, int $desde, string $asignatura, string $grado): ?array
+    {
+        if (! config('busqueda.moderna')) {
+            return null;
+        }
+
+        try {
+            $resultados = $this->contenido->porRelevancia($texto, $asignatura, $grado, $desde, self::POR_PAGINA);
+            if ($resultados === [] && $this->contenido->contarPorRelevancia($texto, $asignatura, $grado) > 0) {
+                return []; // página vacía de un resultado que sí existe (p. ej. más allá de la última)
+            }
+        } catch (Exception) {
+            return null; // falta el índice de texto (mongo:indices): se usa el camino anterior
+        }
+
+        return $resultados === [] ? null : $resultados;
+    }
+
     private function buscarContenido(string $texto, int $pagina, string $asignatura, string $grado): array
     {
         $desde = ($pagina - 1) * self::POR_PAGINA;
+
+        if (($moderno = $this->buscarModerno($texto, $desde, $asignatura, $grado)) !== null) {
+            return $moderno; // `parrafo` lo arma aligerar()
+        }
         $tope = $desde + self::POR_PAGINA;
 
         $porTitulo = $this->contenido->porTitulo($texto, $asignatura, $grado, $tope);
@@ -172,6 +240,16 @@ class CatalogoService
 
     private function totalContenido(string $texto, string $asignatura, string $grado): int
     {
+        if (config('busqueda.moderna')) {
+            try {
+                if (($n = $this->contenido->contarPorRelevancia($texto, $asignatura, $grado)) > 0) {
+                    return $n;
+                }
+            } catch (Exception) {
+                // sin índice de texto: camino anterior
+            }
+        }
+
         $registros = $this->contenido->contarCoincidencias($texto, $asignatura, $grado);
         if ($registros >= 3) {
             return $registros;

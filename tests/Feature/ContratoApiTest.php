@@ -14,7 +14,7 @@ class ContratoApiTest extends TestCase
     private const PUBLICAS = [
         'GET api/v1/salud',
         'POST api/v1/sesion', 'GET api/v1/sesion', 'DELETE api/v1/sesion', 'POST api/v1/registro',
-        'GET api/v1/busqueda', 'GET api/v1/busqueda/total', 'GET api/v1/mentefactos', 'GET api/v1/contenido/{tipo}/{id}', 'GET api/v1/colegio',
+        'GET api/v1/busqueda', 'GET api/v1/busqueda/total', 'GET api/v1/busqueda/imagen/{id}', 'POST api/v1/corregir', 'GET api/v1/mentefactos', 'GET api/v1/contenido/{tipo}/{id}', 'GET api/v1/colegio',
     ];
 
     /** @return array<int, Ruta> */

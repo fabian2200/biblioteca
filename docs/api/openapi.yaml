@@ -820,7 +820,19 @@ paths:
         - { name: asignatura, in: query, schema: { type: string, maxLength: 50 }, description: "`no` o ausente = sin filtro." }
         - { name: grado, in: query, schema: { type: string, maxLength: 50 }, description: "`no` o ausente = sin filtro." }
       responses:
-        "200": { description: "Lista de resultados; según el tipo vienen envueltos en `contenido_busqueda` o `datos`." }
+        "200": { description: "Lista de resultados; según el tipo vienen envueltos en `contenido_busqueda` o `datos`. Con `BUSQUEDA_MODERNA=true` el contenido se ordena por relevancia (índice de texto en español, sin distinguir tildes), `parrafo` es un fragmento HTML ya escapado con `<mark>` y `contenido_busqueda` no incluye `contenido_texto`." }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /busqueda/imagen/{id}:
+    get:
+      operationId: imagenDeBusqueda
+      summary: Imagen de un contenido del índice, como archivo
+      description: Con `BUSQUEDA_MODERNA=true` el campo `imagen` de cada resultado es esta URL (el navegador la pide aparte y la guarda en caché 24 h). Público como la búsqueda.
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, pattern: '^[0-9]{1,12}$' } }
+      responses:
+        "200": { description: "Bytes de la imagen (`image/png`, `jpeg`, `gif` o `webp`)." }
+        "404": { description: "No hay imagen para ese contenido." }
         "422": { $ref: "#/components/responses/DatosNoValidos" }
   /busqueda/total:
     get:
@@ -835,6 +847,42 @@ paths:
       responses:
         "200": { description: "`paginas_consulta`, `pagina_actual` y `numero_registros`." }
         "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /corregir:
+    post:
+      operationId: corregirTexto
+      summary: Corrige la ortografía de una consulta (pública, con límite de uso)
+      description: Solo existe con `CORRECTOR_INTERNO=true`; apagado responde 404 y el cliente usa el servicio externo. Una palabra se reemplaza (`aplicado` verdadero) únicamente si hay un candidato claramente mejor; en empate se devuelven hasta 5 `sugerencias` y el texto queda igual. No toca palabras conocidas, de menos de 4 letras, con dígitos, siglas ni nombres propios.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [texto]
+              properties:
+                texto: { type: string, maxLength: 200, description: "Hasta 200 caracteres y 12 palabras." }
+      responses:
+        "200":
+          description: Texto corregido y lista de palabras revisadas.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  texto_corregido: { type: string }
+                  cambios:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        original: { type: string }
+                        sugerencias: { type: array, items: { type: string } }
+                        aplicado: { type: boolean }
+        "404": { description: "Corrector desactivado (CORRECTOR_INTERNO=false)." }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+        "429": { description: "Demasiadas solicitudes (cabecera Retry-After)." }
+        "503": { description: "El índice no está construido (`php artisan corrector:construir`)." }
   /mentefactos:
     get:
       operationId: listarMentefactos

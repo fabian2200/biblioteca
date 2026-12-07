@@ -206,3 +206,26 @@ Plan: `docs/superpowers/plans/2026-12-07-fase-9a-base-operativa.md`. Todo aditiv
 - El campo de código del login no se probó en navegador con `AUTH_2FA=true` (las pruebas de feature cubren la API). No hay recuperación automática si un docente pierde el teléfono (un administrador debe quitar `dos_factores`).
 - La credencial de Atlas **sigue siendo válida hasta que el propietario la rote** (ver el runbook).
 - Siguen pendientes los lotes 9B (búsqueda e IA) y 9C (experiencia).
+
+## Fase 9B-1 — Búsqueda moderna y corrector integrado (cerrada)
+
+Plan: `docs/superpowers/plans/2026-12-07-fase-9b1-busqueda-y-corrector.md`. Informe con cifras: `INFORME_BUSQUEDA_FASE_9B1.md`. Todo con bandera en `.env`; apagadas, la app responde como al cierre de la 9A.
+
+| Tema | Cambio |
+|---|---|
+| Búsqueda (N1) | `BUSQUEDA_MODERNA`: índice de texto en español sobre la colección liviana `busqueda_texto` (`mongo:indices` + `busqueda:reconstruir`), orden por relevancia, estable por `id`, con respaldo al camino actual. Fragmento con `<mark>` generado y escapado en el servidor (`Fragmento`); la imagen pasa a `GET /api/v1/busqueda/imagen/{id}` con caché. Respuesta de ~960 KB a ~5,6 KB por página. |
+| Corrector (N2) | `CORRECTOR_INTERNO`: `POST /api/v1/corregir` (SymSpell en SQLite, `corrector:construir`). Cliente: `services/corrector.js` prueba primero el interno y cae al servicio externo; la interfaz muestra «¿Quisiste decir…?» en los empates. |
+| Medición | `scripts/bench_busqueda_real.php` y `scripts/bench_corrector_real.php` (solo sobre bases `_test` / `_copia_test`). |
+
+### Verificación
+- `vendor/bin/phpunit`: 383 pruebas OK. `npm run test:js`: 10 OK. `npm run build && npx playwright test`: 22 OK. `composer lint` y `composer analyse`: sin errores.
+
+### Decisiones
+- Copia liviana `busqueda_texto` en vez de `$text` sobre `contenido_busqueda` (p95 553 ms por las imágenes base64).
+- Índice del corrector con borrados por hash y palabras normalizadas, sin lista blanca aparte (una palabra conocida ya queda intacta).
+- El servicio Python **no se retira** hasta validar el corrector con uso real.
+
+### No verificado / abierto tras la 9B-1
+- Ni el índice de texto ni `corrector:construir` se ejecutaron sobre la base real (se midió en una copia que se eliminó al cerrar).
+- No hay prueba E2E de la búsqueda con la bandera encendida (la base `_dev` no tiene contenido); se verificó a mano en el navegador sobre la copia.
+- Siguen pendientes la 9B-2 (asistente de IA y búsqueda semántica, con Ollama local) y el lote 9C.

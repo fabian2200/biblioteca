@@ -67,6 +67,7 @@
                                                 <i class="fas fa-filter"></i>
                                             </button>
                                             <h4 style="padding-left: 18px; text-decoration: underline; font-style: italic;" v-if="corregidoTexto">Quizás querías decir: <strong>{{ texto }}</strong></h4>
+                                            <h4 style="padding-left: 18px; font-style: italic;" v-else-if="sugerido" id="sugerencia-ortografica">¿Quisiste decir <a href="#" @click.prevent="usarSugerencia"><strong>{{ sugerido }}</strong></a>?</h4>
                                             <p style="padding-left: 18px" class="text-muted font-small-3">Cerca de {{ paginacion.numero_registros }} resultados ({{ tiempoConsulta  }} segundos) </p>
                                             <li v-for="(item, index) in datos" class="media" style="display: flex; justify-content: center; align-items: center;">
                                                 <div class="media-body media-search" style="max-width: 75%;">
@@ -194,6 +195,7 @@ export default {
             gradoFiltro: '',
             asignaturaFiltro: '',
             corregidoTexto: false,
+            sugerido: '',
             consultadoPrimeraVez: false
         };
     },
@@ -209,11 +211,17 @@ export default {
         scrollToTop() {
             document.documentElement.scrollTop = 0;
         },
+        usarSugerencia() {
+            this.texto = this.sugerido;
+            this.sugerido = '';
+            this.BuscarResultadoNuevamente();
+        },
         async corregirCadena(){
             this.loading = true;
             await busquedaService.corregirCadena(this.texto).then(respuesta => {
                 this.texto = respuesta.data.cadena;
                 this.corregidoTexto = respuesta.data.corregido;
+                this.sugerido = respuesta.data.sugerido || '';
                 this.BuscarResultado();
             });
         },
@@ -304,6 +312,7 @@ export default {
                 await busquedaService.corregirCadena(this.texto).then(respuesta => {
                     this.texto = respuesta.data.cadena;
                     this.corregidoTexto = respuesta.data.corregido;
+                this.sugerido = respuesta.data.sugerido || '';
                     busquedaService.busqueda(this.texto, this.tipo, this.pagina).then(respuesta => {
                         this.datos = respuesta.data;
                         if (this.datos.length == 0) {
@@ -321,7 +330,8 @@ export default {
         resaltaPalabra(){
             this.loading = false;
             this.datos.forEach(element => {
-                if(element.parrafo != null){
+                // Con la búsqueda moderna el servidor ya entrega el fragmento recortado, escapado y con <mark>.
+                if(element.parrafo != null && !element.parrafo.includes('<mark>')){
                     var palabras = element.parrafo.split(" ");
                     var palabrasLimitadas = palabras.slice(0, 70);
 

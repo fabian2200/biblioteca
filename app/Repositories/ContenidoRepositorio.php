@@ -51,6 +51,69 @@ class ContenidoRepositorio extends Repositorio
         ])->toArray();
     }
 
+    /** Quita comillas y guiones iniciales: en `$text` serían operadores (frase exacta, exclusión) y aquí todo es literal. */
+    private function textoLiteral(string $texto): string
+    {
+        $texto = str_replace(['"', '\\'], ' ', $texto);
+
+        return trim((string) preg_replace('/(^|\s)-+/u', '$1', $texto));
+    }
+
+    /** @return array<string, mixed> condición `$text` con los filtros de asignatura y grado */
+    private function condicionRelevancia(string $texto, string $asignatura, string $grado): array
+    {
+        $match = ['$text' => ['$search' => $this->textoLiteral($texto), '$language' => 'spanish']];
+        if ($y = $this->filtros($asignatura, $grado)) {
+            $match['$and'] = $y;
+        }
+
+        return $match;
+    }
+
+    /**
+     * Búsqueda por relevancia (índice de texto): mejores primero, con `id` como desempate para que las páginas sean estables.
+     * Lanza la excepción del driver si falta el índice (`mongo:indices`); el servicio la atrapa y usa el camino anterior.
+     *
+     * @return array<int, object> cada resultado envuelto en `contenido_busqueda`
+     */
+    public function porRelevancia(string $texto, string $asignatura, string $grado, int $saltar, int $limite): array
+    {
+        // 1) Ids y puntaje sobre la copia liviana: leer los documentos reales (con imagen en base64) era lo que hacía lenta la consulta.
+        $ids = [];
+        foreach ($this->busquedaTexto()->aggregate([
+            ['$match' => $this->condicionRelevancia($texto, $asignatura, $grado)],
+            ['$project' => ['_id' => 0, 'id' => 1, '_puntaje' => ['$meta' => 'textScore']]],
+            ['$sort' => ['_puntaje' => -1, 'id' => 1]],
+            ['$skip' => $saltar],
+            ['$limit' => $limite],
+        ]) as $fila) {
+            $ids[] = $fila->id;
+        }
+        if ($ids === []) {
+            return [];
+        }
+
+        // 2) Los documentos de esa página, en el mismo orden.
+        $porId = [];
+        foreach ($this->col()->find(['id' => ['$in' => $ids]], ['projection' => ['_id' => 0]]) as $doc) {
+            $porId[$doc->id] = $doc;
+        }
+
+        $resultados = [];
+        foreach ($ids as $id) {
+            if (isset($porId[$id])) {
+                $resultados[] = (object) ['contenido_busqueda' => $porId[$id]];
+            }
+        }
+
+        return $resultados;
+    }
+
+    public function contarPorRelevancia(string $texto, string $asignatura, string $grado): int
+    {
+        return $this->busquedaTexto()->countDocuments($this->condicionRelevancia($texto, $asignatura, $grado));
+    }
+
     /**
      * Coincidencias por texto (palabra suelta rodeada de espacios) que no estén en $excluirIds.
      *
@@ -140,6 +203,51 @@ class ContenidoRepositorio extends Repositorio
     public function indexar(array $documento): void
     {
         $this->col()->insertOne($documento);
+        $this->busquedaTexto()->insertOne($this->livianoParaTexto($documento));
+    }
+
+    /** Copia liviana del índice (sin imagen) donde actúa el índice de texto. */
+    private function busquedaTexto(): Collection
+    {
+        return $this->conexion->coleccion('busqueda_texto');
+    }
+
+    /** @return array<string, mixed> */
+    private function livianoParaTexto(array|object $documento): array
+    {
+        $d = (array) $documento;
+
+        return [
+            'id' => $d['id'] ?? null,
+            'titulo' => $d['titulo'] ?? '',
+            'contenido_texto' => $d['contenido_texto'] ?? '',
+            'asignatura' => $d['asignatura'] ?? null,
+            'grado' => $d['grado'] ?? null,
+        ];
+    }
+
+    /** Vuelve a llenar `busqueda_texto` desde `contenido_busqueda` (sin imagen). Devuelve cuántos documentos copió. */
+    public function reconstruirBusquedaTexto(): int
+    {
+        $destino = $this->busquedaTexto();
+        $destino->deleteMany([]);
+
+        $n = 0;
+        $lote = [];
+        foreach ($this->col()->find([], ['projection' => ['_id' => 0, 'id' => 1, 'titulo' => 1, 'contenido_texto' => 1, 'asignatura' => 1, 'grado' => 1]]) as $doc) {
+            $lote[] = $this->livianoParaTexto($doc);
+            if (count($lote) === 500) {
+                $destino->insertMany($lote);
+                $n += count($lote);
+                $lote = [];
+            }
+        }
+        if ($lote) {
+            $destino->insertMany($lote);
+            $n += count($lote);
+        }
+
+        return $n;
     }
 
     public function siguienteIdIndice(): int
@@ -165,7 +273,12 @@ class ContenidoRepositorio extends Repositorio
 
     public function quitarDelIndice(int $idContenido, string $tipo): void
     {
-        $this->col()->deleteOne(['id_contenido' => $idContenido, 'tipo_contenido' => $tipo]);
+        $filtro = ['id_contenido' => $idContenido, 'tipo_contenido' => $tipo];
+        $doc = $this->col()->findOne($filtro, ['projection' => ['id' => 1]]);
+        if ($doc !== null) {
+            $this->busquedaTexto()->deleteMany(['id' => $doc->id]);
+        }
+        $this->col()->deleteOne($filtro);
     }
 
     // ---- Documentos de contenido ----

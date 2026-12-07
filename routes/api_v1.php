@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\ComentarioForoController;
 use App\Http\Controllers\Api\V1\ComentarioPublicacionController;
 use App\Http\Controllers\Api\V1\CompartirController;
 use App\Http\Controllers\Api\V1\ContenidoController;
+use App\Http\Controllers\Api\V1\CorrectorController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DiccionarioController;
 use App\Http\Controllers\Api\V1\DosFactoresController;
@@ -139,9 +140,13 @@ Route::middleware('autenticado')->group(function () {
 Route::controller(BusquedaController::class)->group(function () {
     Route::get('/busqueda', 'buscar')->name('busqueda.buscar');
     Route::get('/busqueda/total', 'total')->name('busqueda.total');
+    Route::get('/busqueda/imagen/{id}', 'imagen')->name('busqueda.imagen');
     Route::get('/mentefactos', 'mentefactos')->name('mentefactos.listar');
     Route::get('/contenido/{tipo}/{id}', 'documento')->name('contenido.ver');
 });
+
+// Corrector ortográfico integrado (apagado con CORRECTOR_INTERNO=false: responde 404)
+Route::post('/corregir', CorrectorController::class)->middleware('throttle:60,1')->name('corregir');
 
 // Diccionario: cualquier usuario con sesión
 Route::get('/diccionario/palabra', [DiccionarioController::class, 'palabra'])->middleware('autenticado')->name('diccionario.palabra');

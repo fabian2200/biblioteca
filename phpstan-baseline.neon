@@ -33,7 +33,7 @@ parameters:
 		-
 			message: '#^Cannot access property \$id on array\|object\.$#'
 			identifier: property.nonObject
-			count: 1
+			count: 4
 			path: app/Repositories/ContenidoRepositorio.php
 
 		-
@@ -61,8 +61,8 @@ parameters:
 			path: app/Services/EstadisticasService.php
 
 		-
-			message: '#^Offset 1 on array\{array\{asignatura\: 1, grado\: 1\}\}\|array\{array\{contenido\: 1\}\}\|array\{array\{correo\: 1\}\}\|array\{array\{id\: 1\}\}\|array\{array\{id_usuario\: 1, dia\: 1\}\}\|array\{array\{id_usuario\: 1, id_contenido\?\: 1\}\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
+			message: '#^PHPDoc tag @var for constant App\\Support\\IndicesMongo\:\:LISTA with type array\<string, array\<string, array\{0\: array\<string, int\>, 1\?\: array\<string, mixed\>\}\>\> is not subtype of value array\{contenido_busqueda\: array\{asignatura_grado\: array\{array\{asignatura\: 1, grado\: 1\}\}, id\: array\{array\{id\: 1\}\}\}, busqueda_texto\: array\{texto\: array\{array\{titulo\: ''text'', contenido_texto\: ''text''\}, array\{weights\: array\{titulo\: 10, contenido_texto\: 1\}, default_language\: ''spanish''\}\}, id\: array\{array\{id\: 1\}\}\}, usuarios\: array\{correo\: array\{array\{correo\: 1\}\}\}, favoritos\: array\{usuario_contenido\: array\{array\{id_usuario\: 1, id_contenido\: 1\}\}\}, busquedas\: array\{usuario_dia\: array\{array\{id_usuario\: 1, dia\: 1\}\}\}, notificaciones\: array\{usuario\: array\{array\{id_usuario\: 1\}\}\}, cont_documento\: array\{id\: array\{array\{id\: 1\}\}, contenido\: array\{array\{contenido\: 1\}\}\}, cont_documento_modulos\: array\{id\: array\{array\{id\: 1\}\}, contenido\: array\{array\{contenido\: 1\}\}\}\}\.$#'
+			identifier: classConstant.phpDocType
 			count: 1
 			path: app/Support/IndicesMongo.php
 

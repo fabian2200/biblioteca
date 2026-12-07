@@ -17,6 +17,12 @@ class IndicesMongo
             'asignatura_grado' => [['asignatura' => 1, 'grado' => 1]],
             'id' => [['id' => 1]],
         ],
+        // Copia liviana (sin imagen) de contenido_busqueda para la búsqueda por relevancia (N1): el título pesa 10 veces más que
+        // el cuerpo; en español (raíces, sin distinguir tildes). Se mantiene al indexar y se llena con `busqueda:reconstruir`.
+        'busqueda_texto' => [
+            'texto' => [['titulo' => 'text', 'contenido_texto' => 'text'], ['weights' => ['titulo' => 10, 'contenido_texto' => 1], 'default_language' => 'spanish']],
+            'id' => [['id' => 1]],
+        ],
         'usuarios' => [
             'correo' => [['correo' => 1]],
         ],

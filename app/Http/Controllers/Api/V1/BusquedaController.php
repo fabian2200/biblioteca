@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Exceptions\ErrorDeNegocio;
 use App\Http\Controllers\Controller;
 use App\Services\CatalogoService;
 use App\Support\Entrada;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Session;
 
 /** Consulta pública del catálogo (no exige sesión; si la hay, la búsqueda queda en el historial). */
@@ -20,6 +22,23 @@ class BusquedaController extends Controller
         $idUsuario = Session::get('id') ? (string) Session::get('id') : null;
 
         return response()->json($this->catalogo->buscar($tipo, $texto, $pagina, $asignatura, $grado, $idUsuario));
+    }
+
+    /** Imagen de un contenido como archivo (con la búsqueda moderna `imagen` es esta URL, no el base64 incrustado). */
+    public function imagen(string $id): Response
+    {
+        if (! preg_match('/^[0-9]{1,12}$/', $id)) {
+            Entrada::rechazar('id', 'El identificador del contenido debe ser un número.');
+        }
+
+        $imagen = $this->catalogo->imagen((int) $id) ?? throw new ErrorDeNegocio(404, 'Imagen no encontrada.');
+
+        return response($imagen['bytes'], 200, [
+            'Content-Type' => $imagen['mime'],
+            'Cache-Control' => 'public, max-age=86400',
+            'ETag' => '"'.md5($imagen['bytes']).'"',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function total(Request $request): JsonResponse
