@@ -32,7 +32,7 @@ export async function corregirCadena(textoOriginal) {
     try {
         const respuesta = await axios.post('http://192.168.1.80:9000/corregir', {
             texto: textoOriginal
-        });
+        }, { timeout: 3000 });
 
         if (respuesta.data.texto_corregido !== textoOriginal) {
             console.log("Texto Corregido:", respuesta.data.texto_corregido);
@@ -54,12 +54,12 @@ export async function corregirCadena(textoOriginal) {
             }
         }
     } catch (error) {
-        console.error("Error al conectar con el servidor local:", error);
+        console.error("Corrector no disponible, se usa el texto original:", error);
         return {
             data: {
-                cadena: "Error al corregir el texto",
+                cadena: textoOriginal,
                 corregido: false,
-                success: false
+                success: true
             }
         }
     }

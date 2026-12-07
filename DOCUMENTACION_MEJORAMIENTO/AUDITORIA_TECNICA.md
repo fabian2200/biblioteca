@@ -1,0 +1,24 @@
+# AUDITORÍA TÉCNICA LARAVEL / PHP — BiblioPED (Fase 3)
+
+Método: lectura de rutas, Kernel, `conexion.php`, y de los métodos representativos de Usuario, Admin, Mongo, Comunidad, Favoritos, Foros, Datos, Imagen. `php artisan route:list` ejecuta correctamente (93 rutas): **el arranque con Laravel 12 funciona**. No se leyó cada línea de los 5.444 líneas de controladores.
+
+| ID | Hallazgo | Evidencia | Tipo | Prioridad |
+|---|---|---|---|---|
+| TEC-01 | **Controladores monolíticos**: Admin 1.175 l., Mongo 851, Comunidad 768, Usuario 617; mezclan validación, negocio, acceso a datos y formato de respuesta. Sin capa de servicios. | conteo de líneas | DC (mantenibilidad) | MEDIA |
+| TEC-02 | **Todas las rutas funcionales están en `routes/web.php`** bajo prefijo `api`, con GET para escrituras/borrados y sin agrupación por rol. `routes/api.php` solo contiene plantilla. | `web.php` | DC | MEDIA |
+| TEC-03 | **Nombres de ruta duplicados**: `palabraAproximada` (×2), `palabras_tilde` (×2), `editarEstudiante` (×2: Usuario y Admin, además URLs distintas). El último sobrescribe a los anteriores en `route('…')` y rompe `route:cache`. | `web.php` | DC | MEDIA (afecta `php artisan route:cache`) |
+| TEC-04 | **Código muerto/comentado y dependencias inexistentes**: `DatosController` e `ImagenController` usan `DB::table()`/`DB::connection('mysql')` sobre tablas (`cont_documento_modulos`, `productos`) que las migraciones no crean; son herramientas de migración MySQL→Mongo ya ejecutadas. `DiccionarioController` tiene un método `insertarImagenes` activo **vacío** y otro comentado (corrijo mi observación preliminar: no es error fatal; `php -l` OK). | `DatosController.php:122`, `ImagenController.php`, `DiccionarioController.php:377-440` | DC (código obsoleto) | BAJA |
+| TEC-05 | **Conexión a Mongo fija en código** (`mongodb://localhost:27017`, BD `ped_biblioteca`), con `require_once 'conexion.php'` y propiedades estáticas replicadas en cada controlador; `config/database.php` y `.env` no se usan para Mongo. | `conexion.php` | DC | ALTA (despliegue/config) |
+| TEC-06 | **`baseURL` del frontend codificada** y cambiante por equipo (`192.168.1.80`, `127.0.0.1`, `192.168.0.199`); URLs de servicios externos y de juegos también fijas. | `http_services.js`, `busqueda.js`, `routes/web.php:L145` | DC | MEDIA |
+| TEC-07 | **Sin Form Requests ni validación** (0 `validate()`); sin manejo consistente de excepciones (`new ObjectID($input)` lanza 500 con id inválido). Respuestas con formato heterogéneo: arrays posicionales `["mensaje", 1, "rol"]`, strings, objetos. | grep | DC | ALTA |
+| TEC-08 | **Modelos Eloquent**: solo `User` (sin uso). No hay capa de datos reutilizable; los nombres de colecciones/campos están dispersos como strings. | `app/Models` | DC | MEDIA |
+| TEC-09 | **Integridad de datos en Mongo**: referencias manuales entre colecciones (usuarios↔foros↔notificaciones↔apuntes) sin transacciones; borrar contenido toca 4 colecciones (`eliminarContenido`) sin transacción ni orden compensatorio → posibles huérfanos. Los ids mezclan ObjectID, string y enteros (`id_contenido` es `(int)`, `id_usuario_*` unas veces ObjectID y otras string). | `AdminController::eliminarContenido`, `FavoritosController`, `ComunidadController::guardarPublicacion` | RP | ALTA |
+| TEC-10 | **Sin índices definidos en el código** ni validación de esquema (`createIndex` ausente). Búsquedas con `$regex` sin ancla recorren la colección completa. | grep | RP/PV (requiere ver la BD real) | MEDIA |
+| TEC-11 | **Estructura heredada**: `Kernel.php`, `Handler.php`, `bootstrap/app.php` de estilo Laravel ≤10; funciona en 12 pero se desvía del esqueleto actual. `phpunit.xml` usa variables nuevas (`CACHE_STORE`) mientras `.env.example` usa claves antiguas (`CACHE_DRIVER`, `BROADCAST_DRIVER`). | archivos | DC (menor) | BAJA |
+| TEC-12 | **`checkInternetConnection()` definida como función global en `web.php`** y llamada al hacer ping a Google; bloquea la solicitud hasta timeout sin conexión. | `web.php` | DC | BAJA |
+| TEC-13 | **Archivos versionados innecesarios/volumen**: `public/js/app.js` 10 MB, pdfmake 3,7 MB, xlsx ~1 MB, `public/modulo3d` 223 MB, `public/app-assets` 85 MB dentro del repositorio; Git muestra ~122k líneas de diferencia en bundles compilados. | tamaños | DC | BAJA |
+| TEC-14 | **Rendimiento de consultas en bucle**: `foreach` con `findOne` por cada elemento (N+1 estilo Mongo), p. ej. `estudiantesCompartir`. | `UsuarioController.php:262-285` | DC | MEDIA |
+| TEC-15 | **Fuga de ruta pública**: PDF generados en `public/pdfgenerados/` — directorio no creado ni en `.gitignore` → `->save()` falla si no existe. | `ExportarController.php` | PV | MEDIA |
+
+## Aspectos correctos
+Las rutas cargan sin error; PHP-lint de los controladores revisados es limpio; la clase de conexión evita reconectar por petición; las consultas Mongo usan parámetros estructurados.
