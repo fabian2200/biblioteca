@@ -105,7 +105,7 @@ class BusquedaEntradaTest extends TestCase
     public function test_historial_trata_el_texto_como_literal_y_es_opcional(): void
     {
         $estudiante = MongoPrueba::sembrarUsuarios()['estudiante'];
-        $sesion = ['id' => (string) $estudiante['_id']];
+        $sesion = MongoPrueba::sesion($estudiante, 'estudiante');
 
         $this->withSession($sesion)->getJson('/api/historial?texto=(')->assertOk()->assertExactJson([]);
         $this->withSession($sesion)->getJson('/api/historial')->assertOk();

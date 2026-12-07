@@ -5,6 +5,7 @@ use Illuminate\Database\Eloquent\Model;
 use MongoDB\Client;
 use Illuminate\Http\Request;
 use App\Support\SubidaSegura;
+use App\Support\Propiedad;
 use DB;
 
 use HTMLPurifier;
@@ -342,14 +343,32 @@ class ComunidadController extends Controller
         $id_publicacion = $request->input('id_publicacion');
         $id_comentario = $request->input('id_comentario');
 
+        $oidPublicacion = Propiedad::oid($id_publicacion, 'id_publicacion');
+        $oidComentario = Propiedad::oid($id_comentario, 'id_comentario');
+
+        // Puede borrarlo su autor, el dueño de la publicación o un administrador.
+        $publicacion = $collection->findOne(['_id' => $oidPublicacion]);
+        $autorComentario = null;
+        foreach (($publicacion->comentarios ?? []) as $c) {
+            if ((string) $c['_id'] === (string) $oidComentario) {
+                $autorComentario = $c['id_usuario'] ?? null;
+            }
+        }
+        if ($publicacion === null || $autorComentario === null) {
+            return response()->json(["¡ No se encontró la publicación o el comentario no existe!", 0], 200);
+        }
+        if (! Propiedad::esAutorOAdmin($autorComentario)) {
+            Propiedad::exigir($publicacion->id_usuario);
+        }
+
         $result = $collection->updateOne(
-            ['_id' => new \MongoDB\BSON\ObjectID($id_publicacion)],
-            ['$pull' => ['comentarios' => ['_id' => new \MongoDB\BSON\ObjectID($id_comentario)]]]
+            ['_id' => $oidPublicacion],
+            ['$pull' => ['comentarios' => ['_id' => $oidComentario]]]
         );
         
         if ($result->getModifiedCount() > 0) {
             $collectionUsuarios->updateOne(
-                ['_id' => new \MongoDB\BSON\ObjectId($idUsuario)],
+                ['_id' => new \MongoDB\BSON\ObjectId((string) $autorComentario)],
                 ['$inc' => ['numero_comentarios' => -1]]
             );
             return response()->json(["¡Se ha eliminado su comentario correctamente!", 1], 200);
@@ -392,6 +411,12 @@ class ComunidadController extends Controller
         $multimedia = $request->file('imagen');
         $nombreArchivo  = "";
 
+        $existente = $collection->findOne(['_id' => Propiedad::oid($id_publicacion, 'id_publicacion')]);
+        if ($existente === null) {
+            return response()->json(["¡Ocurrio un error, intente nuevamente!", 0], 200);
+        }
+        Propiedad::exigir($existente->id_usuario);
+
         if ($multimedia !== null) {
             $nombreArchivo = SubidaSegura::guardar($multimedia, 'imagenes_comunidad', ['png', 'jpg', 'jpeg', 'gif', 'webp'], 10240);
         }
@@ -402,7 +427,7 @@ class ComunidadController extends Controller
         $horaActual = new \DateTime('now', $timezone);
 
         $resultado = $collection->updateOne(
-            ['_id' => new \MongoDB\BSON\ObjectID($id_publicacion)], 
+            ['_id' => new \MongoDB\BSON\ObjectID($id_publicacion)],  
             [            
                 '$set' => [
                     'detalle' => $detalle,
@@ -430,8 +455,14 @@ class ComunidadController extends Controller
 
         $id_publicacion = $request->input('id_publicacion');
 
+        $oid = Propiedad::oid($id_publicacion, 'id_publicacion');
+        $existente = $collection->findOne(['_id' => $oid]);
+        if ($existente !== null) {
+            Propiedad::exigir($existente->id_usuario);
+        }
+
         $result = $collection->deleteOne(
-            ['_id' => new \MongoDB\BSON\ObjectID($id_publicacion)],
+            ['_id' => $oid],
         );
         
         if ($result->getDeletedCount() > 0) {
@@ -445,7 +476,8 @@ class ComunidadController extends Controller
        
         $collection = self::$mongoDB->selectCollection('publicaciones');
 
-        $id_usuario = $request->input('id_usuario');
+        // La identidad es la de la sesión: el cuerpo de la petición no puede dar "me gusta" por otro.
+        $id_usuario = (string) Session::get('id');
         $id_publicacion = $request->input('id_publicacion');
       
         $documento = $collection->findOne([
@@ -694,9 +726,14 @@ class ComunidadController extends Controller
 
         $id_comentario = $request->input('id_comentario');
 
+        $oid = Propiedad::oid($id_comentario, 'id_comentario');
+        $existente = $collection->findOne(['_id' => $oid]);
+        if ($existente !== null) {
+            self::exigirAutorOPropietario($existente->id_usuario, $existente->idPublicacion ?? null);
+        }
 
         $result = $collection->deleteOne(
-            ['_id' => new \MongoDB\BSON\ObjectID($id_comentario)],
+            ['_id' => $oid],
         );
         
         if ($result->getDeletedCount() > 0) {
@@ -711,9 +748,16 @@ class ComunidadController extends Controller
 
         $comentarioTexto = $request->input('comentarioTexto');
         $idComentario = $request->input('idComentario');
-       
+
+        $oid = Propiedad::oid($idComentario, 'idComentario');
+        $existente = $collection->findOne(['_id' => $oid]);
+        if ($existente === null) {
+            return response()->json(["¡Ocurrio un error, intente nuevamente!", 0], 200);
+        }
+        Propiedad::exigir($existente->id_usuario);
+
         $resultado = $collection->updateOne(
-            ['_id' => new \MongoDB\BSON\ObjectID($idComentario)],
+            ['_id' => $oid],
             ['$set' => ['comentarioTexto' => $comentarioTexto]]
         );
 
@@ -732,22 +776,26 @@ class ComunidadController extends Controller
         $idComentario = $request->input('idComentario');
         $idPublicacion = $request->input('idPublicacion');
 
-        $publicacion = $collection->find([
-            '_id' => new \MongoDB\BSON\ObjectID($idPublicacion)
-        ])->toArray()[0];
-
+        $publicacion = $collection->findOne(['_id' => Propiedad::oid($idPublicacion, 'idPublicacion')]);
 
         $bandera = false;
-        
         $index = 0;
-        foreach ($publicacion->comentarios as $key) {
+        $comentario = null;
+
+        foreach (($publicacion->comentarios ?? []) as $key) {
             if((string) $key["_id"] == $idComentario){
                 $comentario = $key;
-                $comentario->comentarioTexto = $comentarioTexto;
                 break;
             }
             $index++;
         }
+
+        if ($comentario === null) {
+            return response()->json(["¡Ocurrio un error, intente nuevamente!", 0], 200);
+        }
+        Propiedad::exigir($comentario->id_usuario);
+        $comentario->comentarioTexto = $comentarioTexto;
+
 
         $publicacion->comentarios[$index] = $comentario;    
 
@@ -761,5 +809,19 @@ class ComunidadController extends Controller
         }else{
             return response()->json(["¡Ocurrio un error, intente nuevamente!", 0], 200);
         }
+    }
+
+    /** Autor del recurso, dueño de la publicación que lo contiene o administrador. */
+    private static function exigirAutorOPropietario($idAutor, $idPublicacion): void
+    {
+        if (Propiedad::esAutorOAdmin($idAutor)) {
+            return;
+        }
+
+        $publicacion = is_string($idPublicacion) && preg_match('/^[0-9a-f]{24}$/i', $idPublicacion)
+            ? self::$mongoDB->selectCollection('publicaciones')->findOne(['_id' => new \MongoDB\BSON\ObjectId($idPublicacion)])
+            : null;
+
+        Propiedad::exigir($publicacion->id_usuario ?? null);
     }
 }

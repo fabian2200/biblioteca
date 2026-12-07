@@ -5,6 +5,7 @@ use Illuminate\Database\Eloquent\Model;
 use MongoDB\Client;
 use Illuminate\Http\Request;
 use App\Support\Entrada;
+use App\Support\Propiedad;
 use DB;
 
 use Illuminate\Support\Facades\Session;
@@ -98,7 +99,8 @@ class UsuarioController extends Controller
         $grado = $request->input('grado');
         $grupo = $request->input('grupo');
         $jornada = $request->input('jornada');
-        $tipo_registro = $request->input('tipo_registro');
+        // El registro público solo crea estudiantes; docentes y administradores los crea un administrador.
+        $tipo_registro = 'estudiante';
         $correo = $request->input('correo');
         $password = $request->input('password');
         $imagen = $request->input('imagen');
@@ -169,7 +171,8 @@ class UsuarioController extends Controller
         $grado = $request->input('grado');
         $grupo = $request->input('grupo');
         $jornada = $request->input('jornada');
-        $tipo_registro = $request->input('tipo_registro');
+        // El perfil nunca viene del cliente: se conserva el de la sesión.
+        $tipo_registro = Session::get('tipo_registro');
         $correo = $request->input('correo');
         $password = $request->input('password');
         $imagen = $request->input('imagen');
@@ -193,7 +196,6 @@ class UsuarioController extends Controller
                         'grado' => $grado,
                         'grupo' => $grupo,
                         'jornada' => $jornada,
-                        'tipo_registro' => $tipo_registro,
                         'imagen' => $imagen,
                         'correo' => $correo,
                         ...($password !== null && $password !== '' ? ['password' => $password] : []),
@@ -463,10 +465,20 @@ class UsuarioController extends Controller
     public function cambiarestadoNotificacion(Request $request){
         $collection = self::$mongoDB->selectCollection('notificaciones');
 
-        $id = $request->input('id');
+        $oid = Propiedad::oid($request->input('id'), 'id');
+
+        $notificacion = $collection->findOne(['_id' => $oid]);
+        if ($notificacion !== null) {
+            // Destinatario: el estudiante o el usuario al que va dirigida.
+            $propio = (string) Session::get('id');
+            $destinos = [(string) ($notificacion->id_estudiante ?? ''), (string) ($notificacion->id_usuario ?? '')];
+            if ($propio === '' || ! in_array($propio, $destinos, true)) {
+                Propiedad::exigirDueno(null);
+            }
+        }
 
         $collection->updateOne(
-            ['_id' => new \MongoDB\BSON\ObjectID($id)], 
+            ['_id' => $oid], 
             [            
                 '$set' => [
                     'estado' => 'abierto',
@@ -557,6 +569,8 @@ class UsuarioController extends Controller
                     'id_contenido' => $id_contenido,
                     'tipo_contenido' => $tipo_contenido,
                 ];
+                // El apunte es de quien lo guarda: sin esto, guardar el mismo contenido sobrescribía el apunte de otro usuario.
+                $filtroDueno = $filtro + ['id_usuario' => $id_usuario];
                 
                 $actualizacion = [
                     '$set' => [
@@ -574,7 +588,7 @@ class UsuarioController extends Controller
                     'upsert' => true,
                 ];
                 
-                $resultado = $collection->updateOne($filtro, $actualizacion, $opciones);
+                $resultado = $collection->updateOne($filtroDueno, $actualizacion, $opciones);
                 return response()->json(['mensaje' => '¡Tus apuntes se han guardado correctamente!', 'estado' => 1]);
             }else{
                 return response()->json(['mensaje' => '¡La cantidad maxima de apuntes que puedes guardar es (10)!', 'estado' => 0]);
@@ -607,12 +621,13 @@ class UsuarioController extends Controller
     public function eliminarApunte(Request $request){
         $collection = self::$mongoDB->selectCollection('apuntes');
 
-        $id_apunte = $request->input('id');
+        $oid = Propiedad::oid($request->input('id'), 'id');
 
-        $collection->deleteOne(
-            [
-                '_id' =>new \MongoDB\BSON\ObjectID($id_apunte),
-            ]
-        );
+        $apunte = $collection->findOne(['_id' => $oid]);
+        if ($apunte !== null) {
+            Propiedad::exigirDueno($apunte->id_usuario);
+        }
+
+        $collection->deleteOne(['_id' => $oid]);
     }
 }

@@ -13,6 +13,7 @@ use HTMLPurifier_Config;
 
 use Illuminate\Support\Str;
 use App\Support\Entrada;
+use App\Support\Propiedad;
 
 require_once 'conexion.php';
 
@@ -821,12 +822,16 @@ class MongoController extends Controller
         
         $ids_eliminar = $request->input("ids_eliminar");
 
-        $ids_eliminar = array_map(function ($id) {
-            return new \MongoDB\BSON\ObjectID($id);
-        }, $ids_eliminar);
-        
+        if (! is_array($ids_eliminar)) {
+            Entrada::rechazar('ids_eliminar', 'El campo ids_eliminar debe ser una lista de identificadores.');
+        }
+
+        $ids_eliminar = array_map(fn ($id) => Propiedad::oid($id, 'ids_eliminar'), array_values($ids_eliminar));
+
+        // Solo las búsquedas del propio usuario.
         $condiciones = [
-            '_id' => ['$in' => $ids_eliminar]
+            '_id' => ['$in' => $ids_eliminar],
+            'id_usuario' => Session::get('id'),
         ];
           
         $result = $collection->deleteMany($condiciones);

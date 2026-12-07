@@ -68,6 +68,13 @@ class MongoPrueba
         return $resultado;
     }
 
+    /** Datos de sesión de un usuario sembrado, como los deja el login (para withSession). */
+    public static function sesion(array $usuario, string $rol): array
+    {
+        return ['id' => (string) $usuario['_id'], 'logueado' => 'ok', 'tipo_registro' => $rol,
+            'nombre' => $usuario['nombre'] ?? $rol, 'correo' => $usuario['correo'], 'imagen' => ''];
+    }
+
     public static function sembrarContenido(int $n = 3): void
     {
         $documentos = [];

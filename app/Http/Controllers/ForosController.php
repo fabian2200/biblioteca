@@ -5,6 +5,8 @@ use Illuminate\Database\Eloquent\Model;
 use MongoDB\Client;
 use Illuminate\Http\Request;
 use App\Support\Entrada;
+use App\Support\Propiedad;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use DB;
 
 use Illuminate\Support\Facades\Session;
@@ -104,11 +106,8 @@ class ForosController extends Controller
         
         $collection = self::$mongoDB->selectCollection('foros');
 
-        $id = $request->input('id');
-
-        $foro = $collection->findOne([
-            '_id' => new \MongoDB\BSON\ObjectID($id),
-        ]);
+        $foro = self::cargarForo($request->input('id'));
+        self::exigirParticipante($foro);
 
         $collection2 = self::$mongoDB->selectCollection('usuarios');
         $collection3 = self::$mongoDB->selectCollection('respuestas_comentarios');
@@ -188,6 +187,8 @@ class ForosController extends Controller
             'horas' => date('H:i:s'),
         ];
 
+        self::exigirParticipante(self::cargarForo($idForo, 'id_foro'));
+
         $collection->updateOne(
             ['_id' => new \MongoDB\BSON\ObjectID($idForo)],
             ['$push' => ['comentarios' => $elemento_ingresar]]
@@ -232,6 +233,8 @@ class ForosController extends Controller
         $id_comentario = $request->input('id_comentario');
         $respuesta = $request->input('respuesta');
 
+        self::exigirParticipante(self::foroDeComentario($id_comentario));
+
         $elemento_ingresar = [
             'id_comentario' => new \MongoDB\BSON\ObjectID($id_comentario),
             'id_usuario' => Session::get('id'),
@@ -247,13 +250,18 @@ class ForosController extends Controller
         
         $collection = self::$mongoDB->selectCollection('respuestas_comentarios');
 
-        $id_respuesta = $request->input('id');
+        $oid = Propiedad::oid($request->input('id'), 'id');
 
-        $collection->deleteOne(
-            [
-                '_id' =>new \MongoDB\BSON\ObjectID($id_respuesta),
-            ]
-        );
+        $respuesta = $collection->findOne(['_id' => $oid]);
+        if ($respuesta === null) {
+            return;
+        }
+        // La borra su autor, el profesor del foro o un administrador.
+        if (! Propiedad::esAutorOAdmin($respuesta->id_usuario)) {
+            self::exigirProfesor(self::foroDeComentario((string) $respuesta->id_comentario));
+        }
+
+        $collection->deleteOne(['_id' => $oid]);
     }
 
     public function editarForo(Request $request){
@@ -264,9 +272,8 @@ class ForosController extends Controller
         $ids = $request->input('ids');
         $id_foro = $request->input('id_foro');
        
-        $foro = $collection->findOne([
-            '_id' => new \MongoDB\BSON\ObjectID($id_foro),
-        ]);
+        $foro = self::cargarForo($id_foro, 'id_foro');
+        self::exigirProfesor($foro);
 
         $log = "";
 
@@ -317,6 +324,8 @@ class ForosController extends Controller
         $id = $request->input('id');
         $estado_actual = $request->input('estado_actual');
 
+        self::exigirProfesor(self::cargarForo($id));
+
         $log = "";
 
         if($estado_actual == "Abierto"){
@@ -350,11 +359,8 @@ class ForosController extends Controller
     public function comentariosForo(Request $request){
 
         $collection = self::$mongoDB->selectCollection('foros');
-        $id = $request->input('id');
-
-        $foro = $collection->findOne([
-            '_id' => new \MongoDB\BSON\ObjectID($id),
-        ]);
+        $foro = self::cargarForo($request->input('id'));
+        self::exigirParticipante($foro);
 
         $collection2 = self::$mongoDB->selectCollection('usuarios');
         $collection3 = self::$mongoDB->selectCollection('respuestas_comentarios');
@@ -407,10 +413,22 @@ class ForosController extends Controller
         $info_foro = $request->input('info_foro');
         $id_foro_editar = $request->input('id_foro_editar');
 
+        self::exigirProfesor(self::cargarForo($id_foro_editar, 'id_foro_editar'));
+
+        // Solo se pueden cambiar estos campos: nunca el dueño, el estado ni los comentarios.
+        $permitidas = ['estudiantes', 'id_contenido', 'tipo_contenido', 'titulo', 'descripcion', 'ruta'];
+        $set = array_intersect_key(is_array($info_foro) ? $info_foro : [], array_flip($permitidas));
+        if (isset($set['estudiantes']) && (! is_array($set['estudiantes']) || array_filter($set['estudiantes'], fn ($e) => ! is_string($e)))) {
+            unset($set['estudiantes']);
+        }
+        if ($set === []) {
+            return response()->json(["Ocurrió un error, intente nuevamente", 1], 200);
+        }
+
         $result = $collection->updateOne(
             ['_id' => new \MongoDB\BSON\ObjectID($id_foro_editar)], 
             [            
-                '$set' => $info_foro
+                '$set' => $set
             ]
         );
 
@@ -426,6 +444,21 @@ class ForosController extends Controller
 
         $id_foro = $request->input('id_foro');
         $id_comentario = $request->input('id');
+
+        $foro = self::cargarForo($id_foro, 'id_foro');
+        $autor = null;
+        foreach (($foro->comentarios ?? []) as $c) {
+            if ((string) $c['_id'] === (string) $id_comentario) {
+                $autor = $c['id_usuario'] ?? null;
+            }
+        }
+        if ($autor === null) {
+            return response()->json(["¡ No se encontró la publicación o el comentario no existe!", 0], 200);
+        }
+        // Lo borra su autor, el profesor del foro o un administrador.
+        if (! Propiedad::esAutorOAdmin($autor)) {
+            self::exigirProfesor($foro);
+        }
 
         $result = $collection->updateOne(
             ['_id' => new \MongoDB\BSON\ObjectID($id_foro)],
@@ -447,21 +480,23 @@ class ForosController extends Controller
         $id_foro = $request->input('id_foro');
         $id_comentario = $request->input('id');
        
-        $publicacion = $collection->find([
-            '_id' => new \MongoDB\BSON\ObjectID($id_foro)
-        ])->toArray()[0];
-        
-        
+        $publicacion = self::cargarForo($id_foro, 'id_foro');
 
         $index = 0;
-        foreach ($publicacion->comentarios as $key) {
+        $comentario = null;
+        foreach (($publicacion->comentarios ?? []) as $key) {
             if((string) $key["_id"] == $id_comentario){
                 $comentario = $key;
-                $comentario->respuesta = $comentarioTexto;
                 break;
             }
             $index++;
         }
+        if ($comentario === null) {
+            return response()->json(["¡Ocurrio un error, intente nuevamente!", 0], 200);
+        }
+        // Solo su autor (o un administrador) reescribe una respuesta.
+        Propiedad::exigir($comentario->id_usuario);
+        $comentario->respuesta = $comentarioTexto;
 
         $publicacion->comentarios[$index] = $comentario;    
 
@@ -476,5 +511,48 @@ class ForosController extends Controller
             return response()->json(["¡Ocurrio un error, intente nuevamente!", 0], 200);
         }
 
+    }
+
+    private static function cargarForo($id, string $campo = 'id')
+    {
+        $foro = self::$mongoDB->selectCollection('foros')->findOne(['_id' => Propiedad::oid($id, $campo)]);
+
+        if ($foro === null) {
+            throw new HttpResponseException(response()->json(['mensaje' => 'Foro no encontrado'], 404));
+        }
+
+        return $foro;
+    }
+
+    private static function foroDeComentario($idComentario)
+    {
+        $foro = self::$mongoDB->selectCollection('foros')->findOne(['comentarios._id' => Propiedad::oid($idComentario, 'id_comentario')]);
+
+        if ($foro === null) {
+            throw new HttpResponseException(response()->json(['mensaje' => 'Foro no encontrado'], 404));
+        }
+
+        return $foro;
+    }
+
+    /** Participan el profesor del foro, los estudiantes inscritos y los administradores. */
+    private static function exigirParticipante($foro): void
+    {
+        if (Propiedad::esAutorOAdmin($foro->id_profesor)) {
+            return;
+        }
+
+        $propio = (string) Session::get('id');
+        $inscritos = array_map('strval', iterator_to_array($foro->estudiantes ?? []));
+
+        if ($propio === '' || ! in_array($propio, $inscritos, true)) {
+            throw new HttpResponseException(response()->json(['mensaje' => 'Sin permiso'], 403));
+        }
+    }
+
+    /** Gestionan el foro su profesor y los administradores. */
+    private static function exigirProfesor($foro): void
+    {
+        Propiedad::exigir($foro->id_profesor);
     }
 }

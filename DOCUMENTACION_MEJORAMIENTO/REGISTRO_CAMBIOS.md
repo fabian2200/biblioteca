@@ -26,3 +26,22 @@ Rama `mejoramiento/v2`. Cada entrada dice qué se hizo, por qué y qué sigue ab
 - `APP_DEBUG=false` en el `.env` local pendiente de autorización.
 - Rutas de mantenimiento obsoletas pendientes de retirar del todo (`bajar-peso`, `copiar`, `crear-tabla-contenido`, `migrar-videos`, `migrar-metafactos`, `insertar-*`).
 - Contraseñas aún en texto plano en la base (Fase 3); búsqueda sensible a tildes (mejora posterior).
+
+## Fase 2 — Control de acceso (cerrada)
+
+| Hallazgo | Qué se hizo | Pruebas |
+|---|---|---|
+| Escalada de perfil: `editar-usuario-estudiante` aceptaba `tipo_registro` del cliente (cualquiera se hacía administrador) | El perfil sale siempre de la sesión | `EscaladaPrivilegiosTest` |
+| Escalada en el registro público: `registrar` aceptaba `tipo_registro` | El registro público crea siempre `estudiante` | `RutasProtegidasTest` |
+| A1 — casi toda la API sin autenticación ni perfiles | Alias `autenticado` y cuatro grupos de rutas (públicas / autenticadas / docente+administrador / administrador); `401` anónimo y `403` por perfil; una prueba «guardia» falla si una ruta nueva queda sin clasificar | `RutasProtegidasTest` |
+| A5 — cualquiera editaba o borraba publicaciones, comentarios y respuestas ajenos; `me-gusta` aceptaba `id_usuario` del cuerpo | Helper `Propiedad` (autor o administrador); identidad siempre de la sesión | `PropiedadTest`, `ComunidadAutorizacionTest` |
+| A5 — foros: cualquiera leía, respondía, cerraba o reescribía foros ajenos; `editar-info-foro` aceptaba cualquier campo | Participantes leen y responden; solo el profesor dueño o un administrador gestiona; lista blanca de campos | `ForosAutorizacionTest` |
+| A5 — apuntes, historial y notificaciones ajenos; guardar un apunte sobrescribía el de otro usuario | Filtros por dueño, ids validados (`422` en vez de `500`) | `RecursosPropiosTest` |
+| Ruta demo `GET /api/verificar-conexion` (petición saliente anónima) | Retirada | — |
+
+**Verificación con datos reales** (copia de la base, login por HTTP con CSRF): cada perfil recorre la navegación principal sin `401/403` indebidos; estudiante → `403` en rutas de docente/administrador; otro usuario no borra una publicación ajena y su autora sí; un estudiante que envía `tipo_registro=administrador` sigue sin acceso a `listar-docentes`.
+
+### Abierto tras la Fase 2
+- **Contenido** (`editar-contenido`, `eliminar-contenido`): cualquier docente puede modificar el contenido de otro docente, porque es un catálogo institucional compartido. **Decisión pendiente del responsable.**
+- CSRF y rutas GET que modifican datos (`eliminar-*`, `cambiar-estado`): Fase 4.
+- Contraseñas en texto plano y sin límite de intentos de inicio de sesión: Fase 3.

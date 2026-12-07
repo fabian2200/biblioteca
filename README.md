@@ -80,3 +80,12 @@ Las rutas de mantenimiento (`/api/diccionario`, `limpiar-bd`, `insertar-*`, `cop
 ejecutan por GET** y exigen sesión de administrador (middleware `rol:administrador`); un anónimo recibe `401` y otro
 rol `403`. Aun así, no las invoques contra datos reales. Detalle de lo cerrado y lo pendiente en
 [`DOCUMENTACION_MEJORAMIENTO/REGISTRO_CAMBIOS.md`](DOCUMENTACION_MEJORAMIENTO/REGISTRO_CAMBIOS.md).
+
+## Acceso por perfil
+
+Las rutas de `/api` se agrupan en `routes/web.php`: **públicas** (consulta del catálogo, sesión, registro de
+estudiantes), **autenticadas** (`autenticado`), **docente y administrador** (`rol:docente,administrador`) y
+**solo administrador** (`rol:administrador`). Sin sesión responden `401`; con otro perfil, `403`. Además, solo el
+autor (o un administrador) modifica publicaciones, comentarios y respuestas; los foros los gestiona su profesor y
+solo los participantes los leen; los apuntes, el historial y las notificaciones son personales. La prueba
+`RutasProtegidasTest` falla si se añade una ruta sin clasificar.
