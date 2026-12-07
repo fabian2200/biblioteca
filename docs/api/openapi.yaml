@@ -1148,6 +1148,18 @@ paths:
         "200": { description: "Historial, palabras más buscadas y mapa de calor." }
         "401": { $ref: "#/components/responses/NoAutenticado" }
         "403": { $ref: "#/components/responses/Prohibido" }
+  /estadisticas/uso:
+    get:
+      operationId: verEstadisticasUso
+      summary: Uso de la biblioteca (docente y administrador)
+      description: Búsquedas sin resultado y más frecuentes, contenido más consultado y consultas por curso. Solo cifras agregadas, sin datos de personas.
+      parameters:
+        - { name: dias, in: query, schema: { type: integer, enum: [7, 30, 90], default: 30 } }
+      responses:
+        "200": { description: "Listas de hasta 15 elementos y la fecha de inicio del período." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "422": { description: "El período no es 7, 30 ni 90." }
 components:
   securitySchemes:
     sesion:

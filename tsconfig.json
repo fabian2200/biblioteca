@@ -1,0 +1,18 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "lib": ["ES2022", "DOM", "DOM.Iterable"],
+        "strict": true,
+        "allowJs": true,
+        "checkJs": false,
+        "noEmit": true,
+        "skipLibCheck": true,
+        "allowImportingTsExtensions": true,
+        "esModuleInterop": true,
+        "isolatedModules": true
+    },
+    "include": ["resources/js/stores/**/*", "resources/js/services/**/*.ts"],
+    "exclude": ["node_modules", "public", "vendor"]
+}

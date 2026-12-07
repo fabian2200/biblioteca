@@ -66,9 +66,9 @@
                                             <button @click="mostrarFiltros" id="boton_filtro" class="add-task-btn btn btn-blue btn-darken-4">
                                                 <i class="fas fa-filter"></i>
                                             </button>
-                                            <h4 style="padding-left: 18px; text-decoration: underline; font-style: italic;" v-if="corregidoTexto">Quizás querías decir: <strong>{{ texto }}</strong></h4>
-                                            <h4 style="padding-left: 18px; font-style: italic;" v-else-if="sugerido" id="sugerencia-ortografica">¿Quisiste decir <a href="#" @click.prevent="usarSugerencia"><strong>{{ sugerido }}</strong></a>?</h4>
-                                            <p style="padding-left: 18px" class="text-muted font-small-3">Cerca de {{ paginacion.numero_registros }} resultados ({{ tiempoConsulta  }} segundos) </p>
+                                            <i18n-t keypath="busqueda.quizasQuerias" tag="h4" style="padding-left: 18px; text-decoration: underline; font-style: italic;" v-if="corregidoTexto"><template #texto><strong>{{ texto }}</strong></template></i18n-t>
+                                            <i18n-t keypath="busqueda.quisisteDecir" tag="h4" style="padding-left: 18px; font-style: italic;" v-else-if="sugerido" id="sugerencia-ortografica"><template #sugerido><a href="#" @click.prevent="usarSugerencia"><strong>{{ sugerido }}</strong></a></template></i18n-t>
+                                            <p style="padding-left: 18px" class="text-muted font-small-3">{{ $t('busqueda.cerca', { registros: paginacion.numero_registros, segundos: tiempoConsulta }) }}</p>
                                             <li v-for="(item, index) in datos" class="media" style="display: flex; justify-content: center; align-items: center;">
                                                 <div class="media-body media-search" style="max-width: 75%;">
                                                     <p class="lead mb-0"><a :href="'/contenido/'+item.contenido_busqueda.id_contenido+'/'+item.contenido_busqueda.tipo_contenido"><span class="text-bold-600 under">{{ item.contenido_busqueda.titulo }}</span></a></p>

@@ -320,6 +320,12 @@ class ContenidoRepositorio extends Repositorio
         $this->col()->deleteOne($filtro);
     }
 
+    /** Asignatura, grado y título de un contenido del índice (sin el texto ni la imagen). */
+    public function resumenIndice(string $tipo, int $id): ?object
+    {
+        return $this->col()->findOne(['id_contenido' => $id, 'tipo_contenido' => $tipo], ['projection' => ['asignatura' => 1, 'grado' => 1, 'titulo' => 1]]);
+    }
+
     /**
      * Título y texto plano de un contenido del índice (sin la imagen, que pesa mucho).
      *

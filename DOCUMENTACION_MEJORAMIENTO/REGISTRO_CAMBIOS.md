@@ -255,3 +255,23 @@ Plan: `docs/superpowers/plans/2026-12-07-fase-9b2-asistente-y-busqueda-semantica
 - El asistente a veces responde en Markdown en vez de HTML.
 - Ni `busqueda:vectorizar` ni el asistente se ejecutaron sobre la base real (se midió en una copia que se eliminó al cerrar).
 - Siguen pendientes el lote 9C y la decisión de cuándo retirar el corrector Python (ver 9B-1).
+
+## Fase 9C-1 — Estadísticas de uso, estado con Pinia e i18n (cerrada)
+
+Plan: `docs/superpowers/plans/2026-12-07-fase-9c1-estadisticas-estado-e-i18n.md`. Informe: `INFORME_ESTADISTICAS_ESTADO_I18N_FASE_9C1.md`.
+
+| Tema | Cambio |
+|---|---|
+| Estadísticas (N12) | `GET /api/v1/estadisticas/uso` (docente y administrador) y pantalla `/estadisticas-uso`: búsquedas sin resultado y frecuentes, contenido más consultado, consultas por curso. Nuevos campos `tipo` y `resultados` en `busquedas_globales` y colección `consultas_contenido` (sin usuario). |
+| Estado (N9) | Store Pinia `sesion` (una petición a `/sesion` por carga); TypeScript en `stores/` y `services/` con `npm run tipos` en CI. |
+| Textos (N14) | `vue-i18n` con `es.json` y `en.json`; notificaciones, menú de admin, corrector y estadísticas migrados; `scripts/textos_sin_traducir.mjs` mide lo que falta. |
+
+### Verificación
+- `vendor/bin/phpunit`: 429 OK. `npm run test:js`: 22 OK. `npm run tipos` OK. `npx playwright test`: 25 OK. `composer lint` y `composer analyse`: sin errores.
+
+### No verificado / abierto tras la 9C-1
+- `uso(30)` con 50.000 registros por colección tarda ~395 ms sin caché (meta 200 ms no cumplida).
+- «Avance por curso» no existe: se entregan consultas por curso.
+- ~800 textos siguen sin migrar a i18n; no hay selector de idioma.
+- Falta el lote 9C-2 (N5 tiempo real, N7 PWA, N13 accesibilidad y tokens).
+

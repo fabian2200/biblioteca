@@ -4,7 +4,8 @@
         "dev": "vite",
         "build": "node scripts/empaquetar-tema.mjs && vite build",
         "e2e": "playwright test",
-        "test:js": "node --test tests/JS/sanear.test.mjs tests/JS/corrector.test.mjs tests/JS/asistente.test.mjs",
+        "tipos": "vue-tsc --noEmit",
+        "test:js": "node --test tests/JS/sanear.test.mjs tests/JS/corrector.test.mjs tests/JS/asistente.test.mjs tests/JS/sesion.test.mjs tests/JS/i18n.test.mjs",
         "predev": "node scripts/empaquetar-tema.mjs"
     },
     "devDependencies": {
@@ -12,15 +13,19 @@
         "@vitejs/plugin-vue": "^6.1.1",
         "jsdom": "^31.0.1",
         "laravel-vite-plugin": "^3.2.1",
-        "vite": "^8.4.1"
+        "typescript": "^6.0.3",
+        "vite": "^8.4.1",
+        "vue-tsc": "^3.4.1"
     },
     "dependencies": {
         "@amcharts/amcharts4": "^4.10.38",
         "@vueup/vue-quill": "^1.2.0",
         "axios": "^1.4.0",
         "dompurify": "^3.5.1",
+        "pinia": "^4.1.0",
         "sweetalert2": "^11.7.20",
         "vue": "^3.3.4",
+        "vue-i18n": "^11.4.26",
         "vue-inner-image-zoom": "^2.0.0",
         "vue-loading-overlay": "6.0",
         "vue-router": "^4.0.13",

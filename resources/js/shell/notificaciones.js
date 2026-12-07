@@ -1,32 +1,34 @@
 import { http } from '../services/http_services';
 import { esc } from './escape';
+import { t } from '../i18n';
 
-// tipo → [ícono, título, campo de la ruta, texto]; el resto de tipos cae en "Nuevo comentario!".
+// tipo → [ícono, clave del título, campo de la ruta]; el resto de tipos cae en "Nuevo comentario!".
 const TIPOS = {
-    0: { icono: 'feather icon-share-2', titulo: 'Nueva Recomendación!', ruta: 'ruta' },
-    1: { icono: 'feather icon-users', titulo: 'Nueva invitación a foro!', ruta: 'ruta_foro' },
-    2: { icono: 'feather icon-thumbs-up', titulo: 'Nueva reacción!', ruta: 'ruta' },
-    20: { icono: 'feather icon-message-circle', titulo: 'Nuevo comentario en foro!', ruta: 'ruta_foro' },
+    0: { icono: 'feather icon-share-2', titulo: 'notificaciones.recomendacion.titulo', ruta: 'ruta' },
+    1: { icono: 'feather icon-users', titulo: 'notificaciones.invitacion.titulo', ruta: 'ruta_foro' },
+    2: { icono: 'feather icon-thumbs-up', titulo: 'notificaciones.reaccion.titulo', ruta: 'ruta' },
+    20: { icono: 'feather icon-message-circle', titulo: 'notificaciones.comentarioForo.titulo', ruta: 'ruta_foro' },
 };
-const OTRO = { icono: 'feather icon-message-circle', titulo: 'Nuevo comentario!', ruta: 'ruta' };
+const OTRO = { icono: 'feather icon-message-circle', titulo: 'notificaciones.comentario.titulo', ruta: 'ruta' };
 
 function cuerpo(n) {
-    if (n.tipo == 0) return `El docente <strong>${esc(n.profesor && n.profesor.nombre)}</strong> te ha recomendado un contenido.`;
-    if (n.tipo == 1) return `El docente <strong>${esc(n.profesor && n.profesor.nombre)}</strong> te invitó a un foro.`;
+    const profesor = esc(n.profesor && n.profesor.nombre);
+    if (n.tipo == 0) return t('notificaciones.recomendacion.cuerpo', { profesor });
+    if (n.tipo == 1) return t('notificaciones.invitacion.cuerpo', { profesor });
     return esc(n.tema) + '.';
 }
 
 function item(n) {
-    const t = TIPOS[n.tipo] || OTRO;
+    const tipo = TIPOS[n.tipo] || OTRO;
     const estilo = n.estado == 'cerrado' ? " style='background-color: #f9a8252e'" : '';
     const capitalizado = n.tipo == 0 || n.tipo == 1 ? '' : " style='text-transform: capitalize'";
     const a = document.createElement('a');
     a.style.width = '100%';
     a.setAttribute('type', 'button');
     a.dataset.id = n._id && n._id.$oid;
-    a.dataset.ruta = n[t.ruta] || '';
-    a.innerHTML = `<div${estilo} class='media'><div class='media-left align-self-center'><i class='${t.icono} icon-bg-circle bg-yellow bg-darken-3'></i></div>`
-        + `<div class='media-body'><h6 class='media-heading'><strong>${t.titulo}</strong></h6>`
+    a.dataset.ruta = n[tipo.ruta] || '';
+    a.innerHTML = `<div${estilo} class='media'><div class='media-left align-self-center'><i class='${tipo.icono} icon-bg-circle bg-yellow bg-darken-3'></i></div>`
+        + `<div class='media-body'><h6 class='media-heading'><strong>${esc(t(tipo.titulo))}</strong></h6>`
         + `<p class='notification-text font-small-3 text-muted'${capitalizado}>${cuerpo(n)}</p><small>`
         + `<time class='media-meta text-muted' datetime='2015-06-11T18:29:20+08:00'><strong>${esc(n.fecha)} | ${esc(n.horas)}</strong></time></small></div></div>`;
     a.addEventListener('click', () => cambiarEstadoNotificacion(a.dataset.id, a.dataset.ruta));

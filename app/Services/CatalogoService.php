@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\ErrorDeNegocio;
 use App\Repositories\BusquedaRepositorio;
+use App\Repositories\ConsultasRepositorio;
 use App\Repositories\ContenidoRepositorio;
 use App\Repositories\MultimediaRepositorio;
 use App\Support\Fragmento;
@@ -33,6 +34,7 @@ class CatalogoService
         private MultimediaRepositorio $multimedia,
         private BusquedaRepositorio $busquedas,
         private BuscadorSemantico $semantico,
+        private ConsultasRepositorio $consultas,
     ) {}
 
     /**
@@ -46,14 +48,15 @@ class CatalogoService
             return [];
         }
 
-        $this->registrar($tipo, $texto, $pagina, $idUsuario);
-
-        return match ($tipo) {
+        $resultado = match ($tipo) {
             'contenido' => $this->aligerar($this->buscarContenido($texto, $pagina, $asignatura, $grado), $texto),
             'imagenes' => $this->buscarImagenes($texto, $pagina),
             'videos' => $this->buscarVideos($texto, $pagina, $asignatura, $grado),
             default => $this->multimedia->mentefactosPorTema($texto, 10 * ($pagina - 1), 10),
         };
+        $this->registrar($tipo, $texto, $pagina, $idUsuario, count($resultado));
+
+        return $resultado;
     }
 
     /**
@@ -108,6 +111,8 @@ class CatalogoService
      */
     public function documento(string $tipo, int $id): array
     {
+        $this->registrarConsulta($tipo, $id);
+
         return $this->contenido->documentoPorNumero($tipo === 'N' ? 'asignatura' : 'modulo', $id);
     }
 
@@ -455,7 +460,7 @@ class CatalogoService
 
     // ---- Historial de búsquedas ----
 
-    private function registrar(string $tipo, string $texto, int $pagina, ?string $idUsuario): void
+    private function registrar(string $tipo, string $texto, int $pagina, ?string $idUsuario, int $resultados): void
     {
         $ahora = Carbon::now('America/Bogota')->locale('es');
         $datos = [
@@ -475,6 +480,28 @@ class CatalogoService
             $this->busquedas->registrar($idUsuario, ['texto_busqueda' => $texto, 'ruta' => $ruta] + array_slice($datos, 1));
         }
 
-        $this->busquedas->registrarGlobal($datos);
+        // El registro es una estadística: si falla, la búsqueda sigue.
+        try {
+            $this->busquedas->registrarGlobal($datos + ['tipo' => $tipo, 'resultados' => $resultados]);
+        } catch (\Throwable $e) {
+            Log::warning('No se pudo registrar la búsqueda: '.$e->getMessage());
+        }
+    }
+
+    /** Cuenta una consulta de contenido por asignatura y grado, sin guardar quién la hizo (estadísticas de uso). */
+    private function registrarConsulta(string $tipo, int $id): void
+    {
+        try {
+            $indice = $this->contenido->resumenIndice($tipo, $id);
+            $this->consultas->registrar([
+                'tipo' => $tipo,
+                'id_contenido' => $id,
+                'asignatura' => (string) ($indice->asignatura ?? ''),
+                'grado' => (string) ($indice->grado ?? ''),
+                'fecha' => Carbon::now('America/Bogota')->format('Y-m-d'),
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('No se pudo registrar la consulta: '.$e->getMessage());
+        }
     }
 }

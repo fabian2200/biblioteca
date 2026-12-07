@@ -85,3 +85,24 @@ test('pantallas de contenido, video, publicación y foros del docente abren sin 
     await docente.dispose();
     expect(fallos).toEqual([]);
 });
+
+test('estadísticas de uso: el docente ve las cuatro secciones y el estudiante es redirigido', async ({ page, baseURL }) => {
+    const fallos = vigilar(page, EXTERNOS);
+    await entrar(page, 'docente');
+    await page.goto('/estadisticas-uso');
+    await expect(page.locator('#titulo-uso')).toBeVisible();
+    for (const clave of ['sin_resultado', 'mas_buscadas', 'mas_consultado', 'por_curso']) {
+        await expect(page.locator('#uso-' + clave)).toBeVisible();
+    }
+    await page.locator('button[data-dias="7"]').click();
+    await expect(page.locator('button[data-dias="7"]')).toHaveClass(/btn-primary/);
+
+    const otra = await page.context().browser().newContext();
+    const pagEst = await otra.newPage();
+    await entrar(pagEst, 'estudiante');
+    await pagEst.goto('/estadisticas-uso');
+    await expect(pagEst.locator('#titulo-uso')).toHaveCount(0);
+    await otra.close();
+
+    expect(fallos).toEqual([]);
+});

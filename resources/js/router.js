@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { http } from './services/http_services'
+import { pinia } from './pinia'
+import { useSesion } from './stores/sesion'
 
 
 const routes = [
@@ -88,6 +89,12 @@ const routes = [
     meta: { roles: ['docente', 'administrador'] }
   },
   {
+    path: '/estadisticas-uso',
+    name: 'estadisticasUso',
+    component: () => import('./components/estadisticasUso.vue'),
+    meta: { roles: ['docente', 'administrador'] }
+  },
+  {
     path: '/apuntes',
     name: 'listaApuntes',
     component: () => import('./components/listaApuntes.vue')
@@ -163,7 +170,7 @@ const router = createRouter({
 router.beforeEach(async to => {
   if (!to.meta.roles) return true
   try {
-    const { data } = await http({ silencioso: true }).get('/api/v1/sesion')
+    const data = await useSesion(pinia).cargar()
     if (!data || data.id == null) return { path: '/' }
     return to.meta.roles.includes(data.tipo_registro) ? true : { path: '/sitioProhibido' }
   } catch (e) {

@@ -166,6 +166,10 @@ Route::middleware(['autenticado', 'rol:docente,administrador'])->controller(Cont
 // Información del colegio: lectura pública, edición solo del administrador
 Route::get('/colegio', [ColegioController::class, 'ver'])->name('colegio.ver');
 
+// Estadísticas de uso (N12): docentes y administradores; solo cifras agregadas, sin datos de personas
+Route::get('/estadisticas/uso', [DashboardController::class, 'uso'])
+    ->middleware(['autenticado', 'rol:docente,administrador', 'throttle:60,1'])->name('estadisticas.uso');
+
 // Administración: solo administrador
 Route::middleware(['autenticado', 'rol:administrador'])->group(function () {
     Route::put('/colegio', [ColegioController::class, 'editar'])->name('colegio.editar');

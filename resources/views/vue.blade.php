@@ -216,6 +216,10 @@
                                                 <i class="far fa-comments"></i>
                                                 Foros
                                             </a>
+                                            <a class="dropdown-item" href="/estadisticas-uso">
+                                                <i class="fas fa-chart-bar"></i>
+                                                Estadísticas de uso
+                                            </a>
                                         @endif
                                         @if (session('tipo_registro') == 'estudiante')
                                             <hr>
@@ -332,6 +336,10 @@
                                                 <a class="dropdown-item" href="/foros-profesor">
                                                     <i class="far fa-comments"></i>
                                                     Foros
+                                                </a>
+                                                <a class="dropdown-item" href="/estadisticas-uso">
+                                                    <i class="fas fa-chart-bar"></i>
+                                                    Estadísticas de uso
                                                 </a>
                                             @endif
                                             @if (session('tipo_registro') == 'estudiante')

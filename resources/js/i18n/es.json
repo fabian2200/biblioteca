@@ -1,0 +1,39 @@
+{
+    "notificaciones": {
+        "recomendacion": { "titulo": "Nueva Recomendación!", "cuerpo": "El docente <strong>{profesor}</strong> te ha recomendado un contenido." },
+        "invitacion": { "titulo": "Nueva invitación a foro!", "cuerpo": "El docente <strong>{profesor}</strong> te invitó a un foro." },
+        "reaccion": { "titulo": "Nueva reacción!" },
+        "comentarioForo": { "titulo": "Nuevo comentario en foro!" },
+        "comentario": { "titulo": "Nuevo comentario!" }
+    },
+    "admin": {
+        "menu": {
+            "general": "Menu General",
+            "inicio": "Inicio",
+            "institucion": "Gestión Institución",
+            "docente": "Gestión Docente",
+            "estudiante": "Gestión Estudiante",
+            "estadistica": "Estadística"
+        }
+    },
+    "busqueda": {
+        "quizasQuerias": "Quizás querías decir: {texto}",
+        "quisisteDecir": "¿Quisiste decir {sugerido}?",
+        "cerca": "Cerca de {registros} resultados ({segundos} segundos)"
+    },
+    "uso": {
+        "titulo": "Estadísticas de uso",
+        "descripcion": "Cifras agregadas de la biblioteca desde el {desde}. No muestran quién buscó ni quién leyó.",
+        "periodo": "Período",
+        "ultimosDias": "Últimos {dias} días",
+        "cargando": "Cargando…",
+        "error": "No se pudieron cargar las estadísticas.",
+        "vacio": "Aún no hay datos",
+        "contenido": "Contenido {id}",
+        "curso": "{asignatura} · grado {grado}",
+        "sin_resultado": { "titulo": "Búsquedas sin resultado" },
+        "mas_buscadas": { "titulo": "Búsquedas más frecuentes" },
+        "mas_consultado": { "titulo": "Contenido más consultado" },
+        "por_curso": { "titulo": "Consultas por curso" }
+    }
+}

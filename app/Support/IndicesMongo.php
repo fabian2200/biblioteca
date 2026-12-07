@@ -27,6 +27,14 @@ class IndicesMongo
         'busqueda_vectores' => [
             'id' => [['id' => 1]],
         ],
+        // Consultas de contenido (N12): sin usuario, solo para estadísticas de uso.
+        'consultas_contenido' => [
+            'fecha' => [['fecha' => 1]],
+            'contenido' => [['tipo' => 1, 'id_contenido' => 1]],
+        ],
+        'busquedas_globales' => [
+            'fecha' => [['fecha' => 1]],
+        ],
         'usuarios' => [
             'correo' => [['correo' => 1]],
         ],

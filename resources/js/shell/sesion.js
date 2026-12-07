@@ -1,5 +1,7 @@
 import { http } from '../services/http_services';
 import { verNotificaciones } from './notificaciones';
+import { pinia } from '../pinia';
+import { useSesion } from '../stores/sesion';
 
 // Login, registro y cierre de sesión del shell (los modales viven en vue.blade.php).
 // Usan http(): un token CSRF caduco (419) se recupera solo y los errores se avisan con toast.
@@ -66,6 +68,7 @@ async function cerrarSesion(e) {
     e.preventDefault();
     try {
         await http().delete('/api/v1/sesion');
+        useSesion(pinia).cerrar();
         setTimeout(() => { window.location.href = '/'; }, 1000);
     } catch (error) {
         avisarSiHaceFalta(error);
@@ -85,7 +88,7 @@ export function iniciarShell() {
     document.getElementById('btnCerrarSesion')?.addEventListener('click', cerrarSesion);
     window.asignarURL = asignarURL;
 
-    http({ silencioso: true }).get('/api/v1/sesion').then(({ data }) => {
+    useSesion(pinia).cargar().then(data => {
         if (data && data.id != null) {
             verNotificaciones();
             setInterval(verNotificaciones, 10000);

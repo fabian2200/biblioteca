@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { consultarAsistente, ErrorAsistente } from '../../resources/js/services/asistente.js';
+import { consultarAsistente, ErrorAsistente } from '../../resources/js/services/asistente.ts';
 
 const codificar = new TextEncoder();
 

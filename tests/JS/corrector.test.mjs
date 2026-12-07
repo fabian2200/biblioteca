@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { crearCorrector, sugerirTexto } from '../../resources/js/services/corrector.js';
+import { crearCorrector, sugerirTexto } from '../../resources/js/services/corrector.ts';
 
 const externoFalso = (cadena) => async (texto) => ({ data: { cadena: cadena ?? texto, corregido: cadena !== undefined && cadena !== texto, success: true } });
 const falla = (status) => async () => { throw status ? { response: { status } } : new Error('Network Error'); };

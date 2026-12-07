@@ -99,6 +99,12 @@ Requieren **Ollama en el servidor** (el navegador ya no habla con él). Modelos:
 - `php -S` (un solo hilo) bloquea otras peticiones mientras responde el asistente: en producción usa PHP-FPM o Apache.
 - Mediciones: `scripts/bench_semantica_real.php` y `scripts/bench_asistente_real.php` (solo bases `_test` o `_copia_test`). Cifras en `DOCUMENTACION_MEJORAMIENTO/INFORME_ASISTENTE_Y_SEMANTICA_FASE_9B2.md`.
 
+## Estadísticas de uso, estado e i18n
+
+- Docentes y administradores ven `/estadisticas-uso` (menú «Estadísticas de uso»): búsquedas sin resultado, más frecuentes, contenido más consultado y consultas por curso, sin datos de personas. Las cifras se refrescan cada 5 minutos. Medición: `MONGO_DATABASE=ped_biblioteca_test php scripts/bench_uso.php`.
+- Frontend: la sesión se comparte con Pinia (`resources/js/stores/sesion.ts`); `npm run tipos` revisa los `.ts` (necesita Node 22.18 o superior para `npm run test:js`).
+- Textos: `resources/js/i18n/es.json` (corregir ortografía aquí) y `en.json`; `node scripts/textos_sin_traducir.mjs` cuenta lo que falta migrar.
+
 ## Operación y monitoreo
 
 - `GET /up`: la aplicación responde (comprobación de Laravel). `GET /api/v1/salud`: además hace ping a MongoDB (espera máx. 2 s) y responde `503` si no contesta; nunca devuelve versiones ni la URI.

@@ -39,12 +39,13 @@ jobs:
           coverage: none
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: cp .env.example .env
       - run: composer install --no-interaction --prefer-dist
       - run: php artisan key:generate
       - run: npm ci
+      - run: npm run tipos
       - run: npm run test:js
       - run: npm run build
       # E2E (Playwright) pendiente en CI: necesita sembrar las cuentas de prueba en ped_biblioteca_dev (hoy se hace a mano; ver README).

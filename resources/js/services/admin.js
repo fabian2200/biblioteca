@@ -58,6 +58,10 @@ export function estadisticaData() {
     return http().get('/api/v1/estadisticas');
 }
 
+export function estadisticasUso(dias = 30) {
+    return http().get('/api/v1/estadisticas/uso', {params: {dias}});
+}
+
 export function infoColegio() {
     return http().get('/api/v1/colegio');
 }

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Mongo\Conexion;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 /** Cifras del panel de administración (usuarios, búsquedas, apuntes) y estadísticas de uso. */
@@ -17,6 +18,8 @@ class EstadisticasService
 
     public const CLAVE_DETALLE = 'estadisticas.detalle';
 
+    public const CLAVE_USO = 'estadisticas.uso.';
+
     public function dashboard(): array
     {
         return Cache::remember(self::CLAVE_DASHBOARD, self::TTL, fn () => $this->calcularDashboard());
@@ -25,6 +28,66 @@ class EstadisticasService
     public function estadisticas(): array
     {
         return Cache::remember(self::CLAVE_DETALLE, self::TTL, fn () => $this->calcularEstadisticas());
+    }
+
+    /**
+     * Uso de la biblioteca en los últimos `$dias` días, sin datos de personas: búsquedas sin resultado y más frecuentes,
+     * contenido más consultado y consultas por asignatura y grado. Todo por agregación en Mongo, con copia de 5 minutos.
+     *
+     * @return array{sin_resultado: list<array{texto: string, veces: int}>, mas_buscadas: list<array{texto: string, veces: int}>, mas_consultado: list<array{tipo: string, id: int, titulo: string, veces: int}>, por_curso: list<array{asignatura: string, grado: string, consultas: int}>, desde: string}
+     */
+    public function uso(int $dias = 30): array
+    {
+        return Cache::remember(self::CLAVE_USO.$dias, self::TTL, fn () => $this->calcularUso($dias));
+    }
+
+    private function calcularUso(int $dias): array
+    {
+        $desde = Carbon::now('America/Bogota')->subDays($dias)->format('Y-m-d');
+        $limite = 15;
+
+        $busquedas = fn (array $extra) => array_map(
+            fn ($g) => ['texto' => (string) $g->_id, 'veces' => (int) $g->veces],
+            $this->conexion->coleccion('busquedas_globales')->aggregate([
+                ['$match' => ['fecha' => ['$gte' => $desde]] + $extra],
+                ['$group' => ['_id' => ['$toLower' => ['$trim' => ['input' => ['$ifNull' => ['$texto_busqueda', '']]]]], 'veces' => ['$sum' => 1]]],
+                ['$match' => ['_id' => ['$ne' => '']]],
+                ['$sort' => ['veces' => -1, '_id' => 1]],
+                ['$limit' => $limite],
+            ])->toArray()
+        );
+
+        $consultas = $this->conexion->coleccion('consultas_contenido');
+        $indice = $this->conexion->coleccion('contenido_busqueda');
+
+        $masConsultado = [];
+        foreach ($consultas->aggregate([
+            ['$match' => ['fecha' => ['$gte' => $desde]]],
+            ['$group' => ['_id' => ['tipo' => '$tipo', 'id' => '$id_contenido'], 'veces' => ['$sum' => 1]]],
+            ['$sort' => ['veces' => -1, '_id.id' => 1]],
+            ['$limit' => $limite],
+        ])->toArray() as $g) {
+            $doc = $indice->findOne(['tipo_contenido' => $g->_id->tipo, 'id_contenido' => $g->_id->id], ['projection' => ['titulo' => 1]]);
+            $masConsultado[] = ['tipo' => (string) $g->_id->tipo, 'id' => (int) $g->_id->id, 'titulo' => (string) ($doc->titulo ?? ''), 'veces' => (int) $g->veces];
+        }
+
+        $porCurso = array_map(
+            fn ($g) => ['asignatura' => (string) $g->_id->asignatura, 'grado' => (string) $g->_id->grado, 'consultas' => (int) $g->consultas],
+            $consultas->aggregate([
+                ['$match' => ['fecha' => ['$gte' => $desde]]],
+                ['$group' => ['_id' => ['asignatura' => '$asignatura', 'grado' => '$grado'], 'consultas' => ['$sum' => 1]]],
+                ['$sort' => ['consultas' => -1, '_id.asignatura' => 1, '_id.grado' => 1]],
+                ['$limit' => $limite],
+            ])->toArray()
+        );
+
+        return [
+            'sin_resultado' => $busquedas(['resultados' => 0]),
+            'mas_buscadas' => $busquedas([]),
+            'mas_consultado' => $masConsultado,
+            'por_curso' => $porCurso,
+            'desde' => $desde,
+        ];
     }
 
     private function calcularDashboard(): array

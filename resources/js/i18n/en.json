@@ -1,0 +1,16 @@
+{
+    "notificaciones": {
+        "recomendacion": { "titulo": "New recommendation!", "cuerpo": "The teacher <strong>{profesor}</strong> recommended a resource to you." },
+        "invitacion": { "titulo": "New forum invitation!", "cuerpo": "The teacher <strong>{profesor}</strong> invited you to a forum." },
+        "reaccion": { "titulo": "New reaction!" },
+        "comentarioForo": { "titulo": "New comment in forum!" },
+        "comentario": { "titulo": "New comment!" }
+    },
+    "busqueda": {
+        "quisisteDecir": "Did you mean {sugerido}?"
+    },
+    "uso": {
+        "titulo": "Usage statistics",
+        "vacio": "No data yet"
+    }
+}

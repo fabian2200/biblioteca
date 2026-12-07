@@ -5,7 +5,29 @@
  * Texto con la mejor sugerencia de cada palabra que el servidor NO reemplazó (empate): alimenta «¿Quisiste decir…?».
  * Devuelve '' si no hay nada que sugerir.
  */
-export function sugerirTexto(textoCorregido, cambios) {
+export interface Cambio {
+    original: string;
+    sugerencias?: string[];
+    aplicado?: boolean;
+}
+
+export interface RespuestaInterna {
+    texto_corregido: string;
+    cambios: Cambio[];
+}
+
+export interface RespuestaCorreccion {
+    data: { cadena: string; corregido: boolean; success: boolean; sugerido?: string };
+}
+
+export interface ServiciosCorrector {
+    /** Rechaza con `error.response.status` (404 = corrector apagado). */
+    interno: (texto: string) => Promise<RespuestaInterna>;
+    /** Devuelve la forma de siempre {data: {cadena, corregido, success}}. */
+    externo: (texto: string) => Promise<RespuestaCorreccion>;
+}
+
+export function sugerirTexto(textoCorregido: string, cambios?: Cambio[]): string {
     let texto = textoCorregido;
     let cursor = 0;
     let hubo = false;
@@ -22,15 +44,10 @@ export function sugerirTexto(textoCorregido, cambios) {
     return hubo ? texto : '';
 }
 
-/**
- * @param {{interno: (texto: string) => Promise<{texto_corregido: string, cambios: Array}>, externo: (texto: string) => Promise<object>}} servicios
- *   `interno` rechaza con `error.response.status` (404 = corrector apagado); `externo` devuelve la forma de siempre {data: {cadena, corregido, success}}.
- * @returns {(texto: string) => Promise<{data: {cadena: string, corregido: boolean, success: boolean, sugerido?: string}}>}
- */
-export function crearCorrector({ interno, externo }) {
+export function crearCorrector({ interno, externo }: ServiciosCorrector): (texto: string) => Promise<RespuestaCorreccion> {
     let apagado = false; // un 404 (bandera apagada) no se vuelve a intentar mientras la página siga abierta
 
-    return async function corregir(texto) {
+    return async function corregir(texto: string): Promise<RespuestaCorreccion> {
         if (!apagado) {
             try {
                 const r = await interno(texto);
@@ -39,7 +56,7 @@ export function crearCorrector({ interno, externo }) {
 
                 return { data: { cadena: r.texto_corregido, corregido, success: true, ...(sugerido ? { sugerido } : {}) } };
             } catch (error) {
-                if (error && error.response && error.response.status === 404) apagado = true;
+                if ((error as { response?: { status?: number } } | null)?.response?.status === 404) apagado = true;
                 // Cualquier fallo (404, 503 sin índice, 422, 429, red caída) cae al servicio externo.
             }
         }

@@ -74,3 +74,16 @@ test('notificaciones: la campana se pinta sin errores y escapa el contenido', as
     await expect(page.locator('#numero_notificaciones')).toHaveText(/\d+/);
     expect(fallos).toEqual([]);
 });
+
+test('sesión compartida: una sola petición a /sesion por carga de página (con guardia de rol y shell)', async ({ page }) => {
+    let peticiones = 0;
+    page.on('request', r => { if (r.method() === 'GET' && /\/api\/v1\/sesion$/.test(r.url())) peticiones++; });
+    await entrar(page, 'docente');
+    await page.goto('/estadisticas-uso');
+    await expect(page.locator('#titulo-uso')).toBeVisible();
+    expect(peticiones).toBeLessThanOrEqual(2); // una por la carga inicial de entrar() y una por esta página; antes eran 3 o más por página
+    const antes = peticiones;
+    await page.goto('/foros-profesor');
+    await page.waitForLoadState('networkidle');
+    expect(peticiones - antes).toBe(1);
+});

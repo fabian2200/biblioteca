@@ -1,4 +1,6 @@
 import {http} from "./http_services";
+import {pinia} from "../pinia";
+import {useSesion} from "../stores/sesion";
 
 export function historial(texto) {
     return http().get('/api/v1/historial', {params: {texto}});
@@ -60,8 +62,9 @@ export function cambiar_password($data) {
     );
 }
 
+// La sesión se lee una vez por carga de página y se comparte (store `sesion`); los componentes siguen leyendo respuesta.data.
 export function getSessionData() {
-    return http().get('/api/v1/sesion');
+    return useSesion(pinia).cargar().then(data => ({data}));
 }
 
 export function filtrarEstudiantes(grado, grupo, jornada) {
@@ -92,7 +95,7 @@ export function recomendacionesEstudiante(texto) {
 
 export function verificarLogin() {
     // 1 si hay sesión iniciada, 0 si no (los componentes leen respuesta.data)
-    return http().get('/api/v1/sesion').then(r => ({ ...r, data: r.data.id != null ? 1 : 0 }));
+    return useSesion(pinia).cargar().then(data => ({data: data.id != null ? 1 : 0}));
 }
 
 export function crearForo($data) {
