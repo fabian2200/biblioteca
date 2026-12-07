@@ -45,3 +45,12 @@
 - [ ] Quitar `user-scalable=0`, `lang="es"`, título y typos; foco y teclado en menús y modales.
 ### T8 — Cierre
 - [ ] Medición final vs. línea base, E2E completos (búsqueda, login, foro, comunidad, apuntes, admin), `REGISTRO_CAMBIOS.md` y `README.md`, commit `feat(frontend): Fase 6`, plan de la Fase 7.
+
+## Hallazgos de la verificación real de la Fase 5 (a incluir en las tareas de frontend)
+
+- Editar/Ver contenido (`listaContenido.vue` → `editarContenido.vue`): pasar el objeto por `params` falla con vue-router 4.6 (se descartan); usar `history.state`, `sessionStorage` o cargar por id con `GET /api/v1/contenido`. Prueba E2E: abrir, editar título y guardar.
+- `listaContenido.vue`: tras eliminar, llamar a `listarContenido()` en lugar de `router.push` al mismo nombre.
+- Guardias de ruta: `/admin`, `/dashboard`, `/lista-contenido` deben redirigir a `/sitioProhibido` sin rol (hoy solo se ve la carcasa).
+- Alta de estudiante: `type="password_"` → `password`.
+- 401/403 sin capturar (`AxiosError` en consola) al retirar `compat`: manejarlos en un único interceptor.
+
