@@ -29,7 +29,7 @@ class CaracterizacionFlujosTest extends TestCase
     {
         $usuario = MongoPrueba::sembrarUsuarios()[$rol];
 
-        $respuesta = $this->postJson('/api/login', [
+        $respuesta = $this->postJson('/api/v1/sesion', [
             'correo' => $usuario['correo'],
             'password' => $usuario['password'],
         ]);
@@ -42,24 +42,19 @@ class CaracterizacionFlujosTest extends TestCase
     {
         $usuario = MongoPrueba::sembrarUsuarios()['docente'];
 
-        $json = $this->postJson('/api/login', [
+        // En /api/v1 el fallo de credenciales es un 401 problem+json (antes: 200 [mensaje, 0]).
+        $this->postJson('/api/v1/sesion', [
             'correo' => $usuario['correo'],
             'password' => 'clave-equivocada',
-        ])->assertOk()->json();
-
-        $this->assertSame(0, $json[1]);
+        ])->assertStatus(401)->assertJson(['detail' => 'Usuario y/o contraseña incorrecta']);
     }
 
     public function test_login_con_correo_inexistente_o_sin_parametros_no_da_500(): void
     {
         MongoPrueba::sembrarUsuarios();
 
-        $inexistente = $this->postJson('/api/login', ['correo' => 'nadie@prueba.test', 'password' => 'x'])
-            ->assertOk()->json();
-        $sinParametros = $this->postJson('/api/login', [])->assertOk()->json();
-
-        $this->assertSame(0, $inexistente[1]);
-        $this->assertSame(0, $sinParametros[1]);
+        $this->postJson('/api/v1/sesion', ['correo' => 'nadie@prueba.test', 'password' => 'x'])->assertStatus(401);
+        $this->postJson('/api/v1/sesion', [])->assertStatus(401);
     }
 
     public function test_session_data_devuelve_la_sesion(): void
@@ -72,13 +67,13 @@ class CaracterizacionFlujosTest extends TestCase
             'tipo_registro' => 'docente',
         ];
 
-        $this->withSession($datos)->getJson('/api/session-data')
+        $this->withSession($datos)->getJson('/api/v1/sesion')
             ->assertOk()
             ->assertExactJson($datos);
 
         $this->flushSession();
 
-        $this->getJson('/api/session-data')
+        $this->getJson('/api/v1/sesion')
             ->assertOk()
             ->assertExactJson(array_fill_keys(array_keys($datos), null));
     }
@@ -90,14 +85,14 @@ class CaracterizacionFlujosTest extends TestCase
         // La búsqueda actual distingue tildes ("celula" no encuentra "Célula"):
         // el frontend corrige las tildes antes de llamar. Se fija ese contrato.
         $consulta = http_build_query([
-            'textoBusqueda' => 'célula',
-            'tipoBusqueda' => 'contenido',
+            'texto' => 'célula',
+            'tipo' => 'contenido',
             'pagina' => 1,
             'asignatura' => 'no',
             'grado' => 'no',
         ]);
 
-        $respuesta = $this->getJson('/api/busqueda?'.$consulta);
+        $respuesta = $this->getJson('/api/v1/busqueda?'.$consulta);
 
         $respuesta->assertOk();
         $json = $respuesta->json();

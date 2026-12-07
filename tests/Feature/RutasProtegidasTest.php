@@ -13,21 +13,11 @@ class RutasProtegidasTest extends TestCase
 
     /** Rutas de /api que se pueden usar sin sesión (el sitio permite consultar sin iniciar sesión). */
     private const PUBLICAS = [
-        'api/check-connection', 'api/busqueda', 'api/paginacion', 'api/paginacion-multimedia',
-        'api/busqueda-contenido', 'api/busqueda-apunte', 'api/login', 'api/registrar', 'api/cerrar-sesion',
-        'api/session-data', 'api/verificarLogin', 'api/info-colegio', 'api/corregir-cadena', 'api/listar-mentafactos',
-    ];
-
-    private const DOCENTE_ADMIN = [
-        'api/guardar-contenido', 'api/editar-contenido', 'api/eliminar-contenido', 'api/listar-contenido-registrado',
-        'api/corregir-texto', 'api/crear-foro', 'api/editar-foro', 'api/cambiar-estado', 'api/editar-info-foro',
-        'api/compartir-contenido', 'api/estudiantes-compartir', 'api/recomendaciones-docente',
+        'api/check-connection',
     ];
 
     private const ADMIN = [
-        'api/registro-docente', 'api/listar-docentes', 'api/editar-docente', 'api/listar-estudiantes',
-        'api/registro-estudiante', 'api/editar-estudiante', 'api/datosDashboard', 'api/estadisticaData',
-        'api/editar-info-colegio',
+        'api/bajar-peso', 'api/copiar', 'api/crear-tabla-contenido', 'api/migrar-videos', 'api/migrar-metafactos',
     ];
 
     /** @return array<int, \Illuminate\Routing\Route> */
@@ -35,7 +25,7 @@ class RutasProtegidasTest extends TestCase
     {
         return array_values(array_filter(
             Route::getRoutes()->getRoutes(),
-            fn ($r) => str_starts_with($r->uri(), 'api/')
+            fn ($r) => str_starts_with($r->uri(), 'api/') && ! str_starts_with($r->uri(), 'api/v1/') // /api/v1 lo vigila ContratoApiTest
         ));
     }
 
@@ -71,7 +61,7 @@ class RutasProtegidasTest extends TestCase
     {
         $uris = array_map(fn ($r) => $r->uri(), self::rutasApi());
         $this->assertSame([], array_values(array_diff(
-            array_merge(self::PUBLICAS, self::DOCENTE_ADMIN, self::ADMIN),
+            array_merge(self::PUBLICAS, self::ADMIN),
             $uris
         )));
     }
@@ -97,7 +87,7 @@ class RutasProtegidasTest extends TestCase
     {
         $s = $this->sesion('estudiante');
 
-        foreach (array_merge(self::DOCENTE_ADMIN, self::ADMIN) as $uri) {
+        foreach (self::ADMIN as $uri) {
             $metodo = collect(self::rutasApi())->first(fn ($r) => $r->uri() === $uri)->methods()[0];
             $this->llamar($metodo, '/'.$uri, $s)->assertStatus(403);
         }
@@ -112,30 +102,31 @@ class RutasProtegidasTest extends TestCase
             $this->llamar($metodo, '/'.$uri, $s)->assertStatus(403);
         }
 
-        $this->llamar('GET', '/api/estudiantes-compartir?grado=6&grupo=A&jornada=x', $s)->assertOk();
+        $this->llamar('GET', '/api/v1/compartir/estudiantes?grado=6&grupo=A&jornada=x', $s)->assertOk();
     }
 
     public function test_administrador_pasa_los_filtros_de_rol(): void
     {
-        $this->llamar('GET', '/api/listar-docentes', $this->sesion('administrador'))->assertOk();
+        $this->llamar('GET', '/api/v1/docentes', $this->sesion('administrador'))->assertOk();
     }
 
     public function test_rutas_publicas_siguen_abiertas(): void
     {
-        foreach (['/api/busqueda', '/api/info-colegio', '/api/session-data', '/api/verificarLogin', '/api/check-connection'] as $uri) {
+        foreach (['/api/v1/busqueda?texto=x', '/api/v1/colegio', '/api/v1/sesion', '/api/v1/salud', '/api/check-connection'] as $uri) {
             $this->getJson($uri)->assertOk();
         }
     }
 
-    public function test_registro_publico_siempre_crea_estudiantes(): void
+    public function test_no_quedan_rutas_api_sin_version(): void
     {
-        $this->postJson('/api/registrar', [
-            'nombre' => 'Intruso', 'sexo' => 'M', 'grado' => '6', 'grupo' => 'A', 'jornada' => 'x',
-            'tipo_registro' => 'administrador', 'correo' => 'intruso@prueba.test', 'password' => 'x', 'imagen' => '',
-        ])->assertOk();
+        // Lo único que sigue fuera de /api/v1: la comprobación de conexión y el mantenimiento diferido.
+        $permitidas = array_merge(self::PUBLICAS, self::ADMIN, [
+            'api/diccionario', 'api/limpiar-palabras', 'api/agregar-tildes', 'api/insertar-palabras', 'api/insertar-imagenes',
+            'api/insertar-palabras-bd', 'api/limpiar-bd', 'api/insertar-palabras-tilde-bd',
+        ]);
 
-        $doc = MongoPrueba::base()->selectCollection('usuarios')->findOne(['correo' => 'intruso@prueba.test']);
-        $this->assertSame('estudiante', $doc->tipo_registro);
-        $this->assertSame('estudiante', session('tipo_registro'));
+        $sobran = array_values(array_diff(array_map(fn ($r) => $r->uri(), self::rutasApi()), $permitidas));
+
+        $this->assertSame([], $sobran, 'Rutas /api sin versión: '.implode(', ', $sobran));
     }
 }

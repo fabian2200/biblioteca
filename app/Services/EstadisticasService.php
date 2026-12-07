@@ -1,0 +1,415 @@
+<?php
+
+namespace App\Services;
+
+use App\Mongo\Conexion;
+
+/** Cifras del panel de administración (usuarios, búsquedas, apuntes) y estadísticas de uso. */
+class EstadisticasService
+{
+    public function __construct(private Conexion $conexion)
+    {
+    }
+
+    public function dashboard(){
+        
+        $collectionUsuarios = $this->conexion->coleccion('usuarios');
+        $collectionBusquedas = $this->conexion->coleccion('busquedas_globales');
+        $collectionApuntes = $this->conexion->coleccion('apuntes');
+
+        $estudiantes = $collectionUsuarios->countDocuments(
+            [
+                'tipo_registro' => 'estudiante',
+            ]
+        );
+
+        $docentes = $collectionUsuarios->countDocuments(
+            [
+                'tipo_registro' => 'docente',
+            ]
+        );
+
+        $busquedas = $collectionBusquedas->find()->toArray();
+
+        $busquedas_agrupadas = $collectionBusquedas->aggregate([
+            [
+                '$group' => [
+                    '_id' => '$dia',
+                    'fecha' => ['$first' => '$fecha'],
+                    'cantidad' => ['$sum' => 1],
+                ],
+            ],
+            [
+                '$sort' => [
+                    'fecha' => 1,
+                ],
+            ],
+        ])->toArray();
+        
+        $labels = [];
+        $data = [];
+       
+        if(count($busquedas_agrupadas) < 15){
+            foreach ($busquedas_agrupadas as $b) {
+                $labels[] = $b->fecha;
+                $data[] = $b->cantidad;
+            }
+        }else{
+            $i = 1;
+            foreach ($busquedas_agrupadas as $b) {
+                if($i > count($busquedas_agrupadas) - 15){
+                    $labels[] = $b->fecha;
+                    $data[] = $b->cantidad;
+                }
+                $i++;
+            }
+        }
+
+       
+        $diasSemana = [0,0,0,0,0,0,0];
+
+        foreach ($busquedas as $b) {
+            $variable = explode(',',$b->dia)[0];
+            switch ($variable) {
+                case 'lunes':
+                    $diasSemana[0] += 1;
+                    break;
+                case 'martes':
+                    $diasSemana[1] += 1;
+                    break;
+                case 'miércoles':
+                    $diasSemana[2] += 1;
+                    break;
+                case 'jueves':
+                    $diasSemana[3] += 1;
+                    break;
+                case 'viernes':
+                    $diasSemana[4] += 1;
+                    break;
+                case 'sábado':
+                    $diasSemana[5] += 1;
+                    break;
+                case 'domingo':
+                    $diasSemana[6] += 1;
+                    break;
+            }
+        }
+       
+        $apuntes = $collectionApuntes->countDocuments();
+    
+        $datos = [
+            'numero_estudiantes' => $estudiantes,
+            'numero_docentes' => $docentes,
+            'numero_busquedas' => count($busquedas),
+            'numero_apuntes' => $apuntes,
+            'labels' => $labels,
+            'dataG' => $data,
+            'data_por_dia' => $diasSemana
+        ];
+
+        return $datos;
+    }
+
+    public function estadisticas(){
+        
+        $collectionBusquedas = $this->conexion->coleccion('busquedas_globales');
+
+        $busquedas = $collectionBusquedas->find()->toArray();
+
+        // historial de busqueda
+        $busquedas_agrupadas = $collectionBusquedas->aggregate([
+            [
+                '$group' => [
+                    '_id' => '$dia',
+                    'fecha' => ['$first' => '$fecha'],
+                    'cantidad' => ['$sum' => 1],
+                ],
+            ],
+            [
+                '$sort' => [
+                    'fecha' => 1,
+                ],
+            ],
+        ])->toArray();
+        
+       // busquedas por mes y por dia de la semana
+        $diasSemana = [0,0,0,0,0,0,0];
+        $busquedasMeses = [0,0,0,0,0,0,0,0,0,0,0,0];
+
+        foreach ($busquedas as $b) {
+            $variable = explode(',',$b->dia)[0];
+            $variablemes = explode(' ',$b->dia)[3];
+            switch ($variable) {
+                case 'lunes':
+                    $diasSemana[0] += 1;
+                    break;
+                case 'martes':
+                    $diasSemana[1] += 1;
+                    break;
+                case 'miércoles':
+                    $diasSemana[2] += 1;
+                    break;
+                case 'jueves':
+                    $diasSemana[3] += 1;
+                    break;
+                case 'viernes':
+                    $diasSemana[4] += 1;
+                    break;
+                case 'sábado':
+                    $diasSemana[5] += 1;
+                    break;
+                case 'domingo':
+                    $diasSemana[6] += 1;
+                    break;
+            }
+
+            switch ($variablemes) {
+                case 'enero':
+                    $busquedasMeses[0] += 1;
+                    break;
+                case 'febrero':
+                    $busquedasMeses[1] += 1;
+                    break;
+                case 'marzo':
+                    $busquedasMeses[2] += 1;
+                    break;
+                case 'abril':
+                    $busquedasMeses[3] += 1;
+                    break;
+                case 'mayo':
+                    $busquedasMeses[4] += 1;
+                    break;
+                case 'junio':
+                    $busquedasMeses[5] += 1;
+                    break;
+                case 'julio':
+                    $busquedasMeses[6] += 1;
+                    break;
+                case 'agosto':
+                    $busquedasMeses[7] += 1;
+                    break;
+                case 'septiembre':
+                    $busquedasMeses[8] += 1;
+                    break;
+                case 'octubre':
+                    $busquedasMeses[9] += 1;
+                    break;
+                case 'noviembre':
+                    $busquedasMeses[10] += 1;
+                    break;
+                case 'diciembre':
+                    $busquedasMeses[11] += 1;
+                    break;
+            }
+        }
+
+        // palabras mas buscadas
+        $textoCompleto = '';
+
+        foreach ($busquedas as $documento) {
+            $texto = $documento['texto_busqueda'];
+            $textoCompleto .= $texto . ' ';
+        }
+
+        $textoCompleto = mb_strtolower(trim($textoCompleto), 'UTF-8');
+
+        $words = explode(' ', $textoCompleto);
+        
+        $filteredWords = array_filter($words, function ($word) {
+            return strlen($word ?? '') > 3 && preg_match('/^[A-Za-z]+$/', $word);
+        });
+
+        $wordCounts = collect($filteredWords)->countBy()->toArray();
+        arsort($wordCounts);
+
+        $wordCountsArray = collect($wordCounts)->map(function ($value, $key) {
+            return ['key' => $key, 'count' => $value];
+        })->values()->take(15)->all();
+        
+        $datos = [
+            'busquedas_agrupadas' => $busquedas_agrupadas,
+            'data_por_dia' => $diasSemana,
+            'data_por_dmes' => $busquedasMeses,
+            'palabras_mas_buscadas' => $wordCountsArray,
+            'mapaCalor' => $this->mapaCalor()
+        ];
+
+        return $datos;
+    }
+
+    public function mapaCalor(){
+        $collectionBusquedas = $this->conexion->coleccion('busquedas_globales');
+
+        $datos = [];
+        //lunes
+        $busquedas = $collectionBusquedas->find([
+            'dia' => [
+                '$regex' => 'lunes',
+                '$options' => 'i', 
+            ]
+        ])->toArray();
+           
+        $datos_lunes = $this->partir_por_horas('Lunes', $busquedas);
+        $datos = array_merge($datos, $datos_lunes);
+
+        //martes
+        $busquedas = $collectionBusquedas->find([
+            'dia' => [
+                '$regex' => 'martes',
+                '$options' => 'i', 
+            ]
+        ])->toArray();
+           
+        $datos_martes = $this->partir_por_horas('Martes', $busquedas);
+        $datos = array_merge($datos, $datos_martes);
+
+        //miercoles
+        $busquedas = $collectionBusquedas->find([
+            'dia' => [
+                '$regex' => 'miércoles',
+                '$options' => 'i', 
+            ]
+        ])->toArray();
+           
+        $datos_miercoles = $this->partir_por_horas('Miércoles', $busquedas);
+        $datos = array_merge($datos, $datos_miercoles);
+
+        //jueves
+        $busquedas = $collectionBusquedas->find([
+            'dia' => [
+                '$regex' => 'jueves',
+                '$options' => 'i', 
+            ]
+        ])->toArray();
+           
+        $datos_jueves = $this->partir_por_horas('Jueves', $busquedas);
+        $datos = array_merge($datos, $datos_jueves);
+
+        //viernes
+        $busquedas = $collectionBusquedas->find([
+            'dia' => [
+                '$regex' => 'viernes',
+                '$options' => 'i', 
+            ]
+        ])->toArray();
+           
+        $datos_viernes = $this->partir_por_horas('viernes', $busquedas);
+        $datos = array_merge($datos, $datos_viernes);
+
+        //sabado
+        $busquedas = $collectionBusquedas->find([
+            'dia' => [
+                '$regex' => 'sábado',
+                '$options' => 'i', 
+            ]
+        ])->toArray();
+           
+        $datos_sabado = $this->partir_por_horas('Sábado', $busquedas);
+        $datos = array_merge($datos, $datos_sabado);
+
+        //domingo
+        $busquedas = $collectionBusquedas->find([
+            'dia' => [
+                '$regex' => 'domingo',
+                '$options' => 'i', 
+            ]
+        ])->toArray();
+           
+        $datos_domingo = $this->partir_por_horas('Domingo', $busquedas);
+        $datos = array_merge($datos, $datos_domingo);
+        return $datos;
+
+    }
+
+    public function partir_por_horas($dia, $datos){
+
+        $array = [];
+        for ($i = 1; $i <= 12; $i++) {
+            $array[] = ["hour" => $i . ' AM', "weekday" => $dia, "value" => 0];
+        }
+
+        for ($i = 1; $i <= 12; $i++) {
+            $array[] = ["hour" => $i . ' PM', "weekday" => $dia, "value" => 0];
+        }
+
+        foreach ($datos as $key) {
+            $hora = explode(':', $key->hora)[0];
+            switch ($hora) {
+                case '01':
+                    $array[0]["value"] += 1;
+                    break;
+                case '02':
+                    $array[1]["value"] += 1;
+                    break;
+                case '03':
+                    $array[2]["value"] += 1;
+                    break;
+                case '04':
+                    $array[3]["value"] += 1;
+                    break;
+                case '05':
+                    $array[4]["value"] += 1;
+                    break;
+                case '06':
+                    $array[5]["value"] += 1;
+                    break;
+                case '07':
+                    $array[6]["value"] += 1;
+                    break;
+                case '08':
+                    $array[7]["value"] += 1;
+                    break;
+                case '09':
+                    $array[8]["value"] += 1;
+                    break;
+                case '10':
+                    $array[9]["value"] += 1;
+                    break;
+                case '11':
+                    $array[10]["value"] += 1;
+                    break;
+                case '12':
+                    $array[11]["value"] += 1;
+                    break;
+                case '13':
+                    $array[12]["value"] += 1;
+                    break;
+                case '14':
+                    $array[13]["value"] += 1;
+                    break;
+                case '15':
+                    $array[14]["value"] += 1;
+                    break;
+                case '16':
+                    $array[15]["value"] += 1;
+                    break;
+                case '17':
+                    $array[16]["value"] += 1;
+                    break;
+                case '18':
+                    $array[17]["value"] += 1;
+                    break;
+                case '19':
+                    $array[18]["value"] += 1;
+                    break;
+                case '20':
+                    $array[19]["value"] += 1;
+                    break;
+                case '21':
+                    $array[20]["value"] += 1;
+                    break;
+                case '22':
+                    $array[21]["value"] += 1;
+                    break;
+                case '23':
+                    $array[22]["value"] += 1;
+                    break;
+                case '24':
+                    $array[23]["value"] += 1;
+                    break;
+            }
+        }
+
+        return $array;
+    }
+}

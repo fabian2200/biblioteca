@@ -33,13 +33,15 @@ class CsrfTest extends TestCase
         $total = 0;
 
         foreach (Route::getRoutes() as $ruta) {
-            if (! str_starts_with($ruta->uri(), 'api/') || ! in_array('POST', $ruta->methods(), true)) {
+            if (! str_starts_with($ruta->uri(), 'api/')) {
                 continue;
             }
-            $total++;
-            $estado = $this->postJson('/'.$ruta->uri(), [])->getStatusCode();
-            if ($estado !== 419) {
-                $sinToken[] = $ruta->uri().' → '.$estado;
+            foreach (array_intersect($ruta->methods(), ['POST', 'PUT', 'PATCH', 'DELETE']) as $verbo) {
+                $total++;
+                $estado = $this->json($verbo, '/'.$ruta->uri(), [])->getStatusCode();
+                if ($estado !== 419) {
+                    $sinToken[] = $verbo.' '.$ruta->uri().' → '.$estado;
+                }
             }
         }
 
@@ -52,7 +54,7 @@ class CsrfTest extends TestCase
         $u = MongoPrueba::sembrarUsuarios()['estudiante'];
 
         $this->withSession(['_token' => 't'])
-            ->postJson('/api/login', ['correo' => $u['correo'], 'password' => $u['password']], ['X-CSRF-TOKEN' => 't'])
+            ->postJson('/api/v1/sesion', ['correo' => $u['correo'], 'password' => $u['password']], ['X-CSRF-TOKEN' => 't'])
             ->assertOk()
             ->assertJsonPath('1', 1);
     }
@@ -62,15 +64,15 @@ class CsrfTest extends TestCase
         $u = MongoPrueba::sembrarUsuarios()['estudiante'];
 
         $this->withSession(['_token' => 't'])
-            ->postJson('/api/login', ['correo' => $u['correo'], 'password' => $u['password']], ['X-CSRF-TOKEN' => 'otro'])
+            ->postJson('/api/v1/sesion', ['correo' => $u['correo'], 'password' => $u['password']], ['X-CSRF-TOKEN' => 'otro'])
             ->assertStatus(419);
     }
 
     public function test_registrar_con_token_valido_funciona(): void
     {
-        $this->withSession(['_token' => 't'])->postJson('/api/registrar', [
+        $this->withSession(['_token' => 't'])->postJson('/api/v1/registro', [
             'nombre' => 'Ana', 'sexo' => 'F', 'grado' => '6', 'grupo' => 'A', 'jornada' => 'x',
             'correo' => 'ana@prueba.test', 'password' => 'Clave-Ana-1', 'imagen' => '',
-        ], ['X-CSRF-TOKEN' => 't'])->assertOk();
+        ], ['X-CSRF-TOKEN' => 't'])->assertCreated();
     }
 }

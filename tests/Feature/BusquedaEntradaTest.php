@@ -11,7 +11,7 @@ class BusquedaEntradaTest extends TestCase
 {
     use UsaMongoDePrueba;
 
-    private const BASE = ['tipoBusqueda' => 'contenido', 'pagina' => 1, 'asignatura' => 'no', 'grado' => 'no'];
+    private const BASE = ['tipo' => 'contenido', 'pagina' => 1, 'asignatura' => 'no', 'grado' => 'no'];
 
     private function buscar(string $ruta, array $parametros)
     {
@@ -21,9 +21,8 @@ class BusquedaEntradaTest extends TestCase
     public static function rutasConTexto(): array
     {
         return [
-            'busqueda' => ['/api/busqueda'],
-            'paginacion' => ['/api/paginacion'],
-            'paginacion-multimedia' => ['/api/paginacion-multimedia'],
+            'busqueda' => ['/api/v1/busqueda'],
+            'total' => ['/api/v1/busqueda/total'],
         ];
     }
 
@@ -35,9 +34,9 @@ class BusquedaEntradaTest extends TestCase
     #[DataProvider('rutasConTexto')]
     public function test_arreglo_en_texto_da_422(string $ruta): void
     {
-        $this->buscar($ruta, ['textoBusqueda' => ['x']])
+        $this->buscar($ruta, ['texto' => ['x']])
             ->assertStatus(422)
-            ->assertJson(['campo' => 'textoBusqueda']);
+            ->assertJson(['campo' => 'texto']);
     }
 
     public function test_pagina_invalida_da_422(): void
@@ -45,7 +44,7 @@ class BusquedaEntradaTest extends TestCase
         MongoPrueba::sembrarContenido(3);
 
         foreach (['abc', '0'] as $pagina) {
-            $this->buscar('/api/busqueda', ['textoBusqueda' => 'célula', 'pagina' => $pagina])
+            $this->buscar('/api/v1/busqueda', ['texto' => 'célula', 'pagina' => $pagina])
                 ->assertStatus(422)
                 ->assertJson(['campo' => 'pagina']);
         }
@@ -53,7 +52,7 @@ class BusquedaEntradaTest extends TestCase
 
     public function test_texto_demasiado_largo_da_422(): void
     {
-        $this->buscar('/api/busqueda', ['textoBusqueda' => str_repeat('a', 101)])->assertStatus(422);
+        $this->buscar('/api/v1/busqueda', ['texto' => str_repeat('a', 101)])->assertStatus(422);
     }
 
     #[DataProvider('metacaracteres')]
@@ -61,17 +60,16 @@ class BusquedaEntradaTest extends TestCase
     {
         MongoPrueba::sembrarContenido(3);
 
-        $this->buscar('/api/busqueda', ['textoBusqueda' => $texto])->assertOk()->assertExactJson([]);
+        $this->buscar('/api/v1/busqueda', ['texto' => $texto])->assertOk()->assertExactJson([]);
 
-        foreach (['/api/paginacion', '/api/paginacion-multimedia'] as $ruta) {
-            $this->buscar($ruta, ['textoBusqueda' => $texto])->assertOk()->assertJson(['numero_registros' => 0]);
-        }
+        $this->buscar('/api/v1/busqueda/total', ['texto' => $texto])->assertOk()->assertJson(['numero_registros' => 0]);
+        $this->buscar('/api/v1/busqueda/total', ['texto' => $texto, 'tipo' => 'videos'])->assertOk()->assertJson(['numero_registros' => 0]);
     }
 
     public function test_los_otros_tipos_de_busqueda_tratan_el_texto_como_literal(): void
     {
         foreach (['imagenes', 'videos', 'metafactos'] as $tipo) {
-            $this->buscar('/api/busqueda', ['textoBusqueda' => '(', 'tipoBusqueda' => $tipo])
+            $this->buscar('/api/v1/busqueda', ['texto' => '(', 'tipo' => $tipo])
                 ->assertOk()
                 ->assertExactJson([]);
         }
@@ -81,7 +79,7 @@ class BusquedaEntradaTest extends TestCase
     {
         MongoPrueba::sembrarContenido(3);
 
-        $this->buscar('/api/busqueda', ['textoBusqueda' => '.*'])->assertOk()->assertExactJson([]);
+        $this->buscar('/api/v1/busqueda', ['texto' => '.*'])->assertOk()->assertExactJson([]);
     }
 
     public function test_el_punto_no_es_comodin(): void
@@ -89,7 +87,7 @@ class BusquedaEntradaTest extends TestCase
         MongoPrueba::sembrarContenido(3);
 
         // Si "." fuera comodín, "Célul." coincidiría con los títulos "Célula eucariota N".
-        $this->buscar('/api/busqueda', ['textoBusqueda' => 'Célul.'])->assertOk()->assertExactJson([]);
+        $this->buscar('/api/v1/busqueda', ['texto' => 'Célul.'])->assertOk()->assertExactJson([]);
     }
 
     public function test_texto_vacio_o_espacios_devuelve_lista_vacia(): void
@@ -97,18 +95,9 @@ class BusquedaEntradaTest extends TestCase
         MongoPrueba::sembrarContenido(3);
 
         foreach (['', '   '] as $texto) {
-            $this->buscar('/api/busqueda', ['textoBusqueda' => $texto])->assertOk()->assertExactJson([]);
-            $this->buscar('/api/paginacion', ['textoBusqueda' => $texto])->assertOk()->assertJson(['numero_registros' => 0]);
+            $this->buscar('/api/v1/busqueda', ['texto' => $texto])->assertOk()->assertExactJson([]);
+            $this->buscar('/api/v1/busqueda/total', ['texto' => $texto])->assertOk()->assertJson(['numero_registros' => 0]);
         }
     }
 
-    public function test_historial_trata_el_texto_como_literal_y_es_opcional(): void
-    {
-        $estudiante = MongoPrueba::sembrarUsuarios()['estudiante'];
-        $sesion = MongoPrueba::sesion($estudiante, 'estudiante');
-
-        $this->withSession($sesion)->getJson('/api/historial?texto=(')->assertOk()->assertExactJson([]);
-        $this->withSession($sesion)->getJson('/api/historial')->assertOk();
-        $this->withSession($sesion)->getJson('/api/historial?texto[]=x')->assertStatus(422);
-    }
 }

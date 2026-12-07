@@ -2,12 +2,12 @@
 
 namespace App\Http\Requests;
 
-/** registro-docente, registro-estudiante, editar-docente y editar-estudiante (solo administrador). */
+/** Alta (POST) y edición (PUT) de docentes y estudiantes (solo administrador). */
 class UsuarioAdminRequest extends SolicitudApi
 {
     public function rules(): array
     {
-        $edicion = $this->is('api/editar-*');
+        $edicion = $this->isMethod('PUT');
 
         $reglas = [
             'nombre' => ['required', ...$this->escalar()],
@@ -16,12 +16,8 @@ class UsuarioAdminRequest extends SolicitudApi
             'password' => [$edicion ? 'nullable' : 'required', ...$this->escalar()],
         ];
 
-        foreach (['sexo', 'grado', 'grupo', 'jornada', 'imagen', 'direccion', 'identificacion', 'telefono', 'estado', 'tipo_registro'] as $campo) {
+        foreach (['sexo', 'grado', 'grupo', 'jornada', 'imagen', 'direccion', 'identificacion', 'telefono', 'estado'] as $campo) {
             $reglas[$campo] = ['nullable', ...$this->escalar()];
-        }
-
-        if ($edicion) {
-            $reglas['_id'] = ['required', ...$this->escalar(64)];
         }
 
         return $reglas;

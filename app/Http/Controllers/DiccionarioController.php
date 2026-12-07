@@ -15,7 +15,6 @@ use Smalot\PdfParser\Parser;
 
 use GuzzleHttp\Client as HttpClient;
 
-
 require_once 'conexion.php';
 
 class DiccionarioController extends Controller{
@@ -117,7 +116,6 @@ class DiccionarioController extends Controller{
             ['palabra' => $expresionRegular],
         )->toArray();
 
-
         $caracteresEspeciales = array(',');
         foreach ($valoresUnicos as &$documento) {
             //$documento->palabra = str_replace($caracteresEspeciales, '', $documento->palabra);
@@ -147,230 +145,6 @@ class DiccionarioController extends Controller{
             ];
             $collection->insertOne($elemento_ingresar);
         }
-    }
-
-    public function palabraAproximada(Request $request) {
-        $palabras = $request->input("cadena");
-
-        $palabras = self::verificarTildes2($palabras);
-
-        $palabras = explode(' ', $palabras);
-
-        $collection = self::$mongoDB->selectCollection('palabras');
-        $cache = [];
-
-        $string_resultante = [];
-        $bandera = false;
-
-        foreach ($palabras as $palabra) {
-            if(strlen($palabra ?? '') > 2){
-                $palabra = mb_strtolower($palabra, 'UTF-8');
-                // Comprobar si ya hemos buscado esta palabra antes
-                if (isset($cache[$palabra])) {
-                    $palabraMasSimilar = $cache[$palabra];
-                } else {
-                    $palabra_existente = $collection->find(
-                        ['palabra' => $palabra],
-                    )->toArray();
-
-                    if(count($palabra_existente) > 0){
-                        $palabraMasSimilar = $palabra_existente[0]->palabra;
-                    }else{
-                        $resultado = $collection->find();
-    
-                        $palabraMasSimilar = "";
-                        $distanciaEdicionMinima = PHP_INT_MAX;
-        
-                        foreach ($resultado as $documento) {
-                            $palabraEnColeccion = $documento->palabra;
-                            $distanciaEdicion = levenshtein($palabra, $palabraEnColeccion);
-                            if ($distanciaEdicion < $distanciaEdicionMinima) {
-                                $distanciaEdicionMinima = $distanciaEdicion;
-                                $palabraMasSimilar = $palabraEnColeccion;
-                            }
-                        }
-        
-                        $cache[$palabra] = $palabraMasSimilar;
-                        $bandera = true;
-                    }                    
-                }
-    
-                if ($palabraMasSimilar !== "") {
-                    $string_resultante[] = $palabraMasSimilar;
-                } else {
-                    $string_resultante[] = $palabra;
-                }
-            }else{
-                $string_resultante[] = $palabra;
-            }
-        }
-
-        if (count($cache) > 100) {
-            $cache = [];
-        }
-
-
-        $concatenado = implode(' ', $string_resultante);
-
-        return response()->json(
-            [
-                "original" => $request->input("cadena"), 
-                "cadena" => $concatenado, 
-                "corregido" => $bandera,
-            ], 
-            200
-        );
-    }
-
-    public function verificarTildes2($cadena) {
-        $collection = self::$mongoDB->selectCollection('palabras_tilde');
-        $palabras = explode(' ', $cadena);
-
-        $string_resultante = [];
-        $bandera = false;
-        
-        foreach ($palabras as $key) {
-            $condiciones = [
-                'sin_tilde' => [
-                    '$regex' => '^' . preg_quote($key) . '$',
-                    '$options' => 'i' 
-                ]
-            ];
-
-            $palabra = $collection->findOne($condiciones);
-            
-            if ($palabra) {
-                $string_resultante[] = $palabra->palabra;
-                $bandera = true;
-            } else {
-                $string_resultante[] = $key;
-            }
-        }
-
-        $concatenado = implode(' ', $string_resultante);
-
-        return $concatenado;
-    }
-
-    public function buscarPalabraDiccionario(Request $request){
-        $palabra_r = $request->input("palabra");
-
-        $singularWord = Str::singular($palabra_r);
-
-        $palabra_similar = self::palabraAproximadaDiccionario($singularWord);
-
-        $collection_diccionario = self::$mongoDB->selectCollection('diccionario');
-
-        $palabra_encontrada = $collection_diccionario->findOne([
-            'palabra' => [
-                '$regex' => '^' . preg_quote($palabra_r) . '$',
-                '$options' => 'i' 
-            ]
-        ]);
-
-        $bandera = false;
-        $bandera2 = false;
-        $mensaje_opcional = "";
-
-        if($palabra_encontrada == null){
-            $bandera2 = true;
-            $palabra_r = $palabra_similar[0];
-            $palabra_encontrada = $collection_diccionario->findOne([
-                'palabra' => [
-                    '$regex' => '^' . preg_quote($palabra_r) . '$',
-                    '$options' => 'i' 
-                ]
-            ]);
-            if($palabra_encontrada != null){
-                $bandera = true;
-                $mensaje_opcional = "Se muestran resultados de <strong>(".$palabra_r.")</strong><br>";
-                $significado = $palabra_encontrada->significado;
-            }else{
-                $significado = "No se encontraron resultados para la palabra <strong>(".$palabra_r.")</strong>";
-            }
-        }else{
-            $bandera = true;
-            $significado = $palabra_encontrada->significado;
-        }
-
-
-        if($palabra_encontrada != null){
-            return [
-                "mensaje_opcional" => $mensaje_opcional,
-                "significado" => $significado,
-                "bandera" => $bandera,
-                "imagenes" => $palabra_encontrada->imagenes ?? [],
-                "sugerencias" => $bandera2 == true ?  $palabra_similar[1] : []
-            ];
-        }else{
-            return [
-                "mensaje_opcional" => $mensaje_opcional,
-                "significado" => $significado,
-                "bandera" => $bandera,
-                "imagenes" => [],
-                "sugerencias" => $bandera2 == true ?  $palabra_similar[1] : []
-            ];
-        }
-        
-    }
-
-    public function palabraAproximadaDiccionario($palabras) {
-
-        $palabras = self::verificarTildes2($palabras);
-
-        $palabras = explode(' ', $palabras);
-
-        $collection = self::$mongoDB->selectCollection('palabras');
-        $cache = [];
-
-        $string_resultante = [];
-        $stings = [];
-
-        foreach ($palabras as $palabra) {
-            // Comprobar si ya hemos buscado esta palabra antes
-            if (isset($cache[$palabra])) {
-                $palabraMasSimilar = $cache[$palabra];
-            } else {
-                
-                $resultado = $collection->find();
-
-                $palabraMasSimilar = "";
-                $distanciaEdicionMinima = PHP_INT_MAX;
-
-                foreach ($resultado as $documento) {
-                    $palabraEnColeccion = $documento->palabra;
-                    $distanciaEdicion = levenshtein($palabra, $palabraEnColeccion);
-
-                    if ($distanciaEdicion < $distanciaEdicionMinima) {
-                        $distanciaEdicionMinima = $distanciaEdicion;
-                        $palabraMasSimilar = $palabraEnColeccion;
-                    }
-
-                    if($distanciaEdicion < 2){
-                        $stings[] = $palabraEnColeccion;
-                    }
-                }
-
-                $cache[$palabra] = $palabraMasSimilar;
-            }
-
-            if ($palabraMasSimilar !== "") {
-                $string_resultante[] = $palabraMasSimilar;
-            } else {
-                $string_resultante[] = $palabra;
-            }
-        }
-
-        if (count($cache) > 100) {
-            $cache = [];
-        }
-
-
-        $concatenado = implode(' ', $string_resultante);
-        
-        $bandera = true;
-       
-        return [$concatenado, $stings];
     }
 
     
@@ -419,7 +193,6 @@ class DiccionarioController extends Controller{
             }else{
                 $imageData2 = "";
             }
-
 
             $images = [
                 ['url' => $imageData],

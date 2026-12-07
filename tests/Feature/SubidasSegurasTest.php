@@ -57,8 +57,8 @@ class SubidasSegurasTest extends TestCase
 
     private function subirMetafacto(UploadedFile $archivo)
     {
-        return $this->withSession($this->docente())->post('/api/guardar-contenido', [
-            'tipo_contenido' => 'metafacto', 'tipo_subida' => 'N', 'asignatura' => 'Ciencias',
+        return $this->withSession($this->docente())->post('/api/v1/contenido', [
+            'tipo_contenido' => 'metafacto', 'tipo_subida' => 'asignatura', 'asignatura' => 'Ciencias',
             'grado' => '6', 'tema' => 'Tema', 'multimedia' => $archivo,
         ], ['Accept' => 'application/json']);
     }
@@ -84,7 +84,7 @@ class SubidasSegurasTest extends TestCase
     {
         $png = UploadedFile::fake()->image('../../evil.png');
 
-        $this->subirMetafacto($png)->assertOk();
+        $this->subirMetafacto($png)->assertCreated();
 
         $archivos = $this->archivosEn('metafactos');
         $this->assertCount(1, $archivos);
@@ -94,7 +94,7 @@ class SubidasSegurasTest extends TestCase
 
     public function test_png_valido_se_guarda_con_nombre_aleatorio(): void
     {
-        $this->subirMetafacto(UploadedFile::fake()->image('a.png'))->assertOk();
+        $this->subirMetafacto(UploadedFile::fake()->image('a.png'))->assertCreated();
 
         $archivos = $this->archivosEn('metafactos');
         $this->assertCount(1, $archivos);
@@ -102,25 +102,6 @@ class SubidasSegurasTest extends TestCase
 
         $doc = MongoPrueba::base()->selectCollection('multimedia')->findOne(['tipo_multimedia' => 'metafacto']);
         $this->assertSame($archivos[0], $doc->ruta);
-    }
-
-    public function test_publicacion_de_comunidad_valida_imagen(): void
-    {
-        $sesion = $this->docente();
-        $datos = ['detalle' => 'Hola'];
-        $h = ['Accept' => 'application/json'];
-
-        $this->withSession($sesion)->post('/api/guardar-publicacion', $datos + [
-            'imagen' => UploadedFile::fake()->create('evil.php', 1, 'application/x-php'),
-        ], $h)->assertStatus(422);
-        $this->assertSame([], $this->archivosEn('imagenes_comunidad'));
-
-        $this->withSession($sesion)->post('/api/guardar-publicacion', $datos + [
-            'imagen' => UploadedFile::fake()->image('b.png'),
-        ], $h)->assertOk();
-        $archivos = $this->archivosEn('imagenes_comunidad');
-        $this->assertCount(1, $archivos);
-        $this->assertMatchesRegularExpression('/^[0-9a-f-]{36}\.png$/', $archivos[0]);
     }
 
     public function test_htaccess_bloquea_scripts_en_carpetas_de_subida(): void

@@ -1,0 +1,1066 @@
+openapi: 3.1.0
+info:
+  title: BiblioPED API
+  version: "1.0.0"
+  description: |
+    API versionada de BiblioPED. Autenticación por cookie de sesión (`laravel_session`); las peticiones
+    que modifican datos exigen el token CSRF (cabecera `X-CSRF-TOKEN` o `X-XSRF-TOKEN`).
+    Los errores se devuelven como `application/problem+json` (RFC 9457).
+servers:
+  - url: /api/v1
+security:
+  - sesion: []
+paths:
+  /salud:
+    get:
+      operationId: salud
+      summary: Comprobación de salud
+      security: []
+      responses:
+        "200":
+          description: La aplicación responde.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estado: { type: string, example: ok }
+  /sesion:
+    post:
+      operationId: iniciarSesion
+      summary: Iniciar sesión
+      description: Máximo 5 intentos por minuto por correo e IP (`429`). Éxito conserva la forma `[mensaje, 1, perfil]`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [correo, password]
+              properties:
+                correo: { type: string }
+                password: { type: string }
+      responses:
+        "200": { description: "`[\"Bienvenido …\", 1, \"estudiante|docente|administrador\"]`." }
+        "401": { description: "Credenciales incorrectas., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "403": { description: "Cuenta inactiva., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+        "429": { description: "Demasiados intentos (cabecera Retry-After)., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+    get:
+      operationId: verSesion
+      summary: Datos de la sesión actual (todos nulos si no hay sesión)
+      security: []
+      responses:
+        "200": { description: "`{id, nombre, correo, imagen, tipo_registro}`." }
+    delete:
+      operationId: cerrarSesion
+      summary: Cerrar sesión
+      security: []
+      responses:
+        "204": { description: Sesión cerrada. }
+  /registro:
+    post:
+      operationId: registrarEstudiante
+      summary: Registro público (siempre crea un estudiante y abre sesión)
+      security: []
+      responses:
+        "201": { description: "`[\"Usuario registrado corectamente.\", 1, \"estudiante\"]`." }
+        "409": { description: "Correo ya registrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /perfil:
+    get:
+      operationId: verPerfil
+      summary: Datos del usuario autenticado (sin contraseña)
+      responses:
+        "200": { description: Ficha del usuario. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+    put:
+      operationId: actualizarPerfil
+      summary: Editar el perfil propio (el tipo de usuario nunca cambia)
+      responses:
+        "200": { description: "`[\"Usuario editado corectamente.\", 1]`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "409": { description: "Correo ya registrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /perfil/password:
+    put:
+      operationId: cambiarPassword
+      summary: Cambiar la contraseña propia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password_old, password_new]
+              properties:
+                password_old: { type: string }
+                password_new: { type: string, minLength: 6 }
+      responses:
+        "200": { description: "`[\"¡Contraseña actualizada correctamente!\", 1]`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "422": { description: "Clave anterior incorrecta (`campo` = password_old) o entrada inválida., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+  /favoritos:
+    get:
+      operationId: listarFavoritos
+      summary: Favoritos del usuario (opcionalmente filtrados por título)
+      parameters:
+        - { name: texto, in: query, schema: { type: string, maxLength: 100 }, description: "Texto del título, literal (no regex). `todo` o vacío = sin filtro." }
+      responses:
+        "200": { description: Lista de favoritos. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+    post:
+      operationId: agregarFavorito
+      summary: Agregar un contenido a favoritos (no duplica)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, titulo, ruta]
+              properties:
+                id: { type: integer, description: Id del contenido. }
+                titulo: { type: string }
+                ruta: { type: string }
+      responses:
+        "201": { description: "`[\"¡Agregado a favoritos correctamente!\", 1]`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+    delete:
+      operationId: quitarFavoritos
+      summary: Quitar varios favoritos propios
+      description: Con `tipo_borrado` = `todo` borra todos los del usuario; si no, borra los `_id` de `ids_eliminar` que sean suyos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tipo_borrado: { type: string, enum: [todo] }
+                ids_eliminar: { type: array, items: { type: string, pattern: "^[0-9a-f]{24}$" } }
+      responses:
+        "200": { description: Mensaje en texto con lo eliminado. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /favoritos/{idContenido}:
+    parameters:
+      - { name: idContenido, in: path, required: true, schema: { type: integer } }
+    get:
+      operationId: verificarFavorito
+      summary: ¿El contenido está en mis favoritos?
+      responses:
+        "200": { description: "`true` o `false`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+    delete:
+      operationId: quitarFavorito
+      summary: Quitar un contenido de mis favoritos
+      responses:
+        "200": { description: "Mensaje en texto." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /apuntes:
+    get:
+      operationId: listarApuntes
+      summary: Apuntes del usuario
+      responses:
+        "200": { description: Lista de apuntes. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+    post:
+      operationId: guardarApunte
+      summary: Crear o actualizar mi apunte sobre un contenido (máximo 10)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_contenido, tipo_contenido, titulo, data, ruta]
+              properties:
+                id_contenido: { type: integer }
+                tipo_contenido: { type: string }
+                titulo: { type: string }
+                data: { type: string, description: HTML del contenido con los subrayados. }
+                ruta: { type: string }
+      responses:
+        "200": { description: "`{mensaje, estado: 1}`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "409": { description: "Límite de apuntes alcanzado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /apuntes/pdf:
+    post:
+      operationId: exportarApuntePdf
+      summary: Exportar un apunte propio a PDF
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string, pattern: "^[0-9a-f]{24}$" }
+                titulo: { type: string }
+      responses:
+        "200": { description: "Nombre del archivo generado (texto); se abre en `/pdfgenerados/<archivo>`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: "No encontrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /apuntes/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    delete:
+      operationId: eliminarApunte
+      summary: Eliminar un apunte propio
+      responses:
+        "204": { description: Eliminado. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: "No encontrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /historial:
+    get:
+      operationId: listarHistorial
+      summary: Historial de búsquedas agrupado por día
+      parameters:
+        - { name: texto, in: query, schema: { type: string, maxLength: 100 }, description: "Texto literal de la búsqueda. `todo` o vacío = sin filtro." }
+      responses:
+        "200": { description: "Lista de días `{_id, fecha, cantidad, busquedas_dia[]}`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+    delete:
+      operationId: borrarHistorialPorPeriodo
+      summary: Borrar mi historial por periodo
+      parameters:
+        - { name: tipo, in: query, required: true, schema: { type: string, enum: ["1", "2", "3"] }, description: "1 = hoy, 2 = últimos 7 días, 3 = todo." }
+      responses:
+        "200": { description: Cantidad de búsquedas borradas (entero). }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /historial/busquedas:
+    delete:
+      operationId: borrarBusquedasSeleccionadas
+      summary: Borrar búsquedas concretas del historial propio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids_eliminar]
+              properties:
+                ids_eliminar: { type: array, items: { type: string, pattern: "^[0-9a-f]{24}$" } }
+      responses:
+        "200": { description: Cantidad de búsquedas borradas (entero). }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /notificaciones:
+    get:
+      operationId: listarNotificaciones
+      summary: Las 10 notificaciones más recientes del usuario
+      responses:
+        "200": { description: "Lista; las de tipo 0 y 1 traen `profesor` con `nombre` e `imagen`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+  /notificaciones/{id}/leida:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    post:
+      operationId: marcarNotificacionLeida
+      summary: Marcar una notificación propia como leída
+      responses:
+        "200": { description: "`1`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: "No encontrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /recomendaciones/recibidas:
+    get:
+      operationId: recomendacionesRecibidas
+      summary: Recomendaciones que le hicieron al usuario
+      parameters:
+        - { name: texto, in: query, schema: { type: string, maxLength: 100 }, description: Título (literal). }
+      responses:
+        "200": { description: "Lista, la más reciente primero; cada una trae `profesor` (`nombre`, `imagen`)." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /recomendaciones/enviadas:
+    get:
+      operationId: recomendacionesEnviadas
+      summary: Recomendaciones que envió el docente
+      parameters:
+        - { name: texto, in: query, schema: { type: string, maxLength: 100 }, description: Título (literal). }
+      responses:
+        "200": { description: "Lista, la más reciente primero; cada una trae `alumnos_recomendados` (datos públicos)." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /foros:
+    get:
+      operationId: listarForos
+      summary: Mis foros
+      parameters:
+        - { name: tipo, in: query, schema: { type: string }, description: "`estudiante` = foros donde estoy inscrito; otro valor = los que creé como profesor (con `lista_estudiantes`)." }
+      responses:
+        "200": { description: "Lista, la más reciente primero; cada foro trae `profesor` (datos públicos)." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+    post:
+      operationId: crearForo
+      summary: Crear un foro e invitar estudiantes (docente o administrador)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids, titulo, descripcion]
+              properties:
+                ids: { type: array, minItems: 0, items: { type: string, pattern: "^[0-9a-f]{24}$" }, description: Estudiantes invitados. }
+                titulo: { type: string }
+                descripcion: { type: string, description: HTML del editor (se sanea). }
+                id_contenido: { type: string }
+                tipo_contenido: { type: string }
+                ruta: { type: string }
+      responses:
+        "201": { description: Mensaje en texto. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /foros/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    get:
+      operationId: verForo
+      summary: Foro completo (profesor, comentarios con autor y respuestas, contenido)
+      description: Lo ven el profesor del foro, los estudiantes inscritos y los administradores.
+      responses:
+        "200": { description: El foro. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: "No encontrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+    put:
+      operationId: editarForo
+      summary: Editar la información del foro (su profesor o administrador)
+      description: Solo se aceptan `titulo`, `descripcion`, `ruta`, `id_contenido`, `tipo_contenido` y `estudiantes`; el resto se ignora.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                titulo: { type: string }
+                descripcion: { type: string }
+                ruta: { type: string }
+                id_contenido: { type: string }
+                tipo_contenido: { type: string }
+                estudiantes: { type: array, items: { type: string, pattern: "^[0-9a-f]{24}$" } }
+      responses:
+        "200": { description: "`[\"La información del foro ha sido modificada correctamente\", 1]`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: "No encontrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /foros/{id}/estado:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    patch:
+      operationId: cambiarEstadoForo
+      summary: Cerrar o reabrir el foro (su profesor o administrador)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estado_actual]
+              properties:
+                estado_actual: { type: string, enum: [Abierto, Cerrado] }
+      responses:
+        "200": { description: Mensaje en texto con el estado nuevo. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: "No encontrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /foros/{id}/estudiantes:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    post:
+      operationId: agregarEstudiantesForo
+      summary: Inscribir más estudiantes en el foro (su profesor o administrador)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties:
+                ids:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [id, nombre]
+                    properties:
+                      id: { type: string, pattern: "^[0-9a-f]{24}$" }
+                      nombre: { type: string }
+      responses:
+        "200": { description: Informe en HTML (nombres escapados) de quién se agregó y quién ya estaba. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: "No encontrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /foros/{id}/comentarios:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    get:
+      operationId: listarComentariosForo
+      summary: Comentarios del foro con su autor y respuestas (el más reciente primero)
+      responses:
+        "200": { description: Lista de comentarios. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: "No encontrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+    post:
+      operationId: comentarForo
+      summary: Publicar un comentario en el foro (participantes)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [respuesta]
+              properties:
+                respuesta: { type: string, description: HTML del editor (se sanea). }
+      responses:
+        "201": { description: Mensaje en texto. Avisa al profesor. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: "No encontrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /foros/{id}/comentarios/{idComentario}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+      - { name: idComentario, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    put:
+      operationId: editarComentarioForo
+      summary: Reescribir un comentario (solo su autor o administrador)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [comentarioTexto]
+              properties:
+                comentarioTexto: { type: string }
+      responses:
+        "200": { description: "`[\"Comentario Modificado correctamente.\", 1]`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: "No encontrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+    delete:
+      operationId: eliminarComentarioForo
+      summary: Borrar un comentario (su autor, el profesor del foro o administrador)
+      responses:
+        "200": { description: "`[\"¡Se ha eliminado su comentario correctamente!\", 1]`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: "No encontrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /comentarios/{id}/respuestas:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    post:
+      operationId: responderComentario
+      summary: Responder a un comentario del foro (participantes)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [respuesta]
+              properties:
+                respuesta: { type: string }
+      responses:
+        "201": { description: Creada (sin cuerpo). }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: "No encontrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /respuestas/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    delete:
+      operationId: eliminarRespuestaComentario
+      summary: Borrar una respuesta (su autor, el profesor del foro o administrador)
+      responses:
+        "204": { description: Eliminada. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: "No encontrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /compartir/estudiantes:
+    get:
+      operationId: estudiantesParaCompartir
+      summary: Estudiantes de un grado, grupo y jornada (docente o administrador)
+      parameters:
+        - { name: grado, in: query, required: true, schema: { type: string } }
+        - { name: grupo, in: query, required: true, schema: { type: string } }
+        - { name: jornada, in: query, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "Lista con `nombre`, `imagen`, `grado`, `grupo`, `jornada` (sin correo ni contraseña)." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /compartir:
+    post:
+      operationId: compartirContenido
+      summary: Recomendar un contenido a estudiantes y avisarles (docente o administrador)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids, titulo, ruta]
+              properties:
+                ids: { type: array, minItems: 1, items: { type: string, pattern: "^[0-9a-f]{24}$" } }
+                titulo: { type: string }
+                ruta: { type: string }
+      responses:
+        "201": { description: Mensaje en texto. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /publicaciones:
+    get:
+      operationId: listarPublicaciones
+      summary: Publicaciones de la comunidad, de a cinco, la más reciente primero
+      parameters:
+        - { name: pagina, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        "200": { description: "Lista; cada una trae `usuario` (datos públicos), `like`, `comentarios` con autor y `respuestas_comentario`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+    post:
+      operationId: crearPublicacion
+      summary: Publicar texto plano con imagen opcional
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [detalle]
+              properties:
+                detalle: { type: string, maxLength: 5000 }
+                imagen: { type: string, format: binary, description: "Imagen validada por contenido (jpg, png, gif, webp)." }
+      responses:
+        "201": { description: "Mensaje en texto y 1 (forma antigua)." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /publicaciones/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    get:
+      operationId: verPublicacion
+      summary: Una publicación completa
+      responses:
+        "200": { description: "La publicación, con `usuarios_likes`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "404": { description: No encontrada. }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+    put:
+      operationId: editarPublicacion
+      summary: Editar mi publicación (el administrador también puede)
+      description: "Desde formularios multipart se envía POST con `_method=PUT`. Sin imagen nueva, la imagen se quita."
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [detalle]
+              properties:
+                detalle: { type: string, maxLength: 5000 }
+                imagen: { type: string, format: binary }
+      responses:
+        "200": { description: "Mensaje en texto y 1 (forma antigua)." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: No encontrada. }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+    delete:
+      operationId: eliminarPublicacion
+      summary: Borrar mi publicación (el administrador también puede)
+      responses:
+        "200": { description: "Mensaje en texto y 1 (forma antigua)." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: No encontrada. }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /publicaciones/{id}/me-gusta:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    post:
+      operationId: meGustaPublicacion
+      summary: Alternar mi "me gusta" (el usuario sale de la sesión)
+      responses:
+        "200": { description: "Texto vacío y 1 (forma antigua)." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "404": { description: No encontrada. }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /publicaciones/{id}/comentarios:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    post:
+      operationId: comentarPublicacion
+      summary: Comentar una publicación
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [comentarioTexto]
+              properties:
+                comentarioTexto: { type: string, maxLength: 5000 }
+      responses:
+        "201": { description: "Mensaje en texto y 1 (forma antigua)." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "404": { description: No encontrada. }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /publicaciones/{id}/comentarios/{idComentario}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+      - { name: idComentario, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    put:
+      operationId: editarComentarioPublicacion
+      summary: Editar mi comentario (el administrador también puede)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [comentarioTexto]
+              properties:
+                comentarioTexto: { type: string, maxLength: 5000 }
+      responses:
+        "200": { description: Editado. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: No encontrado. }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+    delete:
+      operationId: eliminarComentarioPublicacion
+      summary: Borrar un comentario (su autor, el dueño de la publicación o administrador)
+      responses:
+        "200": { description: Eliminado. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: No encontrado. }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /publicaciones/{id}/comentarios/{idComentario}/me-gusta:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+      - { name: idComentario, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    post:
+      operationId: meGustaComentarioPublicacion
+      summary: Alternar mi "me gusta" en un comentario
+      responses:
+        "200": { description: Alternado. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "404": { description: No encontrado. }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /publicaciones/{id}/comentarios/{idComentario}/respuestas:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+      - { name: idComentario, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    post:
+      operationId: responderComentarioPublicacion
+      summary: Responder a un comentario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [comentarioTexto]
+              properties:
+                comentarioTexto: { type: string, maxLength: 5000 }
+      responses:
+        "201": { description: Creada. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "404": { description: No encontrado. }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /comunidad/respuestas/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    put:
+      operationId: editarRespuestaPublicacion
+      summary: Editar mi respuesta (el administrador también puede)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [comentarioTexto]
+              properties:
+                comentarioTexto: { type: string, maxLength: 5000 }
+      responses:
+        "200": { description: Editada. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: No encontrada. }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+    delete:
+      operationId: eliminarRespuestaPublicacion
+      summary: Borrar una respuesta (su autora, la dueña de la publicación o administrador)
+      responses:
+        "200": { description: Eliminada. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: No encontrada. }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /comunidad/usuarios:
+    get:
+      operationId: miembrosMasActivos
+      summary: Miembros más activos de la comunidad
+      responses:
+        "200": { description: "Solo datos públicos y `numeroIteraciones`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+  /comunidad/total:
+    get:
+      operationId: totalPublicaciones
+      summary: Número de publicaciones
+      responses:
+        "200": { description: Entero. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+  /busqueda:
+    get:
+      operationId: buscarCatalogo
+      summary: Buscar en el catálogo (pública)
+      description: "Texto vacío devuelve lista vacía. Con sesión, la búsqueda de la primera página queda en el historial. `contenido`, `videos` y `metafactos` paginan de a 10; `imagenes` de a 5."
+      parameters:
+        - { name: texto, in: query, schema: { type: string, maxLength: 100 }, description: Se trata como literal (sin comodines). }
+        - { name: tipo, in: query, schema: { type: string, enum: [contenido, imagenes, videos, metafactos], default: contenido } }
+        - { name: pagina, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: asignatura, in: query, schema: { type: string, maxLength: 50 }, description: "`no` o ausente = sin filtro." }
+        - { name: grado, in: query, schema: { type: string, maxLength: 50 }, description: "`no` o ausente = sin filtro." }
+      responses:
+        "200": { description: "Lista de resultados; según el tipo vienen envueltos en `contenido_busqueda` o `datos`." }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /busqueda/total:
+    get:
+      operationId: totalBusqueda
+      summary: Cuántas páginas hay para una búsqueda (pública)
+      parameters:
+        - { name: texto, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: tipo, in: query, schema: { type: string, enum: [contenido, videos], default: contenido } }
+        - { name: pagina, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: asignatura, in: query, schema: { type: string, maxLength: 50 } }
+        - { name: grado, in: query, schema: { type: string, maxLength: 50 } }
+      responses:
+        "200": { description: "`paginas_consulta`, `pagina_actual` y `numero_registros`." }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /mentefactos:
+    get:
+      operationId: listarMentefactos
+      summary: Mentefactos de una asignatura (pública)
+      parameters:
+        - { name: asignatura, in: query, schema: { type: string, maxLength: 50 } }
+      responses:
+        "200": { description: Lista. }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /contenido/{tipo}/{id}:
+    parameters:
+      - { name: tipo, in: path, required: true, schema: { type: string, enum: [N, T] }, description: "`N` asignatura, `T` módulo transversal." }
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9]{1,12}$" } }
+    get:
+      operationId: verContenido
+      summary: Leer un contenido (pública)
+      responses:
+        "200": { description: "`{datos: [...]}`; vacío si no existe. No incluye quién lo registró." }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /contenido:
+    get:
+      operationId: listarContenidoRegistrado
+      summary: Contenido que registré (docente o administrador)
+      responses:
+        "200": { description: "Multimedia y contenido normal, con `tipo_contenido_registrado`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+    post:
+      operationId: crearContenido
+      summary: Registrar contenido de texto, video o mentefacto
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [tipo_subida, tipo_contenido, asignatura, grado, tema]
+              properties:
+                tipo_subida: { type: string, enum: [asignatura, modulo transversal, modulo e] }
+                tipo_contenido: { type: string, enum: [normal, video, metafacto] }
+                asignatura: { type: string, maxLength: 50 }
+                grado: { type: string, maxLength: 50 }
+                tema: { type: string, maxLength: 200 }
+                contenido: { type: string, description: "HTML del editor; obligatorio si es `normal`." }
+                multimedia: { type: string, format: binary, description: "Obligatorio para `video` (mp4, m4v, webm, ogg, mov, hasta 512 MB) y `metafacto` (imagen o pdf, hasta 10 MB); se valida por su contenido." }
+      responses:
+        "201": { description: "`{mensaje, estado: 1}`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /contenido/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" }, description: "`_id` del documento listado." }
+    put:
+      operationId: editarContenido
+      summary: Sustituir un contenido propio (el administrador también puede)
+      description: "Desde formularios multipart se envía POST con `_method=PUT`. Si la edición no es válida, lo anterior se conserva."
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [tipo_subida, tipo_contenido, asignatura, grado, tema]
+              properties:
+                tipo_subida: { type: string, enum: [asignatura, modulo transversal, modulo e] }
+                tipo_contenido: { type: string, enum: [normal, video, metafacto] }
+                asignatura: { type: string }
+                grado: { type: string }
+                tema: { type: string }
+                contenido: { type: string }
+                multimedia: { type: string, format: binary }
+      responses:
+        "200": { description: "`{mensaje, estado: 1}`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: No encontrado. }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+    delete:
+      operationId: eliminarContenido
+      summary: Borrar un contenido propio (el administrador también puede)
+      responses:
+        "200": { description: "`{mensaje, estado: 1}`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: No encontrado. }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /diccionario/palabra:
+    get:
+      operationId: definirPalabra
+      summary: Definición de una palabra, con sugerencias si está mal escrita
+      parameters:
+        - { name: palabra, in: query, required: true, schema: { type: string, maxLength: 50 } }
+      responses:
+        "200": { description: "`significado`, `bandera`, `imagenes`, `sugerencias` y `mensaje_opcional`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /apuntes/contenido/{tipo}/{id}:
+    parameters:
+      - { name: tipo, in: path, required: true, schema: { type: string, enum: [N, T] } }
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9]{1,12}$" } }
+    get:
+      operationId: apunteDeContenido
+      summary: Mi apunte sobre un contenido
+      responses:
+        "200": { description: "El apunte, o `{data: null}` si no hay." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /colegio:
+    get:
+      operationId: verColegio
+      summary: Información del colegio (pública)
+      responses:
+        "200": { description: "Documento de la institución (`nombre`, `sede`, `municipio`, `departamento`…)." }
+    put:
+      operationId: editarColegio
+      summary: Editar la información del colegio (administrador)
+      description: "Desde formularios multipart se envía POST con `_method=PUT`. La institución es siempre la única registrada."
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [infoColegio]
+              properties:
+                infoColegio: { type: string, description: "JSON con `nombre`, `sede`, `municipio` y `departamento` (texto de hasta 200 caracteres)." }
+                logoImagen: { type: string, format: binary, description: "png, jpg, jpeg o webp, hasta 5 MB; se valida por su contenido." }
+                portadaImagen: { type: string, format: binary }
+      responses:
+        "200": { description: "Mensaje en texto y 1 (forma antigua)." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: No hay información registrada. }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /docentes:
+    get:
+      operationId: listarDocentes
+      summary: Docentes (administrador)
+      responses:
+        "200": { description: Lista sin contraseñas. }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+    post:
+      operationId: crearDocente
+      summary: Registrar un docente (administrador)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UsuarioAdmin" }
+      responses:
+        "201": { description: "Mensaje, 1 y `docente`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "409": { description: "Ya hay un usuario con ese correo." }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /docentes/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    put:
+      operationId: editarDocente
+      summary: Editar un docente (administrador)
+      description: "Contraseña vacía o ausente conserva la actual. Solo edita usuarios con perfil docente."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UsuarioAdmin" }
+      responses:
+        "200": { description: "Mensaje, 1 y `docente`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: No encontrado. }
+        "409": { description: "Ya hay un usuario con ese correo." }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /estudiantes:
+    get:
+      operationId: listarEstudiantes
+      summary: Estudiantes (administrador)
+      responses:
+        "200": { description: "Lista sin contraseñas; `estado` por defecto Activo." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+    post:
+      operationId: crearEstudiante
+      summary: Registrar un estudiante (administrador)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UsuarioAdmin" }
+      responses:
+        "201": { description: "Mensaje, 1 y `estudiante`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "409": { description: "Ya hay un usuario con ese correo." }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /estudiantes/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+    put:
+      operationId: editarEstudiante
+      summary: Editar un estudiante (administrador)
+      description: "Contraseña vacía o ausente conserva la actual. Solo edita usuarios con perfil estudiante."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UsuarioAdmin" }
+      responses:
+        "200": { description: "Mensaje, 1 y `estudiante`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: No encontrado. }
+        "409": { description: "Ya hay un usuario con ese correo." }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /dashboard:
+    get:
+      operationId: verDashboard
+      summary: Cifras del panel (administrador)
+      responses:
+        "200": { description: "Usuarios, búsquedas, apuntes y series por día." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+  /estadisticas:
+    get:
+      operationId: verEstadisticas
+      summary: Estadísticas de uso (administrador)
+      responses:
+        "200": { description: "Historial, palabras más buscadas y mapa de calor." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+components:
+  securitySchemes:
+    sesion:
+      type: apiKey
+      in: cookie
+      name: laravel_session
+  schemas:
+    UsuarioAdmin:
+      type: object
+      required: [nombre, correo]
+      properties:
+        nombre: { type: string }
+        correo: { type: string, format: email }
+        password: { type: string, description: "Obligatoria al registrar; al editar, vacía conserva la actual." }
+        sexo: { type: string }
+        direccion: { type: string }
+        identificacion: { type: string }
+        telefono: { type: string }
+        grado: { type: string }
+        grupo: { type: string }
+        jornada: { type: string }
+        imagen: { type: string }
+        estado: { type: string }
+    Problema:
+      type: object
+      required: [type, title, status, detail]
+      properties:
+        type: { type: string, example: "about:blank" }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        campo: { type: string, description: "Campo que falló (validación)." }
+        errores:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+  responses:
+    NoAutenticado:
+      description: Sin sesión iniciada.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problema" }
+    Prohibido:
+      description: El perfil no tiene permiso.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problema" }
+    DatosNoValidos:
+      description: Entrada inválida (incluye ids mal formados).
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problema" }

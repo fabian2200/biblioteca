@@ -8,7 +8,7 @@ class CorsTest extends TestCase
 {
     private function preflight(string $origen)
     {
-        return $this->call('OPTIONS', '/api/login', [], [], [], [
+        return $this->call('OPTIONS', '/api/v1/sesion', [], [], [], [
             'HTTP_ORIGIN' => $origen,
             'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
         ]);

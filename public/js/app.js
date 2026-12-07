@@ -132166,8 +132166,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   data: function data() {
     return {
       datos: [],
-      inputValue: "todo",
-      tipo_borrado: ""
+      inputValue: "todo"
     };
   },
   mounted: function mounted() {
@@ -132221,28 +132220,6 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         this.inputValue = event.target.value;
       }
       this.obtenerRecomendacionesDocente();
-    },
-    eliminar: function eliminar() {
-      var _this3 = this;
-      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
-        return _regenerator().w(function (_context3) {
-          while (1) switch (_context3.n) {
-            case 0:
-              _this3.tipo_borrado = _this3.$refs.tipo_borrado.value;
-              _context3.n = 1;
-              return _services_usuario__WEBPACK_IMPORTED_MODULE_0__.eliminarRecomendaciones(_this3.tipo_borrado).then(function (respuesta) {
-                var respuesta = respuesta.data;
-                toastr.success("Se hán eliminado " + respuesta + " recomendacion(es).");
-                $('#defaultSize').modal('hide');
-                setTimeout(function () {
-                  _this3.obtenerRecomendacionesDocente();
-                }, 1000);
-              });
-            case 1:
-              return _context3.a(2);
-          }
-        }, _callee3);
-      }))();
     }
   }
 });
@@ -147977,76 +147954,93 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   registro_estudiante: () => (/* binding */ registro_estudiante)
 /* harmony export */ });
 /* harmony import */ var _http_services__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./http_services */ "./resources/js/services/http_services.js");
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 
-function registrar_docente($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/registro-docente', $data, {
-    headers: {
-      'Content-Type': 'application/json'
-    }
+
+// Usuarios: los componentes leen el formato antiguo [mensaje, 0|1]; los 4xx llegan así gracias a compat.
+var json = {
+  headers: {
+    'Content-Type': 'application/json'
+  }
+};
+var cliente = function cliente() {
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
   });
+};
+function registrar_docente($data) {
+  return cliente().post('/api/v1/docentes', $data, json);
 }
 function listarDocentes() {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/listar-docentes');
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/v1/docentes');
 }
 function editar_docente($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/editar-docente', $data, {
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  });
+  return cliente().put('/api/v1/docentes/' + $data._id, $data, json);
 }
-function guardarDatosContenido($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/guardar-contenido', $data, {
-    headers: {
-      'Content-Type': 'multipart/form-data'
-    }
+
+// Contenido registrado. Los componentes leen `{mensaje, estado}`: un rechazo 4xx se entrega con esa forma (estado 0).
+var archivo = {
+  headers: {
+    'Content-Type': 'multipart/form-data'
+  }
+};
+var conEstado = function conEstado(promesa) {
+  return promesa.then(function (respuesta) {
+    return Array.isArray(respuesta.data) ? _objectSpread(_objectSpread({}, respuesta), {}, {
+      data: {
+        mensaje: respuesta.data[0],
+        estado: 0
+      }
+    }) : respuesta;
   });
+};
+function guardarDatosContenido($data) {
+  return conEstado((0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).post('/api/v1/contenido', $data, archivo));
 }
 function listarContenidoRegistrado() {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/listar-contenido-registrado');
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/v1/contenido');
 }
 function editarDatosContenido($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/editar-contenido', $data, {
-    headers: {
-      'Content-Type': 'multipart/form-data'
-    }
-  });
+  // El formulario multipart solo viaja por POST: se simula PUT con _method.
+  $data.append('_method', 'PUT');
+  return conEstado((0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).post('/api/v1/contenido/' + $data.get('oid'), $data, archivo));
 }
 function eliminarDatosContenido($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-contenido', $data, {
-    headers: {
-      'Content-Type': 'multipart/form-data'
-    }
-  });
+  return conEstado((0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  })["delete"]('/api/v1/contenido/' + $data.get('oid')));
 }
 function listarEstudiantes() {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/listar-estudiantes');
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/v1/estudiantes');
 }
 function registro_estudiante($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/registro-estudiante', $data, {
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  });
+  return cliente().post('/api/v1/estudiantes', $data, json);
 }
 function editar_estudiante($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/editar-estudiante', $data, {
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  });
+  return cliente().put('/api/v1/estudiantes/' + $data._id, $data, json);
 }
 function obtenerdatos() {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/datosDashboard');
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/v1/dashboard');
 }
 function estadisticaData() {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/estadisticaData');
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/v1/estadisticas');
 }
 function infoColegio() {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/info-colegio');
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/v1/colegio');
 }
 function editarInfoColegio($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/editar-info-colegio', $data, {
+  // El formulario multipart solo viaja por POST: se simula PUT con _method.
+  $data.append('_method', 'PUT');
+  return cliente().post('/api/v1/colegio', $data, {
     headers: {
       'Content-Type': 'multipart/form-data'
     }
@@ -148081,29 +148075,46 @@ function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 
 
+
+// Consulta pública del catálogo. Los filtros ('no' = sin filtro) y el texto viajan como parámetros, sin armar la URL a mano.
+var filtros = function filtros($texto, $tipo, $pagina, $grado, $asignatura) {
+  return {
+    texto: $texto,
+    tipo: $tipo,
+    pagina: $pagina,
+    asignatura: $asignatura,
+    grado: $grado
+  };
+};
 function busqueda($texto, $tipo, $pagina) {
   var $grado = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : 'no';
   var $asignatura = arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : 'no';
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/busqueda?textoBusqueda=' + $texto + '&tipoBusqueda=' + $tipo + '&pagina=' + $pagina + '&asignatura=' + $asignatura + '&grado=' + $grado);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/v1/busqueda', {
+    params: filtros($texto, $tipo, $pagina, $grado, $asignatura)
+  });
 }
 function busquedaContenido($id, $tipo) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/busqueda-contenido?id=' + $id + '&tipo=' + $tipo);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/v1/contenido/' + encodeURIComponent($tipo) + '/' + encodeURIComponent($id));
 }
 function paginacion($texto, $tipo, $pagina) {
   var $grado = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : 'no';
   var $asignatura = arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : 'no';
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/paginacion?textoBusqueda=' + $texto + '&tipoBusqueda=' + $tipo + '&pagina=' + $pagina + '&asignatura=' + $asignatura + '&grado=' + $grado);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/v1/busqueda/total', {
+    params: filtros($texto, $tipo, $pagina, $grado, $asignatura)
+  });
 }
 function paginacionMultimedia($texto, $tipo, $pagina) {
   var $grado = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : 'no';
   var $asignatura = arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : 'no';
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/paginacion-multimedia?textoBusqueda=' + $texto + '&tipoBusqueda=' + $tipo + '&pagina=' + $pagina + '&asignatura=' + $asignatura + '&grado=' + $grado);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/v1/busqueda/total', {
+    params: filtros($texto, $tipo, $pagina, $grado, $asignatura)
+  });
 }
 function verificarConexion() {
   return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/check-connection');
 }
 function buscarApuntes($id, $tipo) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/busqueda-apunte?id=' + $id + '&tipo=' + $tipo);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/v1/apuntes/contenido/' + encodeURIComponent($tipo) + '/' + encodeURIComponent($id));
 }
 function corregirCadena(_x) {
   return _corregirCadena.apply(this, arguments);
@@ -148196,85 +148207,85 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _http_services__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./http_services */ "./resources/js/services/http_services.js");
 
-function guardarPublicacion($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/guardar-publicacion', $data, {
-    headers: {
-      'Content-Type': 'multipart/form-data'
-    }
+
+// Todas las llamadas usan { compat: true }: un rechazo 4xx llega como [detalle, 0] (ver http_services.js).
+var json = {
+  headers: {
+    'Content-Type': 'application/json'
+  }
+};
+var archivo = {
+  headers: {
+    'Content-Type': 'multipart/form-data'
+  }
+};
+var cliente = function cliente() {
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
   });
+};
+function guardarPublicacion($data) {
+  return cliente().post('/api/v1/publicaciones', $data, archivo);
 }
 function listarPublicaciones(pagina_comentarios) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/listar-publicaciones?pagina=' + pagina_comentarios);
+  return cliente().get('/api/v1/publicaciones', {
+    params: {
+      pagina: pagina_comentarios
+    }
+  });
 }
 function registrarComentarioPost($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/guardar-comentario-post', $data, {
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  });
+  return cliente().post('/api/v1/publicaciones/' + $data.idPost + '/comentarios', {
+    comentarioTexto: $data.comentarioTexto
+  }, json);
 }
 function eliminarRespuestaComentario(id_publicacion, id_comentario) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-comentario-post?id_publicacion=' + id_publicacion + '&id_comentario=' + id_comentario);
+  return cliente()["delete"]('/api/v1/publicaciones/' + id_publicacion + '/comentarios/' + id_comentario);
 }
 function listarUsuariosComunidad() {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/listar-usuarios-comunidad');
+  return cliente().get('/api/v1/comunidad/usuarios');
 }
 function editarPublicacion($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/editar-publicacion', $data, {
-    headers: {
-      'Content-Type': 'multipart/form-data'
-    }
-  });
+  // El formulario multipart solo viaja por POST: se simula PUT con _method.
+  $data.append('_method', 'PUT');
+  return cliente().post('/api/v1/publicaciones/' + $data.get('id_publicacion'), $data, archivo);
 }
 function EliminarPost(id_publicacion) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-post?id_publicacion=' + id_publicacion);
+  return cliente()["delete"]('/api/v1/publicaciones/' + id_publicacion);
 }
 function meGustaPost($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/me-gusta', $data, {
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  });
+  return cliente().post('/api/v1/publicaciones/' + $data.id_publicacion + '/me-gusta');
 }
 function infoPost(id_publicacion) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/info-post?id=' + id_publicacion);
+  return cliente().get('/api/v1/publicaciones/' + id_publicacion);
 }
 function listarPublicacionPorID(id_publicacion) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/info-post?id=' + id_publicacion);
+  return infoPost(id_publicacion);
 }
 function obtenerNumeroPublicaciones() {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/numero-posts');
+  return cliente().get('/api/v1/comunidad/total');
 }
 function meGustaComentario($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/me-gusta-comentario', $data, {
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  });
+  return cliente().post('/api/v1/publicaciones/' + $data.id_publicacion + '/comentarios/' + $data.id_comentario + '/me-gusta');
 }
 function registrarRespuestaComentarioPost($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/guardar-respuesta-comentario-post', $data, {
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  });
+  return cliente().post('/api/v1/publicaciones/' + $data.idPublicacion + '/comentarios/' + $data.idComentario + '/respuestas', {
+    comentarioTexto: $data.comentarioTexto
+  }, json);
 }
-function eliminarRespuesta(id_comentario) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-respuesta-comentario?id_comentario=' + id_comentario);
+function eliminarRespuesta(id_respuesta) {
+  return cliente()["delete"]('/api/v1/comunidad/respuestas/' + id_respuesta);
 }
 function editarRespuestaComentario($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/editar-respuesta-comentario-post', $data, {
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  });
+  // idComentario es aquí el id de la respuesta.
+  return cliente().put('/api/v1/comunidad/respuestas/' + $data.idComentario, {
+    comentarioTexto: $data.comentarioTexto
+  }, json);
 }
 function editarComentario($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/editar-comentario-post', $data, {
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  });
+  return cliente().put('/api/v1/publicaciones/' + $data.idPublicacion + '/comentarios/' + $data.idComentario, {
+    comentarioTexto: $data.comentarioTexto
+  }, json);
 }
 
 /***/ },
@@ -148302,58 +148313,87 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _http_services__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./http_services */ "./resources/js/services/http_services.js");
 
+
+// Todas las llamadas usan { compat: true }: un rechazo 4xx llega como [detalle, 0] (ver http_services.js).
+var json = {
+  headers: {
+    'Content-Type': 'application/json'
+  }
+};
 function foros(tipo) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/foros?tipo=' + tipo);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).get('/api/v1/foros', {
+    params: {
+      tipo: tipo
+    }
+  });
 }
 function foro(id) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/foro?id=' + id);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).get('/api/v1/foros/' + id);
 }
 function guardarRespuesta($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/guardar-respuesta', $data, {
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  });
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).post('/api/v1/foros/' + $data.id_foro + '/comentarios', {
+    respuesta: $data.respuesta
+  }, json);
 }
 function guardarRespuestaComentario($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/guardar-respuesta-comentario', $data, {
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  });
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).post('/api/v1/comentarios/' + $data.id_comentario + '/respuestas', {
+    respuesta: $data.respuesta
+  }, json);
 }
 function eliminarRespuestaComentario(id) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-respuesta?id=' + id);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  })["delete"]('/api/v1/respuestas/' + id);
 }
+
+// Agrega estudiantes a un foro: {id_foro, ids: [{id, nombre}]}
 function editarForo($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/editar-foro', $data, {
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  });
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).post('/api/v1/foros/' + $data.id_foro + '/estudiantes', {
+    ids: $data.ids
+  }, json);
 }
 function cambiarEstadoForo(id, estado) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/cambiar-estado?id=' + id + "&estado_actual=" + estado);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).patch('/api/v1/foros/' + id + '/estado', {
+    estado_actual: estado
+  }, json);
 }
 function comentariosForos(id) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/comentarios-foro?id=' + id);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).get('/api/v1/foros/' + id + '/comentarios');
 }
+
+// {id_foro_editar, info_foro: {...campos}}
 function editarInfoForo($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/editar-info-foro', $data, {
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  });
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).put('/api/v1/foros/' + $data.id_foro_editar, $data.info_foro, json);
 }
 function eliminarRespuestaForo(id, id_foro) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-respuesta-foro?id=' + id + '&id_foro=' + id_foro);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  })["delete"]('/api/v1/foros/' + id_foro + '/comentarios/' + id);
 }
+
+// {id_foro, id, comentarioTexto}
 function editarRespuesta($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/editar-respuesta-foro', $data, {
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  });
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).put('/api/v1/foros/' + $data.id_foro + '/comentarios/' + $data.id, {
+    comentarioTexto: $data.comentarioTexto
+  }, json);
 }
 
 /***/ },
@@ -148371,12 +148411,41 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/lib/axios.js");
 /* provided dependency */ var process = __webpack_require__(/*! process/browser.js */ "./node_modules/process/browser.js");
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 
+
+/**
+ * Cliente HTTP de la API.
+ * - baseURL vacío = mismo origen que la página (necesario para que axios envíe el token CSRF);
+ *   para cambiar el host: MIX_API_URL en .env.
+ * - { compat: true }: para componentes que aún leen el formato antiguo [mensaje, 0]. Un error 4xx
+ *   `application/problem+json` (RFC 9457) se entrega como respuesta normal `[detail, 0]`. Los 5xx y los
+ *   fallos de red se rechazan como siempre. Se retira en la Fase 6, cuando los componentes lean el error.
+ */
 function http() {
-  return axios__WEBPACK_IMPORTED_MODULE_0__["default"].create({
-    // Vacío = mismo origen que la página (necesario para que axios envíe el token CSRF). Cambiar el host: MIX_API_URL en .env
+  var _ref = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {},
+    _ref$compat = _ref.compat,
+    compat = _ref$compat === void 0 ? false : _ref$compat;
+  var cliente = axios__WEBPACK_IMPORTED_MODULE_0__["default"].create({
     baseURL: process.env.MIX_API_URL || ''
   });
+  if (compat) {
+    cliente.interceptors.response.use(function (respuesta) {
+      return respuesta;
+    }, function (error) {
+      var r = error.response;
+      var esProblema = r && r.status >= 400 && r.status < 500 && String(r.headers && r.headers['content-type']).startsWith('application/problem+json');
+      return esProblema ? Promise.resolve(_objectSpread(_objectSpread({}, r), {}, {
+        data: [r.data.detail, 0]
+      })) : Promise.reject(error);
+    });
+  }
+  return cliente;
 }
 
 /***/ },
@@ -148594,7 +148663,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _http_services__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./http_services */ "./resources/js/services/http_services.js");
 
 function listarMentafactosAsignatura(asignatura) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/listar-mentafactos?asignatura=' + asignatura);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/v1/mentefactos', {
+    params: {
+      asignatura: asignatura
+    }
+  });
 }
 
 /***/ },
@@ -148617,7 +148690,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   editar_usuario_estudiante: () => (/* binding */ editar_usuario_estudiante),
 /* harmony export */   eliminarApunte: () => (/* binding */ eliminarApunte),
 /* harmony export */   eliminarFavoritos: () => (/* binding */ eliminarFavoritos),
-/* harmony export */   eliminarRecomendaciones: () => (/* binding */ eliminarRecomendaciones),
 /* harmony export */   eliminar_favorito: () => (/* binding */ eliminar_favorito),
 /* harmony export */   eliminar_historial: () => (/* binding */ eliminar_historial),
 /* harmony export */   exportarApuntesPDF: () => (/* binding */ exportarApuntesPDF),
@@ -148633,107 +148705,189 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   verificar_favorito: () => (/* binding */ verificar_favorito)
 /* harmony export */ });
 /* harmony import */ var _http_services__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./http_services */ "./resources/js/services/http_services.js");
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 
 function historial(texto) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/historial?texto=' + texto);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).get('/api/v1/historial', {
+    params: {
+      texto: texto
+    }
+  });
 }
 function eliminar_historial(tipo) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-historial?tipo=' + tipo);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  })["delete"]('/api/v1/historial', {
+    params: {
+      tipo: tipo
+    }
+  });
 }
 function agregar_favorito($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/agregar-favorito', $data, {
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).post('/api/v1/favoritos', $data, {
     headers: {
       'Content-Type': 'application/json'
     }
   });
 }
 function verificar_favorito(id) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/verificar-favorito?id=' + id);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).get('/api/v1/favoritos/' + id);
 }
 function eliminar_favorito(id) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-favorito?id=' + id);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  })["delete"]('/api/v1/favoritos/' + id);
 }
 function buscarFavoritos(texto) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/mis-favoritos?texto=' + texto);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).get('/api/v1/favoritos', {
+    params: {
+      texto: texto
+    }
+  });
 }
 function misDatos() {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/mis-datos');
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/v1/perfil');
 }
 function editar_usuario_estudiante($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/editar-usuario-estudiante', $data, {
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).put('/api/v1/perfil', $data, {
     headers: {
       'Content-Type': 'application/json'
     }
   });
 }
 function cambiar_password($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/cambiar-password', $data, {
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).put('/api/v1/perfil/password', $data, {
     headers: {
       'Content-Type': 'application/json'
     }
   });
 }
 function getSessionData() {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/session-data');
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/v1/sesion');
 }
 function filtrarEstudiantes(grado, grupo, jornada) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/estudiantes-compartir?grado=' + grado + "&grupo=" + grupo + "&jornada=" + jornada);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).get('/api/v1/compartir/estudiantes', {
+    params: {
+      grado: grado,
+      grupo: grupo,
+      jornada: jornada
+    }
+  });
 }
 function compartirContenido($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/compartir-contenido', $data, {
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).post('/api/v1/compartir', $data, {
     headers: {
       'Content-Type': 'application/json'
     }
   });
 }
 function recomendacionesDocente(texto) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/recomendaciones-docente?texto=' + texto);
-}
-function eliminarRecomendaciones(tipo) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-recomendacion?tipo=' + tipo);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).get('/api/v1/recomendaciones/enviadas', {
+    params: {
+      texto: texto
+    }
+  });
 }
 function recomendacionesEstudiante(texto) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/recomendaciones-estudiante?texto=' + texto);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).get('/api/v1/recomendaciones/recibidas', {
+    params: {
+      texto: texto
+    }
+  });
 }
 function verificarLogin() {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/verificarLogin');
+  // 1 si hay sesión iniciada, 0 si no (los componentes leen respuesta.data)
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/v1/sesion').then(function (r) {
+    return _objectSpread(_objectSpread({}, r), {}, {
+      data: r.data.id != null ? 1 : 0
+    });
+  });
 }
 function crearForo($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/crear-foro', $data, {
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).post('/api/v1/foros', $data, {
     headers: {
       'Content-Type': 'application/json'
     }
   });
 }
 function guardarSeleccion($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/guardar-seleccion', $data, {
+  // El componente espera {mensaje, estado}: un rechazo del servidor (p. ej. el límite de apuntes) llega como [detalle, 0].
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).post('/api/v1/apuntes', $data, {
     headers: {
       'Content-Type': 'application/json'
     }
+  }).then(function (r) {
+    return Array.isArray(r.data) ? _objectSpread(_objectSpread({}, r), {}, {
+      data: {
+        mensaje: r.data[0],
+        estado: 0
+      }
+    }) : r;
   });
 }
 function listarApuntes() {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/listarApuntes');
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).get('/api/v1/apuntes');
 }
 function eliminarApunte(id) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-apunte?id=' + id);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  })["delete"]('/api/v1/apuntes/' + id);
 }
 function exportarApuntesPDF($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/pdf-apuntes', $data, {
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  }).post('/api/v1/apuntes/pdf', $data, {
     headers: {
       'Content-Type': 'application/json'
     }
   });
 }
 function borrar_busquedas_seleccionadas($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/borrar-busquedas-seleccionadas', $data, {
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  })["delete"]('/api/v1/historial/busquedas', {
+    data: $data,
     headers: {
       'Content-Type': 'application/json'
     }
   });
 }
 function eliminarFavoritos($data) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-favoritos', $data, {
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)({
+    compat: true
+  })["delete"]('/api/v1/favoritos', {
+    data: $data,
     headers: {
       'Content-Type': 'application/json'
     }

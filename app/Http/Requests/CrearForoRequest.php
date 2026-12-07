@@ -8,7 +8,7 @@ class CrearForoRequest extends SolicitudApi
     {
         return [
             'ids' => ['required', 'array'],
-            'ids.*' => $this->escalar(64),
+            'ids.*' => ['required', 'regex:/^[0-9a-f]{24}$/i'],
             'titulo' => ['required', ...$this->escalar()],
             // La descripción es HTML del editor (Quill): puede ser larga.
             'descripcion' => ['required', ...$this->escalar(200000)],
@@ -16,5 +16,10 @@ class CrearForoRequest extends SolicitudApi
             'tipo_contenido' => ['nullable', ...$this->escalar()],
             'ruta' => ['nullable', ...$this->escalar()],
         ];
+    }
+
+    public function messages(): array
+    {
+        return parent::messages() + ['ids.*.regex' => 'Cada elemento de ids debe ser un identificador de estudiante válido.'];
     }
 }

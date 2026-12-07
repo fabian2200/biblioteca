@@ -13,7 +13,7 @@ class BusquedaPaginacionTest extends TestCase
     private function consulta(string $ruta, array $extra = [])
     {
         return $this->getJson($ruta.'?'.http_build_query($extra + [
-            'textoBusqueda' => 'célula', 'tipoBusqueda' => 'contenido', 'pagina' => 1, 'asignatura' => 'no', 'grado' => 'no',
+            'texto' => 'célula', 'tipo' => 'contenido', 'pagina' => 1, 'asignatura' => 'no', 'grado' => 'no',
         ]));
     }
 
@@ -23,7 +23,7 @@ class BusquedaPaginacionTest extends TestCase
         $ids = [];
 
         foreach ([1 => 10, 2 => 10, 3 => 5, 4 => 0] as $pagina => $esperados) {
-            $lista = $this->consulta('/api/busqueda', ['pagina' => $pagina])->assertOk()->json();
+            $lista = $this->consulta('/api/v1/busqueda', ['pagina' => $pagina])->assertOk()->json();
             $this->assertCount($esperados, $lista, "página {$pagina}");
             foreach ($lista as $item) {
                 $ids[] = $item['contenido_busqueda']['id'];
@@ -37,7 +37,7 @@ class BusquedaPaginacionTest extends TestCase
     {
         MongoPrueba::sembrarContenido(25);
 
-        $this->consulta('/api/paginacion')->assertOk()->assertJson([
+        $this->consulta('/api/v1/busqueda/total')->assertOk()->assertJson([
             'numero_registros' => 25, 'paginas_consulta' => 3, 'pagina_actual' => 1,
         ]);
     }
@@ -53,7 +53,7 @@ class BusquedaPaginacionTest extends TestCase
             ]);
         }
 
-        $lista = $this->consulta('/api/busqueda', ['textoBusqueda' => 'mitosis ocurre'])->assertOk()->json();
+        $lista = $this->consulta('/api/v1/busqueda', ['texto' => 'mitosis ocurre'])->assertOk()->json();
 
         $this->assertCount(2, $lista);
         foreach ($lista as $item) {
@@ -72,7 +72,7 @@ class BusquedaPaginacionTest extends TestCase
             ]);
         }
 
-        $this->consulta('/api/paginacion', ['textoBusqueda' => 'mitosis ocurre'])
+        $this->consulta('/api/v1/busqueda/total', ['texto' => 'mitosis ocurre'])
             ->assertOk()
             ->assertJson(['numero_registros' => 2, 'paginas_consulta' => 1]);
     }

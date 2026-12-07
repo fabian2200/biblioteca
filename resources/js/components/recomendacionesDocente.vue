@@ -104,8 +104,7 @@ export default {
     data() {
         return {
             datos: [],
-            inputValue: "todo",
-            tipo_borrado: ""
+            inputValue: "todo"
         };
     },
     mounted() {
@@ -134,17 +133,6 @@ export default {
                 this.inputValue = event.target.value;
             }
             this.obtenerRecomendacionesDocente();
-        },
-        async eliminar(){
-            this.tipo_borrado = this.$refs.tipo_borrado.value;
-            await usuarioService.eliminarRecomendaciones(this.tipo_borrado).then(respuesta => {
-                var respuesta = respuesta.data;
-                toastr.success("Se hán eliminado "+respuesta+ " recomendacion(es).");
-                $('#defaultSize').modal('hide');
-                setTimeout(()=>{
-                    this.obtenerRecomendacionesDocente();
-                }, 1000)
-            });
         }
     }
 }

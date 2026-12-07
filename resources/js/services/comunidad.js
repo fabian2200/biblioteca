@@ -1,131 +1,78 @@
 import {http} from "./http_services";
 
+// Todas las llamadas usan { compat: true }: un rechazo 4xx llega como [detalle, 0] (ver http_services.js).
+const json = {headers: {'Content-Type': 'application/json'}};
+const archivo = {headers: {'Content-Type': 'multipart/form-data'}};
+const cliente = () => http({compat: true});
+
 export function guardarPublicacion($data) {
-    return http().post(
-        '/api/guardar-publicacion', 
-        $data, 
-        {
-            headers: {
-                'Content-Type': 'multipart/form-data'
-            }
-        }
-    );
+    return cliente().post('/api/v1/publicaciones', $data, archivo);
 }
 
 export function listarPublicaciones(pagina_comentarios) {
-    return http().get('/api/listar-publicaciones?pagina='+pagina_comentarios);
+    return cliente().get('/api/v1/publicaciones', {params: {pagina: pagina_comentarios}});
 }
 
 export function registrarComentarioPost($data) {
-    return http().post(
-        '/api/guardar-comentario-post', 
-        $data, 
-        {
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        }
-    );
+    return cliente().post('/api/v1/publicaciones/' + $data.idPost + '/comentarios', {comentarioTexto: $data.comentarioTexto}, json);
 }
 
 export function eliminarRespuestaComentario(id_publicacion, id_comentario) {
-    return http().post('/api/eliminar-comentario-post?id_publicacion='+id_publicacion+'&id_comentario='+id_comentario);
+    return cliente().delete('/api/v1/publicaciones/' + id_publicacion + '/comentarios/' + id_comentario);
 }
 
 export function listarUsuariosComunidad() {
-    return http().get('/api/listar-usuarios-comunidad');
+    return cliente().get('/api/v1/comunidad/usuarios');
 }
 
 export function editarPublicacion($data) {
-    return http().post(
-        '/api/editar-publicacion', 
-        $data, 
-        {
-            headers: {
-                'Content-Type': 'multipart/form-data'
-            }
-        }
-    );
+    // El formulario multipart solo viaja por POST: se simula PUT con _method.
+    $data.append('_method', 'PUT');
+
+    return cliente().post('/api/v1/publicaciones/' + $data.get('id_publicacion'), $data, archivo);
 }
 
 export function EliminarPost(id_publicacion) {
-    return http().post('/api/eliminar-post?id_publicacion='+id_publicacion);
+    return cliente().delete('/api/v1/publicaciones/' + id_publicacion);
 }
 
 export function meGustaPost($data) {
-    return http().post(
-        '/api/me-gusta', 
-        $data, 
-        {
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        }
-    );
+    return cliente().post('/api/v1/publicaciones/' + $data.id_publicacion + '/me-gusta');
 }
 
 export function infoPost(id_publicacion) {
-    return http().get('/api/info-post?id='+id_publicacion);
+    return cliente().get('/api/v1/publicaciones/' + id_publicacion);
 }
 
 export function listarPublicacionPorID(id_publicacion) {
-    return http().get('/api/info-post?id='+id_publicacion);
+    return infoPost(id_publicacion);
 }
 
-
-export function obtenerNumeroPublicaciones(){
-    return http().get('/api/numero-posts');
+export function obtenerNumeroPublicaciones() {
+    return cliente().get('/api/v1/comunidad/total');
 }
 
 export function meGustaComentario($data) {
-    return http().post(
-        '/api/me-gusta-comentario', 
-        $data, 
-        {
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        }
+    return cliente().post('/api/v1/publicaciones/' + $data.id_publicacion + '/comentarios/' + $data.id_comentario + '/me-gusta');
+}
+
+export function registrarRespuestaComentarioPost($data) {
+    return cliente().post(
+        '/api/v1/publicaciones/' + $data.idPublicacion + '/comentarios/' + $data.idComentario + '/respuestas',
+        {comentarioTexto: $data.comentarioTexto},
+        json
     );
 }
 
-export function registrarRespuestaComentarioPost($data){
-    return http().post(
-        '/api/guardar-respuesta-comentario-post', 
-        $data, 
-        {
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        }
-    );
+export function eliminarRespuesta(id_respuesta) {
+    return cliente().delete('/api/v1/comunidad/respuestas/' + id_respuesta);
 }
 
-export function eliminarRespuesta(id_comentario) {
-    return http().post('/api/eliminar-respuesta-comentario?id_comentario='+id_comentario);
+export function editarRespuestaComentario($data) {
+    // idComentario es aquí el id de la respuesta.
+    return cliente().put('/api/v1/comunidad/respuestas/' + $data.idComentario, {comentarioTexto: $data.comentarioTexto}, json);
 }
 
-
-export function editarRespuestaComentario($data){
-    return http().post(
-        '/api/editar-respuesta-comentario-post', 
-        $data, 
-        {
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        }
-    );
-}
-
-export function editarComentario($data){
-    return http().post(
-        '/api/editar-comentario-post', 
-        $data, 
-        {
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        }
-    );
+export function editarComentario($data) {
+    return cliente().put('/api/v1/publicaciones/' + $data.idPublicacion + '/comentarios/' + $data.idComentario, {comentarioTexto: $data.comentarioTexto}, json);
 }

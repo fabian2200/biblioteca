@@ -1,20 +1,23 @@
 import { http } from "./http_services";
 import axios from 'axios';
 
+// Consulta pública del catálogo. Los filtros ('no' = sin filtro) y el texto viajan como parámetros, sin armar la URL a mano.
+const filtros = ($texto, $tipo, $pagina, $grado, $asignatura) => ({texto: $texto, tipo: $tipo, pagina: $pagina, asignatura: $asignatura, grado: $grado});
+
 export function busqueda($texto, $tipo, $pagina, $grado = 'no', $asignatura = 'no') {
-    return http().get('/api/busqueda?textoBusqueda=' + $texto + '&tipoBusqueda=' + $tipo + '&pagina=' + $pagina + '&asignatura=' + $asignatura + '&grado=' + $grado);
+    return http().get('/api/v1/busqueda', {params: filtros($texto, $tipo, $pagina, $grado, $asignatura)});
 }
 
 export function busquedaContenido($id, $tipo) {
-    return http().get('/api/busqueda-contenido?id=' + $id + '&tipo=' + $tipo);
+    return http().get('/api/v1/contenido/' + encodeURIComponent($tipo) + '/' + encodeURIComponent($id));
 }
 
 export function paginacion($texto, $tipo, $pagina, $grado = 'no', $asignatura = 'no') {
-    return http().get('/api/paginacion?textoBusqueda=' + $texto + '&tipoBusqueda=' + $tipo + '&pagina=' + $pagina + '&asignatura=' + $asignatura + '&grado=' + $grado);
+    return http().get('/api/v1/busqueda/total', {params: filtros($texto, $tipo, $pagina, $grado, $asignatura)});
 }
 
 export function paginacionMultimedia($texto, $tipo, $pagina, $grado = 'no', $asignatura = 'no') {
-    return http().get('/api/paginacion-multimedia?textoBusqueda=' + $texto + '&tipoBusqueda=' + $tipo + '&pagina=' + $pagina + '&asignatura=' + $asignatura + '&grado=' + $grado);
+    return http().get('/api/v1/busqueda/total', {params: filtros($texto, $tipo, $pagina, $grado, $asignatura)});
 }
 
 export function verificarConexion() {
@@ -22,7 +25,7 @@ export function verificarConexion() {
 }
 
 export function buscarApuntes($id, $tipo) {
-    return http().get('/api/busqueda-apunte?id=' + $id + '&tipo=' + $tipo);
+    return http().get('/api/v1/apuntes/contenido/' + encodeURIComponent($tipo) + '/' + encodeURIComponent($id));
 }
 
 export async function corregirCadena(textoOriginal) {

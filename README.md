@@ -72,16 +72,28 @@ El respaldo completo ocupa unos 2,4 GB.
 ## Estructura
 
 ```
-app/Http/Controllers/   Controladores (acceso directo a MongoDB; se separarán en servicios en la Fase 5)
-app/Support/            Utilidades (respaldo de MongoDB)
-app/Console/Commands/   Comandos artisan (mongo:respaldar, mongo:restaurar)
-config/mongo.php        Conexión a MongoDB
-resources/js/           SPA Vue 3 (componentes, servicios axios, router)
-routes/web.php          Rutas /api/* y catch-all de la SPA
-tests/                  Pruebas (Unit, Feature) y arnés de MongoDB de prueba
-docs/superpowers/       Diseños y planes de implementación
+routes/api_v1.php            API versionada (/api/v1), nombres v1.<modulo>.<accion>; la carga bootstrap/app.php
+routes/web.php              SPA (comodín), /api/check-connection y el mantenimiento diferido
+app/Http/Controllers/Api/V1/ Controladores delgados: validan (FormRequest), llaman al servicio y responden
+app/Services/                Reglas de negocio por dominio; reciben un Actor (id, rol), nunca Request ni Session
+app/Repositories/            Acceso a MongoDB por colección (extienden Repositorio; usan app/Mongo/Conexion)
+app/Support/                 Entrada, Propiedad, HtmlSeguro, SubidaSegura, Problema (RFC 9457), Actor, SesionActual…
+app/Exceptions/              ErrorDeNegocio (estado + detalle) y su conversión a problem+json
+app/Console/Commands/        Comandos artisan (mongo:respaldar, mongo:restaurar, usuarios:hashear-passwords…)
+docs/api/openapi.yaml        Contrato de la API v1 (ContratoApiTest exige que coincida con las rutas)
+resources/js/               SPA Vue 3; resources/js/services/*.js son el único lugar que conoce las URL
+tests/Feature/V1/            Pruebas por módulo de la API v1; tests/Support = arnés de MongoDB de prueba
+docs/superpowers/            Diseños y planes de implementación
 DOCUMENTACION_MEJORAMIENTO/  Auditorías, matriz de hallazgos y plan de mejoramiento
 ```
+
+### Añadir un módulo a la API
+
+1. Repositorio en `app/Repositories` (una colección), servicio en `app/Services` y controlador en `Api/V1`.
+2. Ruta en `routes/api_v1.php` con nombre `v1.<modulo>.<accion>` y su middleware (`autenticado`, `rol:…`; o pública, y entonces
+   se declara en `ContratoApiTest::PUBLICAS`).
+3. Documentarla en `docs/api/openapi.yaml` (rutas relativas a `/api/v1`) y escribir la prueba en `tests/Feature/V1`.
+4. Los errores se responden como `application/problem+json` (RFC 9457): lanza `ErrorDeNegocio` o usa `Entrada::rechazar`.
 
 ## Precaución con las rutas de mantenimiento
 
@@ -92,7 +104,7 @@ rol `403`. Aun así, no las invoques contra datos reales. Detalle de lo cerrado 
 
 ## Acceso por perfil
 
-Las rutas de `/api` se agrupan en `routes/web.php`: **públicas** (consulta del catálogo, sesión, registro de
+Las rutas de `/api/v1` se agrupan en `routes/api_v1.php`: **públicas** (consulta del catálogo, sesión, registro de
 estudiantes), **autenticadas** (`autenticado`), **docente y administrador** (`rol:docente,administrador`) y
 **solo administrador** (`rol:administrador`). Sin sesión responden `401`; con otro perfil, `403`. Además, solo el
 autor (o un administrador) modifica publicaciones, comentarios y respuestas; los foros los gestiona su profesor y

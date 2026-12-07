@@ -84,3 +84,28 @@ Rama `mejoramiento/v2`. Cada entrada dice qué se hizo, por qué y qué sigue ab
 - `usuario.js` llama a `/api/eliminar-recomendacion`, que no existe en el backend (defecto previo; lo usa `recomendacionesDocente.vue`).
 - `public/js/app.js` se reconstruyó con `npm run dev`; el cambio local anterior (106 líneas del bundle) quedó respaldado fuera del repositorio.
 - `500` por parámetros obligatorios ausentes (Fase 5), DOMPurify en cliente (Fase 6), credencial de Atlas en el historial y datos reales pendientes de las Fases 1–3.
+
+## Fase 5 — API v1 y servicios (cerrada)
+
+| Hallazgo | Qué se hizo | Pruebas |
+|---|---|---|
+| Controladores gigantes con MongoDB, sesión y reglas mezcladas | Capa Controlador (`Api\V1`) → Servicio → Repositorio por dominio: sesión/perfil, biblioteca personal, foros, comunidad, catálogo/contenido, administración | `tests/Feature/V1/*` |
+| Rutas `/api/*` desordenadas y con nombres repetidos | `routes/api_v1.php` (`/api/v1`, nombres `v1.<modulo>.<accion>`, clasificadas por perfil); las viejas se retiraron módulo a módulo | `ContratoApiTest`, `RutasProtegidasTest::test_no_quedan_rutas_api_sin_version` |
+| Errores con formas distintas (`[msg, 0]`, `{mensaje}`, `200` con error) | RFC 9457 `application/problem+json` con `ErrorDeNegocio`, `Entrada` y `Propiedad` | `ErroresV1Test` |
+| Sin contrato de la API | `docs/api/openapi.yaml`, exigido por pruebas (toda ruta documentada y viceversa) | `ContratoApiTest` |
+| `500` por parámetro ausente o mal formado (`eliminar-favoritos`, `buscar-palabra-diccionario`, `compartir-contenido`, `guardar/editar-contenido`, `editar-info-colegio`) | Ahora son `422`/`404` | `CatalogoTest`, `AdministracionTest`, `ForosTest`, `BibliotecaPersonalTest` |
+| Docentes podían editar o borrar contenido ajeno; un administrador podía cambiar el perfil de cualquier usuario | Solo el autor (o administrador) modifica contenido; el perfil lo fija la ruta | `CatalogoTest`, `AdministracionTest` |
+| `listar-usuarios-comunidad` exponía correo; HTML sin escapar en el diccionario | Proyección pública y mensaje escapado | `ComunidadTest`, `CatalogoTest` |
+| Imágenes/mentefactos repetían resultados entre páginas; `loadHTML` rompía con tildes o vacío | `$skip/$limit` correctos y carga UTF-8 segura | `CatalogoTest` |
+
+La SPA llama solo a `/api/v1` mediante `resources/js/services/*.js`; el adaptador `http({compat:true})` convierte los 4xx
+`problem+json` al formato antiguo `[detalle, 0]` para no tocar componentes.
+
+### Abierto tras la Fase 5
+- Adaptador `compat` y recuperación del token CSRF caduco tras cerrar sesión: Fase 6. El componente de foros falla al abrir un foro ajeno (`foro.profesor` indefinido): Fase 6.
+- Rutas de mantenimiento diferidas (`bajar-peso`, `copiar`, `crear-tabla-contenido`, `migrar-*`, `diccionario`, `limpiar-*`, `insertar-*`, `agregar-tildes`): siguen en `routes/web.php`, solo administrador.
+- HTML de `contenido` (docente/administrador) se guarda sin sanear; búsqueda por palabras recorre el índice en PHP; numeración de contenido sin protección ante altas concurrentes; índices y N+1: Fase 7.
+- `corregir-texto` (método inexistente) y `corregir-cadena` (sin uso; el corrector es externo) se retiraron.
+- No se hizo el recorrido final en navegador con los tres perfiles: los servidores de prueba apuntaron por error a la base real `ped_biblioteca` en lugar de `ped_biblioteca_dev` (se limpiaron los 4 registros de historial que generaron). Cada módulo sí se verificó en navegador al cerrarse (T4–T8); T9 solo por pruebas.
+- La credencial de Atlas sigue en el historial de Git.
+

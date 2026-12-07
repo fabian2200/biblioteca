@@ -902,6 +902,11 @@
         // Todas las peticiones de jQuery envían el token CSRF (la SPA con axios usa la cookie XSRF-TOKEN).
         $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') } });
 
+        // Mensaje de un error de la API v1 (application/problem+json); `detail` puede traer HTML sencillo.
+        function mensajeDeError(xhr) {
+            return (xhr && xhr.responseJSON && xhr.responseJSON.detail) || 'No se pudo completar la acción.';
+        }
+
         getBrowserInfo();
 
         toastr.options = {
@@ -928,7 +933,7 @@
                 e.preventDefault();
                 var formData = $('#miFormulario').serialize();
                 $.ajax({
-                    url: '/api/login',
+                    url: '/api/v1/sesion',
                     type: 'POST',
                     data: formData,
                     success: function(response) {
@@ -949,8 +954,8 @@
                             toastr.error(response[0]);
                         }
                     },
-                    error: function(error) {
-                        toastr.warning(error);
+                    error: function(xhr) {
+                        toastr.error(mensajeDeError(xhr));
                     }
                 });
             });
@@ -964,7 +969,7 @@
                 formDataSerialized += '&' + variableExtra;
 
                 $.ajax({
-                    url: '/api/registrar',
+                    url: '/api/v1/registro',
                     type: 'POST',
                     data: formDataSerialized,
                     success: function(response) {
@@ -978,8 +983,8 @@
                             toastr.error(response[0]);
                         }
                     },
-                    error: function(error) {
-                        toastr.warning(error);
+                    error: function(xhr) {
+                        toastr.error(mensajeDeError(xhr));
                     }
                 });
             });
@@ -987,8 +992,8 @@
             $('#btnCerrarSesion').on('click', function(e) {
                 e.preventDefault();
                 $.ajax({
-                    url: '/api/cerrar-sesion',
-                    type: 'POST',
+                    url: '/api/v1/sesion',
+                    type: 'DELETE',
                     success: function(response) {
                         setTimeout(() => {
                             location.href = "/";
@@ -1001,7 +1006,7 @@
             });
 
             $.ajax({
-                url: '/api/session-data',
+                url: '/api/v1/sesion',
                 type: 'GET',
                 success: function(response) {
                     if (response.id != null) {
@@ -1108,7 +1113,7 @@
 
         function verNotificaciones() {
             $.ajax({
-                url: '/api/notificaciones',
+                url: '/api/v1/notificaciones',
                 type: 'GET',
                 success: function(response) {
                     var numero_n = document.getElementById("numero_notificaciones");
@@ -1478,7 +1483,7 @@
             const textoBuscar = texto_p == null ?  document.getElementById("palabra_buscar").value : texto_p;
            
             $.ajax({
-                url: '/api/buscar-palabra-diccionario?palabra=' + textoBuscar,
+                url: '/api/v1/diccionario/palabra?palabra=' + encodeURIComponent(textoBuscar),
                 type: 'GET',
                 success: function(response) {
                     response.significado = response.significado.replace(/\. (\d+)\./g, ".<br> $1.");
@@ -1525,7 +1530,7 @@
         function cambiarEstadoNotificacion(elemento, ruta) {
             var id = elemento;
             $.ajax({
-                url: '/api/cambiarestadoNotificacion?id=' + id,
+                url: '/api/v1/notificaciones/' + encodeURIComponent(id) + '/leida',
                 type: 'POST',
                 success: function(response) {
                     verNotificaciones();
