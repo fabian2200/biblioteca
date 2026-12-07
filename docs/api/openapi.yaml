@@ -15,6 +15,7 @@ paths:
     get:
       operationId: salud
       summary: Comprobación de salud
+      description: Hace ping a MongoDB (espera máx. 2 s). Sin versiones ni credenciales en la respuesta.
       security: []
       responses:
         "200":
@@ -25,6 +26,9 @@ paths:
                 type: object
                 properties:
                   estado: { type: string, example: ok }
+                  mongo: { type: string, example: ok }
+        "503":
+          description: MongoDB no responde (`application/problem+json`).
   /sesion:
     post:
       operationId: iniciarSesion
@@ -41,6 +45,7 @@ paths:
               properties:
                 correo: { type: string }
                 password: { type: string }
+                codigo: { type: string, description: "Código de la app autenticadora; solo si `AUTH_2FA=true` y la cuenta lo tiene activo. Sin él, `401` con `requiere_2fa: true`." }
       responses:
         "200": { description: "`[\"Bienvenido …\", 1, \"estudiante|docente|administrador\"]`." }
         "401": { description: "Credenciales incorrectas., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
@@ -101,6 +106,59 @@ paths:
         "200": { description: "`[\"¡Contraseña actualizada correctamente!\", 1]`." }
         "401": { $ref: "#/components/responses/NoAutenticado" }
         "422": { description: "Clave anterior incorrecta (`campo` = password_old) o entrada inválida., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+  /perfil/2fa/activar:
+    post:
+      operationId: activarDosFactores
+      summary: Empezar a activar la verificación en dos pasos (TOTP)
+      description: Solo con `AUTH_2FA=true` (si no, `404`); solo docentes y administradores (`403` al resto). Devuelve el secreto **una sola vez** y la URI `otpauth://` para la app autenticadora.
+      responses:
+        "200":
+          description: Secreto pendiente de confirmar.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  secreto: { type: string }
+                  uri: { type: string }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { description: "Perfil no elegible., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+        "404": { description: "AUTH_2FA apagada." }
+        "409": { description: "Ya está activa." }
+  /perfil/2fa/confirmar:
+    post:
+      operationId: confirmarDosFactores
+      summary: Confirmar la activación con un código de la app
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [codigo]
+              properties:
+                codigo: { type: string, example: "123456" }
+      responses:
+        "200": { description: "`[\"Verificación en dos pasos activada.\", 1]`." }
+        "401": { description: "Código incorrecto, fuera de ventana o ya usado." }
+        "409": { description: "No hay activación pendiente." }
+  /perfil/2fa/desactivar:
+    post:
+      operationId: desactivarDosFactores
+      summary: Desactivar la verificación en dos pasos (exige un código válido)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [codigo]
+              properties:
+                codigo: { type: string, example: "123456" }
+      responses:
+        "200": { description: "`[\"Verificación en dos pasos desactivada.\", 1]`." }
+        "401": { description: "Código incorrecto, fuera de ventana o ya usado." }
+        "409": { description: "No está activa." }
   /favoritos:
     get:
       operationId: listarFavoritos

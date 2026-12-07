@@ -25,6 +25,11 @@ class UsuarioRepositorio extends Repositorio
         return $this->col()->findOne(['_id' => new ObjectId($id)], ['projection' => ['password' => 0]]);
     }
 
+    public function quitarDosFactores(string $id): void
+    {
+        $this->col()->updateOne(['_id' => new ObjectId($id)], ['$unset' => ['dos_factores' => '']]);
+    }
+
     public function fijarPassword(string $id, string $hash): void
     {
         $this->col()->updateOne(['_id' => new ObjectId($id)], ['$set' => ['password' => $hash]]);

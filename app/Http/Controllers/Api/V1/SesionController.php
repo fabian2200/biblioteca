@@ -5,17 +5,19 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegistroEstudianteRequest;
+use App\Services\DosFactoresService;
 use App\Services\SesionService;
 use App\Support\SesionActual;
 use Illuminate\Http\JsonResponse;
 
 class SesionController extends Controller
 {
-    public function __construct(private SesionService $sesion) {}
+    public function __construct(private SesionService $sesion, private DosFactoresService $dosFactores) {}
 
     public function iniciar(LoginRequest $request): JsonResponse
     {
         $usuario = $this->sesion->autenticar((string) $request->input('correo'), (string) $request->input('password'));
+        $this->dosFactores->exigirEnLogin($usuario, $request->input('codigo') === null ? null : (string) $request->input('codigo'));
         SesionActual::abrir($usuario);
 
         return response()->json(['Bienvenido '.$usuario->nombre, 1, $usuario->tipo_registro]);

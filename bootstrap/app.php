@@ -9,6 +9,7 @@ return Application::configure(basePath: $_ENV['APP_BASE_PATH'] ?? dirname(__DIR_
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
+        health: '/up',
         then: function () {
             // API versionada: misma sesión y CSRF que el resto (grupo web), prefijo /api/v1 y nombres v1.*
             Route::middleware(['web', \App\Http\Middleware\OcultarCredenciales::class, \App\Http\Middleware\ProblemaV1::class])->prefix('api/v1')->name('v1.')->group(base_path('routes/api_v1.php'));

@@ -18,7 +18,8 @@ class OcultarCredenciales
         $respuesta = $next($request);
 
         if ($respuesta instanceof JsonResponse) {
-            $respuesta->setData(self::quitarClave($respuesta->getData(false)));
+            // El secreto de la verificación en dos pasos (dos_factores) tampoco sale nunca en una respuesta.
+            $respuesta->setData(self::quitarClave(self::quitarClave($respuesta->getData(false)), 'dos_factores'));
         }
 
         return $respuesta;

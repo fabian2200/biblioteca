@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\FormatoLogJson;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -58,6 +59,14 @@ return [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
+        ],
+
+        // Una línea JSON por evento (LOG_CHANNEL=json) para herramientas de análisis de logs.
+        'json' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/laravel.json.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'formatter' => FormatoLogJson::class,
         ],
 
         'daily' => [

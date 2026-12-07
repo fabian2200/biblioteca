@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\CompartirController;
 use App\Http\Controllers\Api\V1\ContenidoController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DiccionarioController;
+use App\Http\Controllers\Api\V1\DosFactoresController;
 use App\Http\Controllers\Api\V1\FavoritosController;
 use App\Http\Controllers\Api\V1\ForoController;
 use App\Http\Controllers\Api\V1\HistorialController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Api\V1\NotificacionesController;
 use App\Http\Controllers\Api\V1\PerfilController;
 use App\Http\Controllers\Api\V1\PublicacionController;
 use App\Http\Controllers\Api\V1\RecomendacionesController;
+use App\Http\Controllers\Api\V1\SaludController;
 use App\Http\Controllers\Api\V1\SesionController;
 use App\Http\Controllers\Api\V1\UsuariosController;
 use Illuminate\Support\Facades\Route;
@@ -26,7 +28,7 @@ use Illuminate\Support\Facades\Route;
 | Toda ruta nueva se documenta en docs/api/openapi.yaml (ContratoApiTest lo exige).
 */
 
-Route::get('/salud', fn () => response()->json(['estado' => 'ok']))->name('salud');
+Route::get('/salud', SaludController::class)->name('salud');
 
 // Sesión y perfil
 Route::controller(SesionController::class)->group(function () {
@@ -40,6 +42,13 @@ Route::middleware('autenticado')->controller(PerfilController::class)->group(fun
     Route::get('/perfil', 'ver')->name('perfil.ver');
     Route::put('/perfil', 'actualizar')->name('perfil.actualizar');
     Route::put('/perfil/password', 'cambiarPassword')->name('perfil.password');
+});
+
+// Verificación en dos pasos (solo con AUTH_2FA=true; docentes y administradores)
+Route::middleware('autenticado')->controller(DosFactoresController::class)->prefix('perfil/2fa')->group(function () {
+    Route::post('/activar', 'activar')->name('perfil.2fa.activar');
+    Route::post('/confirmar', 'confirmar')->name('perfil.2fa.confirmar');
+    Route::post('/desactivar', 'desactivar')->name('perfil.2fa.desactivar');
 });
 
 // Biblioteca personal: todo es del usuario con sesión (cada consulta se filtra por su id)

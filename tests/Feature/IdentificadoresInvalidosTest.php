@@ -19,9 +19,6 @@ class IdentificadoresInvalidosTest extends TestCase
     /** Rutas que no reciben ids de la entrada, o que llaman a servicios externos / son mantenimiento. */
     private const EXCLUIDAS = [
         'api/v1/sesion', 'api/v1/registro', 'api/check-connection',
-        'api/bajar-peso', 'api/copiar', 'api/crear-tabla-contenido', 'api/migrar-videos', 'api/migrar-metafactos',
-        'api/diccionario', 'api/limpiar-palabras', 'api/agregar-tildes', 'api/insertar-palabras', 'api/insertar-imagenes',
-        'api/insertar-palabras-bd', 'api/limpiar-bd', 'api/insertar-palabras-tilde-bd',
     ];
 
     public function test_ids_mal_formados_no_dan_500(): void

@@ -56,7 +56,7 @@ mismo cliente, que además recupera solo un token caduco (419). Las acciones que
 php artisan test          # PHPUnit contra ped_biblioteca_test
 npm run test:js           # pruebas unitarias del cliente (DOMPurify, con jsdom)
 composer lint              # Pint (estilo) sobre app, tests, routes y scripts; `composer lint:fix` corrige
-composer analyse           # PHPStan/Larastan nivel 5 sobre app/ (deuda conocida en phpstan-baseline.neon)
+composer analyse           # PHPStan/Larastan nivel 6 sobre app/ (deuda conocida en phpstan-baseline.neon)
 npm run build && npm run e2e   # Playwright contra ped_biblioteca_dev (ver abajo)
 ```
 
@@ -68,12 +68,26 @@ npm run build && npm run e2e   # Playwright contra ped_biblioteca_dev (ver abajo
 Las pruebas **nunca** tocan la base real: `phpunit.xml` fuerza `MONGO_DATABASE=ped_biblioteca_test` y el arnés
 (`tests/Support/MongoPrueba.php`) se niega a operar sobre cualquier base cuyo nombre no termine en `_test`.
 
+## Integración continua
+
+`.github/workflows/ci.yml` (GitHub Actions) ejecuta, en cada push y pull request: `composer lint`, `composer analyse`, `vendor/bin/phpunit` (con un MongoDB 7 propio del flujo; las pruebas usan `ped_biblioteca_test`), `npm run test:js` y `npm run build`. No usa secretos ni toca la base real. Los E2E (Playwright) siguen siendo locales: necesitan sembrar las cuentas de `ped_biblioteca_dev`.
+
 ## Rendimiento
 
 - `npm run build` empaqueta antes el CSS/JS del tema (`scripts/empaquetar-tema.mjs` → `public/tema/`, no se versiona) y luego ejecuta Vite.
 - `php artisan mongo:indices [--base=<base>]` crea los índices de MongoDB (es idempotente). Ejecútalo tras cada despliegue y, la primera vez, después de un respaldo.
 - `php scripts/bench_busqueda.php sembrar|medir|indices|quitar` mide la búsqueda sobre una base sintética `ped_biblioteca_perf` (nunca la real).
 - Las cifras del panel de administración se cachean 5 minutos.
+
+## Operación y monitoreo
+
+- `GET /up`: la aplicación responde (comprobación de Laravel). `GET /api/v1/salud`: además hace ping a MongoDB (espera máx. 2 s) y responde `503` si no contesta; nunca devuelve versiones ni la URI.
+- Logs en JSON (una línea por evento): `LOG_CHANNEL=json` escribe en `storage/logs/laravel.json.log`. Por defecto no cambia nada.
+- `docker compose up --build` levanta la app y un MongoDB 7 vacío (`ped_biblioteca_dev`) en http://localhost:8000. Es para desarrollo; no apunta a la base real.
+
+## Verificación en dos pasos (opcional)
+
+Con `AUTH_2FA=true` en `.env`, los **docentes y administradores** pueden activar un segundo factor TOTP (Google Authenticator, Aegis, etc.): `POST /api/v1/perfil/2fa/activar` devuelve el secreto y la URI `otpauth://` (una sola vez), `.../confirmar` con un código lo activa y `.../desactivar` exige un código válido. Con el 2FA activo, `POST /api/v1/sesion` responde `401` con `requiere_2fa: true` hasta recibir `codigo`; un código no se reutiliza y solo vale ±30 s. Los estudiantes nunca lo necesitan. Con `AUTH_2FA=false` (por defecto) todo funciona como antes y esas rutas responden `404`. **No hay recuperación automática:** si un docente pierde el teléfono, un administrador debe quitar `dos_factores` de su documento en `usuarios`. El secreto se guarda en `usuarios.dos_factores` y nunca sale en una respuesta.
 
 ## Respaldo y restauración de MongoDB
 
@@ -95,11 +109,13 @@ Rotación recomendada:
 - Copiar cada respaldo **fuera del equipo** (disco externo o almacenamiento de la institución), nunca solo en esta máquina.
 - Probar una restauración en una base `*_test` al menos una vez por trimestre: un respaldo sin probar no cuenta.
 
+**Programarlo (opcional):** con `RESPALDO_PROGRAMADO=true` en `.env`, cada domingo a las 02:00 se ejecuta `mongo:respaldar` y a las 03:00 `mongo:rotar-respaldos` (conserva los 4 últimos y el último de 1 mes anterior; `--conservar`, `--mensuales`, `--dry-run`; nunca borra el más reciente ni carpetas con otro nombre). Hay que ejecutar `php artisan schedule:run` **cada minuto** (cron en Linux; en Windows, una tarea del Programador de tareas). La copia fuera del equipo sigue siendo manual.
+
 ## Estructura
 
 ```
 routes/api_v1.php            API versionada (/api/v1), nombres v1.<modulo>.<accion>; la carga bootstrap/app.php
-routes/web.php              SPA (comodín), /api/check-connection y el mantenimiento diferido
+routes/web.php              SPA (comodín) y /api/check-connection
 app/Http/Controllers/Api/V1/ Controladores delgados: validan (FormRequest), llaman al servicio y responden
 app/Services/                Reglas de negocio por dominio; reciben un Actor (id, rol), nunca Request ni Session
 app/Repositories/            Acceso a MongoDB por colección (extienden Repositorio; usan app/Mongo/Conexion)
@@ -123,11 +139,10 @@ DOCUMENTACION_MEJORAMIENTO/  Auditorías, matriz de hallazgos y plan de mejorami
 3. Documentarla en `docs/api/openapi.yaml` (rutas relativas a `/api/v1`) y escribir la prueba en `tests/Feature/V1`.
 4. Los errores se responden como `application/problem+json` (RFC 9457): lanza `ErrorDeNegocio` o usa `Entrada::rechazar`.
 
-## Precaución con las rutas de mantenimiento
+## Rutas de mantenimiento retiradas
 
-Las rutas de mantenimiento (`/api/diccionario`, `limpiar-bd`, `insertar-*`, `copiar`, `migrar-*`, …) **ya no se
-ejecutan por GET** y exigen sesión de administrador (middleware `rol:administrador`); un anónimo recibe `401` y otro
-rol `403`. Aun así, no las invoques contra datos reales. Detalle de lo cerrado y lo pendiente en
+Las rutas de mantenimiento heredadas (`/api/diccionario`, `limpiar-bd`, `insertar-*`, `copiar`, `migrar-*`, `bajar-peso`…) y sus
+controladores **se eliminaron en la Fase 9A**: responden `404` para todos (el cliente no las usaba). Detalle de lo cerrado y lo pendiente en
 [`DOCUMENTACION_MEJORAMIENTO/REGISTRO_CAMBIOS.md`](DOCUMENTACION_MEJORAMIENTO/REGISTRO_CAMBIOS.md).
 
 ## Acceso por perfil

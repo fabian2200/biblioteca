@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'mejoramiento/**']
+  pull_request:
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+    env:
+      MONGO_URI: mongodb://127.0.0.1:27017
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mongodb, intl, zip, gd
+          coverage: none
+      - run: cp .env.example .env
+      - run: composer install --no-interaction --prefer-dist
+      - run: php artisan key:generate
+      - run: composer lint
+      - run: composer analyse
+      - run: vendor/bin/phpunit   # phpunit.xml fuerza ped_biblioteca_test
+
+  js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mongodb, intl, zip, gd
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: cp .env.example .env
+      - run: composer install --no-interaction --prefer-dist
+      - run: php artisan key:generate
+      - run: npm ci
+      - run: npm run test:js
+      - run: npm run build
+      # E2E (Playwright) pendiente en CI: necesita sembrar las cuentas de prueba en ped_biblioteca_dev (hoy se hace a mano; ver README).

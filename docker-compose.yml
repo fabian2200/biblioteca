@@ -1,0 +1,26 @@
+# Arranque en un comando: `docker compose up --build` → http://localhost:8000 (base de datos vacía `ped_biblioteca_dev`).
+services:
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo-datos:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      retries: 5
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: local
+      APP_KEY: ${APP_KEY:-base64:cGFyYS1kZXNhcnJvbGxvLWxvY2FsLXNvbG8tMTIzNDU2Nzg=}
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DATABASE: ped_biblioteca_dev
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo-datos:

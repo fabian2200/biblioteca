@@ -16,10 +16,6 @@ class RutasProtegidasTest extends TestCase
         'api/check-connection',
     ];
 
-    private const ADMIN = [
-        'api/bajar-peso', 'api/copiar', 'api/crear-tabla-contenido', 'api/migrar-videos', 'api/migrar-metafactos',
-    ];
-
     /** @return array<int, \Illuminate\Routing\Route> */
     private static function rutasApi(): array
     {
@@ -61,7 +57,7 @@ class RutasProtegidasTest extends TestCase
     {
         $uris = array_map(fn ($r) => $r->uri(), self::rutasApi());
         $this->assertSame([], array_values(array_diff(
-            array_merge(self::PUBLICAS, self::ADMIN),
+            self::PUBLICAS,
             $uris
         )));
     }
@@ -83,24 +79,9 @@ class RutasProtegidasTest extends TestCase
 ', $fallos));
     }
 
-    public function test_estudiante_recibe_403_en_rutas_de_docente_y_administrador(): void
-    {
-        $s = $this->sesion('estudiante');
-
-        foreach (self::ADMIN as $uri) {
-            $metodo = collect(self::rutasApi())->first(fn ($r) => $r->uri() === $uri)->methods()[0];
-            $this->llamar($metodo, '/'.$uri, $s)->assertStatus(403);
-        }
-    }
-
-    public function test_docente_recibe_403_en_rutas_de_administrador_y_no_en_las_suyas(): void
+    public function test_docente_pasa_en_sus_rutas(): void
     {
         $s = $this->sesion('docente');
-
-        foreach (self::ADMIN as $uri) {
-            $metodo = collect(self::rutasApi())->first(fn ($r) => $r->uri() === $uri)->methods()[0];
-            $this->llamar($metodo, '/'.$uri, $s)->assertStatus(403);
-        }
 
         $this->llamar('GET', '/api/v1/compartir/estudiantes?grado=6&grupo=A&jornada=x', $s)->assertOk();
     }
@@ -119,11 +100,8 @@ class RutasProtegidasTest extends TestCase
 
     public function test_no_quedan_rutas_api_sin_version(): void
     {
-        // Lo único que sigue fuera de /api/v1: la comprobación de conexión y el mantenimiento diferido.
-        $permitidas = array_merge(self::PUBLICAS, self::ADMIN, [
-            'api/diccionario', 'api/limpiar-palabras', 'api/agregar-tildes', 'api/insertar-palabras', 'api/insertar-imagenes',
-            'api/insertar-palabras-bd', 'api/limpiar-bd', 'api/insertar-palabras-tilde-bd',
-        ]);
+        // Lo único que sigue fuera de /api/v1: la comprobación de conexión.
+        $permitidas = self::PUBLICAS;
 
         $sobran = array_values(array_diff(array_map(fn ($r) => $r->uri(), self::rutasApi()), $permitidas));
 

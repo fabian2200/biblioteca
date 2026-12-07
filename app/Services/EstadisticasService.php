@@ -17,17 +17,17 @@ class EstadisticasService
 
     public const CLAVE_DETALLE = 'estadisticas.detalle';
 
-    public function dashboard()
+    public function dashboard(): array
     {
         return Cache::remember(self::CLAVE_DASHBOARD, self::TTL, fn () => $this->calcularDashboard());
     }
 
-    public function estadisticas()
+    public function estadisticas(): array
     {
         return Cache::remember(self::CLAVE_DETALLE, self::TTL, fn () => $this->calcularEstadisticas());
     }
 
-    private function calcularDashboard()
+    private function calcularDashboard(): array
     {
 
         $collectionUsuarios = $this->conexion->coleccion('usuarios');
@@ -127,7 +127,7 @@ class EstadisticasService
         return $datos;
     }
 
-    private function calcularEstadisticas()
+    private function calcularEstadisticas(): array
     {
 
         $collectionBusquedas = $this->conexion->coleccion('busquedas_globales');
@@ -255,7 +255,7 @@ class EstadisticasService
         return $datos;
     }
 
-    public function mapaCalor()
+    public function mapaCalor(): array
     {
         $collectionBusquedas = $this->conexion->coleccion('busquedas_globales');
 
@@ -341,7 +341,7 @@ class EstadisticasService
 
     }
 
-    public function partir_por_horas($dia, $datos)
+    public function partir_por_horas(string $dia, iterable $datos): array
     {
 
         $array = [];

@@ -449,6 +449,13 @@
                                                                 <i class="fa fa-key"></i>
                                                             </div>
                                                         </fieldset>
+                                                        <fieldset class="form-group position-relative has-icon-left field d-none" id="campoCodigo2fa">
+                                                            <input type="text" class="form-control" name="codigo" inputmode="numeric" autocomplete="one-time-code"
+                                                                maxlength="6" placeholder="Código de verificación (6 dígitos)" disabled>
+                                                            <div style="top: 9px !important;" class="form-control-position">
+                                                                <i class="feather icon-shield"></i>
+                                                            </div>
+                                                        </fieldset>
                                                         <div class="form-group row">
                                                             <div class="col-sm-6 col-12 text-center text-sm-left pr-0">
                                                                 <fieldset>

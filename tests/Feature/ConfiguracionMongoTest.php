@@ -2,10 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\ClaseConexion;
+use App\Mongo\Conexion;
 use Tests\TestCase;
-
-require_once __DIR__.'/../../app/Http/Controllers/conexion.php';
 
 class ConfiguracionMongoTest extends TestCase
 {
@@ -16,8 +14,6 @@ class ConfiguracionMongoTest extends TestCase
 
     public function test_la_conexion_usa_la_configuracion(): void
     {
-        new ClaseConexion;
-
-        $this->assertSame(config('mongo.database'), ClaseConexion::$mongoDB->getDatabaseName());
+        $this->assertSame(config('mongo.database'), $this->app->make(Conexion::class)->base()->getDatabaseName());
     }
 }

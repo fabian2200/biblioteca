@@ -3,7 +3,10 @@ includes:
     - phpstan-baseline.neon
 
 parameters:
-    level: 5
+    level: 6
     paths:
         - app
     tmpDir: storage/framework/phpstan
+    ignoreErrors:
+        # Los arreglos de documentos Mongo y las reglas de validación son de forma libre: tipar cada uno no aporta.
+        - identifier: missingType.iterableValue

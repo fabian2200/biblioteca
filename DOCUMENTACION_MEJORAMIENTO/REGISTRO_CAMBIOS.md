@@ -180,3 +180,29 @@ Detalle de mediciones en [INFORME_RENDIMIENTO_FASE_7.md](INFORME_RENDIMIENTO_FAS
 - La baseline de PHPStan incluye un `Undefined variable $collection` real en `DatosController` (ruta de mantenimiento).
 - `app-email.css` (0,9 MB) en todas las páginas; búsqueda por palabras sueltas recorre en PHP; componentes en Options API.
 - Rutas de mantenimiento heredadas en `routes/web.php` y la credencial de Atlas en el historial de Git: decisión pendiente.
+
+## Fase 9A — Base operativa (cerrada)
+
+Plan: `docs/superpowers/plans/2026-12-07-fase-9a-base-operativa.md`. Todo aditivo y con bandera en `.env`; con todas apagadas la app se comporta como al cierre de la Fase 7.
+
+| Tema | Cambio |
+|---|---|
+| Rutas heredadas | Se retiraron las 13 rutas de mantenimiento (`/api/copiar`, `limpiar-bd`, `insertar-*`, `migrar-*`, `bajar-peso`…) y sus cuatro controladores más `conexion.php`: el cliente no las usaba. Responden `404`. La baseline de PHPStan pierde el `Undefined variable $collection` de `DatosController`. |
+| Salud (N10) | `GET /up` y `GET /api/v1/salud` (ping a Mongo con espera de 2 s; `503` problem+json si no responde; sin versiones ni URI). Canal de log `json` (`LOG_CHANNEL=json`). `Dockerfile` y `docker-compose.yml` con Mongo 7. |
+| Respaldos (N6) | `mongo:rotar-respaldos` (4 últimos + 1 mensual, `--dry-run`, nunca el más reciente ni carpetas ajenas) y programación semanal con `RESPALDO_PROGRAMADO=true`. |
+| Calidad (N11) | PHPStan/Larastan nivel 6 (solo se ignora `missingType.iterableValue`: arreglos Mongo y reglas de validación de forma libre); `.github/workflows/ci.yml` (lint, análisis, phpunit con Mongo 7, test:js, build). |
+| 2FA (N8) | TOTP opcional (`AUTH_2FA`) para docentes y administradores: activar/confirmar/desactivar, código no reutilizable, login con `codigo`, campo en el modal de login. El secreto no sale en ninguna respuesta. |
+| Credenciales | `RUNBOOK_CREDENCIALES.md`: pasos para que el propietario rote la credencial de Atlas (el historial no se reescribe). |
+
+### Verificación
+- `vendor/bin/phpunit`: 342 pruebas OK. `npm run test:js`: 4 OK. `npm run build && npx playwright test`: 21 OK. `composer lint` y `composer analyse`: sin errores.
+
+### Decisiones
+- **Pest no se adopta** (342 pruebas PHPUnit en verde). **Colas no se activan** (no hay trabajos en servidor). **Sanctum sigue instalado e inactivo**: la sesión de servidor cubre el caso y un segundo mecanismo ampliaría la superficie.
+- La política «autor o administrador» ya vivía en `Actor::esAutorOAdmin`; no se creó una clase nueva, se añadió su tabla de pruebas.
+
+### No verificado / abierto tras la 9A
+- `docker compose up` (Docker no está instalado en esta máquina) y el flujo de GitHub Actions (no se ejecutó en GitHub; YAML revisado a mano). Los E2E siguen fuera del CI: falta sembrar las cuentas de `ped_biblioteca_dev`.
+- El campo de código del login no se probó en navegador con `AUTH_2FA=true` (las pruebas de feature cubren la API). No hay recuperación automática si un docente pierde el teléfono (un administrador debe quitar `dos_factores`).
+- La credencial de Atlas **sigue siendo válida hasta que el propietario la rote** (ver el runbook).
+- Siguen pendientes los lotes 9B (búsqueda e IA) y 9C (experiencia).

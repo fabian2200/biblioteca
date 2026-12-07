@@ -92,8 +92,8 @@ class ErroresV1Test extends TestCase
         $this->assertStringNotContainsString('trace', $r->getContent());
     }
 
-    public function test_las_rutas_viejas_conservan_su_forma_de_error(): void
+    public function test_las_rutas_viejas_retiradas_responden_404(): void
     {
-        $this->postJson('/api/copiar')->assertStatus(401)->assertExactJson(['mensaje' => 'No autenticado']);
+        $this->postJson('/api/copiar')->assertNotFound();
     }
 }

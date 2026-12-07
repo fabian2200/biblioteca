@@ -4,9 +4,9 @@ namespace Tests\Feature;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\UsaMongoDePrueba;
-use Tests\Support\MongoPrueba;
 use Tests\TestCase;
 
+/** Las rutas de mantenimiento heredadas se retiraron en la Fase 9A: ya no existen para nadie. */
 class RutasMantenimientoTest extends TestCase
 {
     use UsaMongoDePrueba;
@@ -23,33 +23,14 @@ class RutasMantenimientoTest extends TestCase
     }
 
     #[DataProvider('rutas')]
-    public function test_anonimo_recibe_401(string $ruta): void
+    public function test_ruta_retirada_responde_404_al_administrador(string $ruta): void
     {
-        $this->postJson($ruta)->assertStatus(401);
+        $this->withSession(['logueado' => 'ok', 'tipo_registro' => 'administrador'])->postJson($ruta)->assertNotFound();
     }
 
     #[DataProvider('rutas')]
-    public function test_estudiante_recibe_403(string $ruta): void
+    public function test_ruta_retirada_responde_404_al_anonimo(string $ruta): void
     {
-        $this->withSession(['logueado' => 'ok', 'tipo_registro' => 'estudiante'])
-            ->postJson($ruta)
-            ->assertStatus(403);
-    }
-
-    public function test_get_no_ejecuta_el_controlador(): void
-    {
-        $this->get('/api/diccionario');
-        $this->get('/api/limpiar-bd');
-
-        $this->assertSame(0, MongoPrueba::base()->selectCollection('diccionario')->countDocuments([]));
-    }
-
-    public function test_administrador_pasa_el_middleware(): void
-    {
-        $estado = $this->withSession(['logueado' => 'ok', 'tipo_registro' => 'administrador'])
-            ->postJson('/api/limpiar-palabras')
-            ->getStatusCode();
-
-        $this->assertNotContains($estado, [401, 403, 405]);
+        $this->postJson($ruta)->assertNotFound();
     }
 }

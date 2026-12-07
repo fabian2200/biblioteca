@@ -33,8 +33,19 @@ async function iniciarSesion(e) {
         const destino = ['estudiante', 'docente'].includes(data[2]) ? () => window.location.reload() : () => { window.location.href = '/admin'; };
         setTimeout(destino, 2000);
     } catch (error) {
+        // Cuenta con verificación en dos pasos: se pide el código y se reintenta con el mismo formulario.
+        if (error.problema && error.problema.requiere_2fa) mostrarCampoCodigo();
         avisarSiHaceFalta(error);
     }
+}
+
+function mostrarCampoCodigo() {
+    const campo = document.getElementById('campoCodigo2fa');
+    if (!campo) return;
+    campo.classList.remove('d-none');
+    const entrada = campo.querySelector('input');
+    entrada.disabled = false; // un campo deshabilitado no se envía: sin 2FA el formulario es idéntico al de siempre
+    entrada.focus();
 }
 
 async function registrar(e) {
