@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Database\Eloquent\Model;
 use MongoDB\Client;
 use Illuminate\Http\Request;
+use App\Support\SubidaSegura;
 use DB;
 
 use Illuminate\Support\Facades\Session;
@@ -112,7 +113,7 @@ class AdminController extends Controller
                     'direccion' => $direccion,
                     'identificacion' => $identificacion,
                     'nombre' => $nombre,
-                    'password' => $password,
+                    ...($password !== null && $password !== '' ? ['password' => $password] : []),
                     'sexo' => $sexo,
                     'telefono' => $telefono,
                     'imagen' => $imagen,
@@ -141,9 +142,7 @@ class AdminController extends Controller
                 $resultadoInsercion = self::guardarContenidoBusqueda($request, $consecutivo);
                 break;
             case 'metafacto':
-                $multimedia = $request->file('multimedia');
-                $nombreArchivo = $multimedia->getClientOriginalName();
-                $multimedia->move(public_path('metafactos'), $nombreArchivo);
+                $nombreArchivo = SubidaSegura::guardar($request->file('multimedia'), 'metafactos', ['png', 'jpg', 'jpeg', 'gif', 'webp', 'pdf'], 10240);
 
                 $collection = self::$mongoDB->selectCollection('multimedia');
 
@@ -166,9 +165,7 @@ class AdminController extends Controller
 
                 $consecutivo = self::tomar_ultimo_id($tipo_subida);
 
-                $multimedia = $request->file('multimedia');
-                $nombreArchivo = $multimedia->getClientOriginalName();
-                $multimedia->move(public_path('videos'), $nombreArchivo);
+                $nombreArchivo = SubidaSegura::guardar($request->file('multimedia'), 'videos', ['mp4', 'm4v', 'webm', 'ogg', 'mov'], 524288);
 
                 $collection = self::$mongoDB->selectCollection('multimedia');
                 
@@ -412,9 +409,7 @@ class AdminController extends Controller
 
         switch ($tipo_contenido) {
             case 'metafacto':
-                $multimedia = $request->file('multimedia');
-                $nombreArchivo = $multimedia->getClientOriginalName();
-                $multimedia->move(public_path('metafactos'), $nombreArchivo);
+                $nombreArchivo = SubidaSegura::guardar($request->file('multimedia'), 'metafactos', ['png', 'jpg', 'jpeg', 'gif', 'webp', 'pdf'], 10240);
 
                 $collection = self::$mongoDB->selectCollection('multimedia');
 
@@ -441,9 +436,7 @@ class AdminController extends Controller
             case 'video':
                 $consecutivo = self::tomar_ultimo_id($tipo_subida);
 
-                $multimedia = $request->file('multimedia');
-                $nombreArchivo = $multimedia->getClientOriginalName();
-                $multimedia->move(public_path('videos'), $nombreArchivo);
+                $nombreArchivo = SubidaSegura::guardar($request->file('multimedia'), 'videos', ['mp4', 'm4v', 'webm', 'ogg', 'mov'], 524288);
 
                 $collection = self::$mongoDB->selectCollection('multimedia');
                 
@@ -720,7 +713,7 @@ class AdminController extends Controller
                     'tipo_registro' => $tipo_registro,
                     'imagen' => $imagen,
                     'correo' => $correo,
-                    'password' => $password,
+                    ...($password !== null && $password !== '' ? ['password' => $password] : []),
                     'estado' => $estado,
                 ]
             ]
@@ -1151,11 +1144,11 @@ class AdminController extends Controller
         $portadaImagen = $request->file('portadaImagen');
 
         if ($logoImagen !== null) {
-            $logoImagen->move(public_path('img/colegio'), 'logo_colegio.png');
+            SubidaSegura::guardar($logoImagen, 'img/colegio', ['png', 'jpg', 'jpeg', 'webp'], 5120, 'logo_colegio.png');
         }
         
         if ($portadaImagen !== null) {
-            $portadaImagen->move(public_path('img/colegio'), 'portada_colegio.png');
+            SubidaSegura::guardar($portadaImagen, 'img/colegio', ['png', 'jpg', 'jpeg', 'webp'], 5120, 'portada_colegio.png');
         }
 
         $resultado = $collection->updateOne(

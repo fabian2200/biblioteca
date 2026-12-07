@@ -14,6 +14,9 @@
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
+    # Nunca ejecutar ni servir scripts desde las carpetas de subida...
+    RewriteRule ^(metafactos|videos|imagenes_comunidad|img/colegio)/.*\.(php\d?|phtml|phar|pht)$ - [F,L,NC]
+
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f

@@ -12,6 +12,7 @@ use HTMLPurifier;
 use HTMLPurifier_Config;
 
 use Illuminate\Support\Str;
+use App\Support\Entrada;
 
 require_once 'conexion.php';
 
@@ -35,12 +36,16 @@ class MongoController extends Controller
     }
 
     public function busquedaMongo(Request $request){
-        $variable1 = $request->input('textoBusqueda');
-        $variable2 = $request->input('tipoBusqueda');
-        $pagina = $request->input('pagina');
+        $variable1 = Entrada::texto($request, 'textoBusqueda');
+        $variable2 = Entrada::texto($request, 'tipoBusqueda', 20);
+        $pagina = Entrada::pagina($request);
 
-        $asignatura = $request->input('asignatura');
-        $grado = $request->input('grado');
+        $asignatura = Entrada::filtro($request, 'asignatura');
+        $grado = Entrada::filtro($request, 'grado');
+
+        if ($variable1 === '') {
+            return response()->json([]);
+        }
 
         $limit = 10;
 
@@ -70,7 +75,7 @@ class MongoController extends Controller
         if($variable2 == "contenido"){
 
             $match = ['$match' => [
-                'titulo' => ['$regex' => $variable1, '$options' => 'i']
+                'titulo' => ['$regex' => Entrada::patron($variable1), '$options' => 'i']
             ]];
             
             if ($asignatura != 'no' || $grado != 'no') {
@@ -85,8 +90,11 @@ class MongoController extends Controller
                 }
             }
             
+            $tope = $offset + $limit;
+
             $resultados1 = $collection->aggregate([
                 $match,
+                ['$limit' => $tope],
                 ['$project' => [
                     '_id' => 0,
                     'contenido_busqueda' => '$$ROOT',
@@ -100,8 +108,8 @@ class MongoController extends Controller
            
 
             $match2 = ['$match' => [
-                'contenido_texto' => ['$regex' => " ".$variable1." ", '$options' => 'i'],
-                'contenido_busqueda.id' => ['$nin' => $array_id]
+                'contenido_texto' => ['$regex' => " ".Entrada::patron($variable1)." ", '$options' => 'i'],
+                'id' => ['$nin' => $array_id]
             ]];
 
             if ($asignatura != 'no' || $grado != 'no') {
@@ -116,13 +124,18 @@ class MongoController extends Controller
                 }
             }
 
-            $resultados2 =  $collection->aggregate([
-                $match2,
-                ['$project' => [
-                    '_id' => 0,
-                    'contenido_busqueda' => '$$ROOT',
-                ]],
-            ])->toArray();
+            $resultados2 = [];
+
+            if (count($resultados1) < $tope) {
+                $resultados2 =  $collection->aggregate([
+                    $match2,
+                    ['$limit' => $tope - count($resultados1)],
+                    ['$project' => [
+                        '_id' => 0,
+                        'contenido_busqueda' => '$$ROOT',
+                    ]],
+                ])->toArray();
+            }
 
 
             $resultados = array_merge($resultados1, $resultados2);
@@ -174,12 +187,14 @@ class MongoController extends Controller
 
                 $resultados_n = $collection->aggregate([
                     $match,
+                    ['$project' => ['imagen' => 0]],
                     ['$project' => [
                         '_id' => 0,
                         'contenido_busqueda' => '$$ROOT',
                     ]],
                 ])->toArray();
-               
+
+                $resultados = [];
 
                foreach ($resultados_n as $resultado) {
                     $cont = 0;
@@ -210,6 +225,18 @@ class MongoController extends Controller
                     }
                     
                 }
+
+                // La imagen se excluyó del escaneo completo; se recupera solo de los resultados finales.
+                $ids_finales = array_map(fn ($r) => $r->contenido_busqueda->id, array_values($resultados));
+                if ($ids_finales) {
+                    $imagenes = [];
+                    foreach ($collection->find(['id' => ['$in' => $ids_finales]], ['projection' => ['_id' => 0, 'id' => 1, 'imagen' => 1]]) as $doc) {
+                        $imagenes[$doc->id] = $doc->imagen ?? null;
+                    }
+                    foreach ($resultados as $resultado) {
+                        $resultado->contenido_busqueda->imagen = $imagenes[$resultado->contenido_busqueda->id] ?? null;
+                    }
+                }
             }
 
             return response()->json($resultados);
@@ -218,8 +245,8 @@ class MongoController extends Controller
                 $resultados = $collection->aggregate([
                     ['$match' => [
                         '$or' => [
-                            ['tema' => ['$regex' => $variable1, '$options' => 'i']],
-                            ['titulo' => ['$regex' => $variable1, '$options' => 'i']],
+                            ['tema' => ['$regex' => Entrada::patron($variable1), '$options' => 'i']],
+                            ['titulo' => ['$regex' => Entrada::patron($variable1), '$options' => 'i']],
                         ]
                     ]],
                     ['$project' => [
@@ -245,7 +272,7 @@ class MongoController extends Controller
                 return response()->json($resultados, 200);
             }else{
                 if($variable2 == "videos"){
-                    $resultados = self::buscarVideos($variable1, $variable2, $request->input('pagina'), $grado, $asignatura);
+                    $resultados = self::buscarVideos($variable1, $variable2, Entrada::pagina($request), $grado, $asignatura);
                     return response()->json($resultados, 200);
                 }else{
                     $collection2 = self::$mongoDB->selectCollection('multimedia');
@@ -256,8 +283,8 @@ class MongoController extends Controller
                                 ['tipo_multimedia' => 'metafacto']
                             ],
                             '$or' => [
-                                ['tema' => ['$regex' => $variable1, '$options' => 'i']],
-                                ['tema_sin_tilde' => ['$regex' => $variable1, '$options' => 'i']],
+                                ['tema' => ['$regex' => Entrada::patron($variable1), '$options' => 'i']],
+                                ['tema_sin_tilde' => ['$regex' => Entrada::patron($variable1), '$options' => 'i']],
                             ]
                         ]],
                         ['$project' => [
@@ -297,8 +324,8 @@ class MongoController extends Controller
                 ['tipo_multimedia' => 'video']
             ],
             '$or' => [
-                ['tema' => ['$regex' => $variable1, '$options' => 'i']],
-                ['tema_sin_tilde' => ['$regex' => $variable1, '$options' => 'i']],
+                ['tema' => ['$regex' => Entrada::patron($variable1), '$options' => 'i']],
+                ['tema_sin_tilde' => ['$regex' => Entrada::patron($variable1), '$options' => 'i']],
             ]
         ]];
         
@@ -440,71 +467,40 @@ class MongoController extends Controller
 
     public function paginacion(Request $request){
 
-        $variable1 = $request->input('textoBusqueda');
-        $variable2 = $request->input('tipoBusqueda');
-        $pagina = $request->input('pagina');
+        $variable1 = Entrada::texto($request, 'textoBusqueda');
+        $variable2 = Entrada::texto($request, 'tipoBusqueda', 20);
+        $pagina = Entrada::pagina($request);
 
-        $asignatura = $request->input('asignatura');
-        $grado = $request->input('grado');
+        $asignatura = Entrada::filtro($request, 'asignatura');
+        $grado = Entrada::filtro($request, 'grado');
+
+        if ($variable1 === '') {
+            return response()->json(['paginas_consulta' => 0, 'pagina_actual' => $pagina, 'numero_registros' => 0], 200);
+        }
 
         $collection = self::$mongoDB->selectCollection('contenido_busqueda');
 
-        $array_id = [];
+        $filtros = [];
 
-        $match = ['$match' => [
-            'titulo' => ['$regex' => $variable1, '$options' => 'i']
-        ]];
-        
-        if ($asignatura != 'no' || $grado != 'no') {
-            $match['$match']['$and'] = [];
-        
-            if ($asignatura != 'no') {
-                $match['$match']['$and'][] = ['asignatura' => $asignatura];
-            }
-        
-            if ($grado != 'no') {
-                $match['$match']['$and'][] = ['grado' => $grado];
-            }
+        if ($asignatura != 'no') {
+            $filtros[] = ['asignatura' => $asignatura];
         }
 
-        $resultados1 = $collection->aggregate([
-            $match,
-            ['$project' => [
-                '_id' => 0,
-                'contenido_busqueda' => '$$ROOT',
-            ]],
-        ])->toArray();
-
-        foreach ($resultados1 as $res) {
-            array_push($array_id, $res->contenido_busqueda->id);
+        if ($grado != 'no') {
+            $filtros[] = ['grado' => $grado];
         }
-       
-        $match2 = ['$match' => [
-            'contenido_texto' => ['$regex' => " ".$variable1." ", '$options' => 'i'],
-            'contenido_busqueda.id' => ['$nin' => $array_id]
+
+        $coincide = ['$or' => [
+            ['titulo' => ['$regex' => Entrada::patron($variable1), '$options' => 'i']],
+            ['contenido_texto' => ['$regex' => " ".Entrada::patron($variable1)." ", '$options' => 'i']],
         ]];
 
-        if ($asignatura != 'no' || $grado != 'no') {
-            $match2['$match']['$and'] = [];
-        
-            if ($asignatura != 'no') {
-                $match2['$match']['$and'][] = ['asignatura' => $asignatura];
-            }
-        
-            if ($grado != 'no') {
-                $match2['$match']['$and'][] = ['grado' => $grado];
-            }
+        if ($filtros) {
+            $coincide['$and'] = $filtros;
         }
 
-        $resultados2 =  $collection->aggregate([
-            $match2,
-            ['$project' => [
-                '_id' => 0,
-                'contenido_busqueda' => '$$ROOT',
-            ]],
-        ])->toArray();
-        
-        $numero_filas = count(array_merge($resultados1, $resultados2));
+        // Unión sin duplicados (título o texto), contada en la base sin cargar documentos.
+        $numero_filas = $collection->countDocuments($coincide);
 
         if($numero_filas < 3){
 
@@ -536,6 +532,7 @@ class MongoController extends Controller
 
             $resultados_n = $collection->aggregate([
                 $match,
+                ['$project' => ['imagen' => 0]],
                 ['$project' => [
                     '_id' => 0,
                     'contenido_busqueda' => '$$ROOT',
@@ -598,9 +595,9 @@ class MongoController extends Controller
 
         $idUsuario = Session::get('id');
 
-        $texto = $request->input('texto');
+        $texto = Entrada::texto($request, 'texto');
 
-        if($texto == "todo"){
+        if($texto === '' || $texto == "todo"){
            $datos_agrupados = $collection->aggregate([
                 [
                     '$match' => [
@@ -643,7 +640,7 @@ class MongoController extends Controller
                 [
                     '$match' => [
                         'id_usuario' => new \MongoDB\BSON\ObjectID($idUsuario),
-                        'texto_busqueda' => ['$regex' => $texto, '$options' => 'i']
+                        'texto_busqueda' => ['$regex' => Entrada::patron($texto), '$options' => 'i']
                     ],
                 ],
                 [
@@ -668,7 +665,7 @@ class MongoController extends Controller
                         '$match' => [
                             'id_usuario' => new \MongoDB\BSON\ObjectID($idUsuario),
                             'dia' => $dato->_id,
-                            'texto_busqueda' => ['$regex' => $texto, '$options' => 'i']
+                            'texto_busqueda' => ['$regex' => Entrada::patron($texto), '$options' => 'i']
                         ],
                     ],
                     [
@@ -750,11 +747,15 @@ class MongoController extends Controller
 
     public function paginacion_multimedia(Request $request){
 
-        $variable1 = $request->input('textoBusqueda');
-        $variable2 = $request->input('tipoBusqueda');
-        $pagina = $request->input('pagina');
-        $asignatura = $request->input('asignatura');
-        $grado = $request->input('grado');
+        $variable1 = Entrada::texto($request, 'textoBusqueda');
+        $variable2 = Entrada::texto($request, 'tipoBusqueda', 20);
+        $pagina = Entrada::pagina($request);
+        $asignatura = Entrada::filtro($request, 'asignatura');
+        $grado = Entrada::filtro($request, 'grado');
+
+        if ($variable1 === '') {
+            return response()->json(['paginas_consulta' => 0, 'pagina_actual' => $pagina, 'numero_registros' => 0], 200);
+        }
 
         $collection = self::$mongoDB->selectCollection('multimedia');
 
@@ -764,8 +765,8 @@ class MongoController extends Controller
                 ['tipo_multimedia' => 'video']
             ],
             '$or' => [
-                ['tema' => ['$regex' => $variable1, '$options' => 'i']],
-                ['tema_sin_tilde' => ['$regex' => $variable1, '$options' => 'i']],
+                ['tema' => ['$regex' => Entrada::patron($variable1), '$options' => 'i']],
+                ['tema_sin_tilde' => ['$regex' => Entrada::patron($variable1), '$options' => 'i']],
             ]
         ]];
         

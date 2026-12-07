@@ -76,6 +76,7 @@ DOCUMENTACION_MEJORAMIENTO/  Auditorías, matriz de hallazgos y plan de mejorami
 
 ## Precaución con las rutas de mantenimiento
 
-Algunas rutas GET **escriben o borran datos** (por ejemplo `/api/diccionario` duplica ~85.000 palabras en cada
-llamada; también `limpiar-bd`, `copiar`, `migrar-*`, `insertar-*`). No las invoques contra datos reales; se cerrarán
-en la Fase 1.
+Las rutas de mantenimiento (`/api/diccionario`, `limpiar-bd`, `insertar-*`, `copiar`, `migrar-*`, …) **ya no se
+ejecutan por GET** y exigen sesión de administrador (middleware `rol:administrador`); un anónimo recibe `401` y otro
+rol `403`. Aun así, no las invoques contra datos reales. Detalle de lo cerrado y lo pendiente en
+[`DOCUMENTACION_MEJORAMIENTO/REGISTRO_CAMBIOS.md`](DOCUMENTACION_MEJORAMIENTO/REGISTRO_CAMBIOS.md).

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Database\Eloquent\Model;
 use MongoDB\Client;
 use Illuminate\Http\Request;
+use App\Support\Entrada;
 use DB;
 
 use Illuminate\Support\Facades\Session;
@@ -41,7 +42,7 @@ class ForosController extends Controller
             $result = $collection->aggregate([
                 [
                     '$match' => [
-                        'estudiantes' =>  new \MongoDB\BSON\Regex($idUsuario)
+                        'estudiantes' =>  new \MongoDB\BSON\Regex(Entrada::patron((string) $idUsuario))
                     ],
                 ],
             ])->toArray();

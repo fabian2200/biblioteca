@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Quita la clave "password" de toda respuesta JSON: los documentos de usuarios
+ * se devuelven completos en muchos endpoints y nunca deben exponer la contraseña.
+ */
+class OcultarCredenciales
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        $respuesta = $next($request);
+
+        if ($respuesta instanceof JsonResponse) {
+            $respuesta->setData(self::quitarClave($respuesta->getData(false)));
+        }
+
+        return $respuesta;
+    }
+
+    /**
+     * Recorre arreglos y objetos (stdClass) y elimina la clave indicada a cualquier profundidad.
+     */
+    public static function quitarClave(mixed $dato, string $clave = 'password'): mixed
+    {
+        if (is_array($dato)) {
+            return array_map(fn ($valor) => self::quitarClave($valor, $clave), $dato);
+        }
+
+        if ($dato instanceof \stdClass) {
+            foreach (get_object_vars($dato) as $nombre => $valor) {
+                if ($nombre === $clave) {
+                    unset($dato->$nombre);
+                } else {
+                    $dato->$nombre = self::quitarClave($valor, $clave);
+                }
+            }
+        }
+
+        return $dato;
+    }
+}

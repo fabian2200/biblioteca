@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Database\Eloquent\Model;
 use MongoDB\Client;
 use Illuminate\Http\Request;
+use App\Support\Entrada;
 use DB;
 use Illuminate\Support\Facades\Session;
 use Carbon\Carbon;
@@ -117,16 +118,16 @@ class FavoritosController extends Controller
         $idUsuario = Session::get('id');
 
         if (Session::has('id')) {
-            $texto = $request->input('texto');
+            $texto = Entrada::texto($request, 'texto');
 
-            if($texto == "todo"){
+            if($texto === "" || $texto == "todo"){
                 $condiciones = [
                     'id_usuario' => new \MongoDB\BSON\ObjectID($idUsuario),
                 ];
             }else{
                 $condiciones = [
                     'id_usuario' => new \MongoDB\BSON\ObjectID($idUsuario),
-                    'titulo' => ['$regex' => $texto, '$options' => 'i']
+                    'titulo' => ['$regex' => Entrada::patron($texto), '$options' => 'i']
                 ];
             }
 

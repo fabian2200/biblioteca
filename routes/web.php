@@ -30,7 +30,7 @@ use Illuminate\Http\Request;
 
 // routes/web.php
 // Rutas de la API
-Route::prefix('api')->group(function () {
+Route::prefix('api')->middleware(\App\Http\Middleware\OcultarCredenciales::class)->group(function () {
     Route::get('/check-connection', function () {
         if (checkInternetConnection()) {
             return true;
@@ -77,11 +77,11 @@ Route::prefix('api')->group(function () {
 
 
     //para cargar el contenido en mongo
-    Route::get('/bajar-peso', [ImagenController::class, 'ConvertirImagen'])->name('convertirImagen');
-    Route::get('/copiar', [DatosController::class, 'migrartablasCont'])->name('migrartablasCont');
-    Route::get('/crear-tabla-contenido', [DatosController::class, 'crearContenidoBusqueda'])->name('crear_tabla_contenido');
-    Route::get('/migrar-videos', [DatosController::class, 'migrarVideos'])->name('migrarVideos');
-    Route::get('/migrar-metafactos', [DatosController::class, 'migrarMetafactos'])->name('migrarMetafactos');
+    Route::post('/bajar-peso', [ImagenController::class, 'ConvertirImagen'])->name('convertirImagen')->middleware('rol:administrador');
+    Route::post('/copiar', [DatosController::class, 'migrartablasCont'])->name('migrartablasCont')->middleware('rol:administrador');
+    Route::post('/crear-tabla-contenido', [DatosController::class, 'crearContenidoBusqueda'])->name('crear_tabla_contenido')->middleware('rol:administrador');
+    Route::post('/migrar-videos', [DatosController::class, 'migrarVideos'])->name('migrarVideos')->middleware('rol:administrador');
+    Route::post('/migrar-metafactos', [DatosController::class, 'migrarMetafactos'])->name('migrarMetafactos')->middleware('rol:administrador');
 
     
     Route::post('/registro-docente', [AdminController::class, 'RegistroDocente'])->name('RegistroDocente');
@@ -132,17 +132,17 @@ Route::prefix('api')->group(function () {
     Route::post('/editar-respuesta-comentario-post', [ComunidadController::class, 'editarRespuestaComentarioPost'])->name('editarRespuestaComentarioPost');
     Route::post('/editar-comentario-post', [ComunidadController::class, 'editarComentarioPost'])->name('editarComentarioPost');
     
-    Route::get('/diccionario', [DiccionarioController::class, 'leerDiccionario'])->name('palabras_tilde');
+    Route::post('/diccionario', [DiccionarioController::class, 'leerDiccionario'])->name('palabras_tilde')->middleware('rol:administrador');
     Route::get('/corregir-cadena', [DiccionarioController::class, 'palabraAproximada'])->name('verificarTildes');
-    Route::get('/limpiar-palabras', [DiccionarioController::class, 'limpiar_palabras'])->name('palabraAproximada');
-    Route::get('/agregar-tildes', [DiccionarioController::class, 'palabras_tilde'])->name('palabraAproximada');
+    Route::post('/limpiar-palabras', [DiccionarioController::class, 'limpiar_palabras'])->name('palabraAproximada')->middleware('rol:administrador');
+    Route::post('/agregar-tildes', [DiccionarioController::class, 'palabras_tilde'])->name('palabraAproximada')->middleware('rol:administrador');
     Route::get('/buscar-palabra-diccionario', [DiccionarioController::class, 'buscarPalabraDiccionario'])->name('buscarPalabraDiccionario');
-    Route::get('/insertar-palabras', [DiccionarioController::class, 'insertarPalabras'])->name('insertarPalabras');
-    Route::get('/insertar-imagenes', [DiccionarioController::class, 'insertarImagenes'])->name('insertarImagenes');
+    Route::post('/insertar-palabras', [DiccionarioController::class, 'insertarPalabras'])->name('insertarPalabras')->middleware('rol:administrador');
+    Route::post('/insertar-imagenes', [DiccionarioController::class, 'insertarImagenes'])->name('insertarImagenes')->middleware('rol:administrador');
 
-    Route::get('/insertar-palabras-bd', [PalabrasBDController::class, 'procesarArchivoTxt'])->name('procesarArchivoTxt');
-    Route::get('/limpiar-bd', [PalabrasBDController::class, 'limpiarBD'])->name('limpiarBD');
-    Route::get('/insertar-palabras-tilde-bd', [PalabrasBDController::class, 'palabras_tilde'])->name('palabras_tilde');
+    Route::post('/insertar-palabras-bd', [PalabrasBDController::class, 'procesarArchivoTxt'])->name('procesarArchivoTxt')->middleware('rol:administrador');
+    Route::post('/limpiar-bd', [PalabrasBDController::class, 'limpiarBD'])->name('limpiarBD')->middleware('rol:administrador');
+    Route::post('/insertar-palabras-tilde-bd', [PalabrasBDController::class, 'palabras_tilde'])->name('palabras_tilde')->middleware('rol:administrador');
     
     Route::get('/listar-mentafactos', [MongoController::class, 'listarMentefactos'])->name('listarMentefactos');
 });

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Database\Eloquent\Model;
 use MongoDB\Client;
 use Illuminate\Http\Request;
+use App\Support\SubidaSegura;
 use DB;
 
 use HTMLPurifier;
@@ -34,8 +35,6 @@ class ComunidadController extends Controller
 
     public function guardarPublicacion(Request $request){
         
-        //$uri = "mongodb+srv://fabian:cuentafalsa17@cluster0.5dxsgxo.mongodb.net/?retryWrites=true&w=majority";
-        //$mongoClient = new Client($uri);
 
         $collection = self::$mongoDB->selectCollection('publicaciones');
 
@@ -47,8 +46,7 @@ class ComunidadController extends Controller
         $nombreArchivo  = "";
 
         if ($multimedia !== null) {
-            $nombreArchivo = $multimedia->getClientOriginalName();
-            $multimedia->move(public_path('imagenes_comunidad'), $nombreArchivo);
+            $nombreArchivo = SubidaSegura::guardar($multimedia, 'imagenes_comunidad', ['png', 'jpg', 'jpeg', 'gif', 'webp'], 10240);
         }
        
         $timezone = new \DateTimeZone('America/Bogota');
@@ -395,8 +393,7 @@ class ComunidadController extends Controller
         $nombreArchivo  = "";
 
         if ($multimedia !== null) {
-            $nombreArchivo = $multimedia->getClientOriginalName();
-            $multimedia->move(public_path('imagenes_comunidad'), $nombreArchivo);
+            $nombreArchivo = SubidaSegura::guardar($multimedia, 'imagenes_comunidad', ['png', 'jpg', 'jpeg', 'gif', 'webp'], 10240);
         }
 
         $timezone = new \DateTimeZone('America/Bogota');

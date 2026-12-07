@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Database\Eloquent\Model;
 use MongoDB\Client;
 use Illuminate\Http\Request;
+use App\Support\Entrada;
 use DB;
 
 use Illuminate\Support\Facades\Session;
@@ -195,7 +196,7 @@ class UsuarioController extends Controller
                         'tipo_registro' => $tipo_registro,
                         'imagen' => $imagen,
                         'correo' => $correo,
-                        'password' => $password,
+                        ...($password !== null && $password !== '' ? ['password' => $password] : []),
                     ]
                 ]
             );
@@ -319,9 +320,9 @@ class UsuarioController extends Controller
         $collection = self::$mongoDB->selectCollection('recomendaciones');
 
         $idUsuario = Session::get('id');
-        $texto = $request->input('texto');
+        $texto = Entrada::texto($request, 'texto');
 
-        if($texto == "todo"){
+        if($texto === "" || $texto == "todo"){
             $datos_agrupados = $collection->aggregate([
                 [
                     '$match' => [
@@ -346,7 +347,7 @@ class UsuarioController extends Controller
                 [
                     '$match' => [
                         'id_profesor' => new \MongoDB\BSON\ObjectID($idUsuario),
-                        'titulo' => ['$regex' => $texto, '$options' => 'i']
+                        'titulo' => ['$regex' => Entrada::patron($texto), '$options' => 'i']
                     ],
                 ],
             ]);
@@ -377,13 +378,13 @@ class UsuarioController extends Controller
         $collection = self::$mongoDB->selectCollection('recomendaciones');
 
         $idUsuario = Session::get('id');
-        $texto = $request->input('texto');
+        $texto = Entrada::texto($request, 'texto');
 
-        if($texto == "todo"){
+        if($texto === "" || $texto == "todo"){
             $datos_agrupados = $collection->aggregate([
                 [
                     '$match' => [
-                        'estudiantes' =>  new \MongoDB\BSON\Regex($idUsuario)
+                        'estudiantes' =>  new \MongoDB\BSON\Regex(Entrada::patron((string) $idUsuario))
                     ],
                 ],
             ]);
@@ -404,7 +405,7 @@ class UsuarioController extends Controller
                         'estudiantes' => [
                             '$elemMatch' => ['_id' => new \MongoDB\BSON\ObjectID($idUsuario)],
                         ],
-                        'titulo' => ['$regex' => $texto, '$options' => 'i']
+                        'titulo' => ['$regex' => Entrada::patron($texto), '$options' => 'i']
                     ],
                 ],
             ]);
