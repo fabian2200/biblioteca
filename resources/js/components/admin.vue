@@ -5,11 +5,11 @@
                 <ul class="navigation navigation-main" id="main-menu-navigation" data-menu="menu-navigation">
                     <li class=" navigation-header"><span>Menu General</span></li>
                     <hr>
-                    <li class="nav-item"><a type="buton" @click="cambiar_tipo('Inicio')"><i class="fas fa-home"></i><span class="menu-title" data-i18n="Email Application">Inicio</span></a></li>
-                    <li class="nav-item"><a type="buton" @click="cambiar_tipo('GI')"><i class="fas fa-school"></i><span class="menu-title" data-i18n="Todo Application">Gestión Institución</span></a></li>
-                    <li class="nav-item"><a type="buton" @click="cambiar_tipo('GD')"><i class="fas fa-chalkboard-teacher"></i><span class="menu-title" data-i18n="Email Application">Gestión Docente</span></a></li>
-                    <li class="nav-item"><a type="buton" @click="cambiar_tipo('GE')"><i class="fas fa-user-graduate"></i><span class="menu-title" data-i18n="Chat Application">Gestión Estudiante</span></a></li>
-                    <li class="nav-item"><a type="buton" @click="cambiar_tipo('Estadistica')"><i class="fas fa-chart-pie"></i><span class="menu-title" data-i18n="Todo Application">Estadística</span></a></li>
+                    <li class="nav-item"><a type="button" href="#" @click.prevent="cambiar_tipo('Inicio')"><i class="fas fa-home"></i><span class="menu-title" data-i18n="Email Application">Inicio</span></a></li>
+                    <li class="nav-item"><a type="button" href="#" @click.prevent="cambiar_tipo('GI')"><i class="fas fa-school"></i><span class="menu-title" data-i18n="Todo Application">Gestión Institución</span></a></li>
+                    <li class="nav-item"><a type="button" href="#" @click.prevent="cambiar_tipo('GD')"><i class="fas fa-chalkboard-teacher"></i><span class="menu-title" data-i18n="Email Application">Gestión Docente</span></a></li>
+                    <li class="nav-item"><a type="button" href="#" @click.prevent="cambiar_tipo('GE')"><i class="fas fa-user-graduate"></i><span class="menu-title" data-i18n="Chat Application">Gestión Estudiante</span></a></li>
+                    <li class="nav-item"><a type="button" href="#" @click.prevent="cambiar_tipo('Estadistica')"><i class="fas fa-chart-pie"></i><span class="menu-title" data-i18n="Todo Application">Estadística</span></a></li>
                 </ul>
             </div>
         </div>
@@ -70,7 +70,7 @@ export default {
                     }
                 });
             } catch (error) {
-                console.log(error);
+                // el aviso del error lo muestra http_services.js
             }
         },
     },

@@ -1,15 +1,15 @@
 import {http} from "./http_services";
 
 export function historial(texto) {
-    return http({compat: true}).get('/api/v1/historial', {params: {texto}});
+    return http().get('/api/v1/historial', {params: {texto}});
 }
 
 export function eliminar_historial(tipo) {
-    return http({compat: true}).delete('/api/v1/historial', {params: {tipo}});
+    return http().delete('/api/v1/historial', {params: {tipo}});
 }
 
 export function agregar_favorito($data) {
-    return http({compat: true}).post(
+    return http().post(
         '/api/v1/favoritos', 
         $data, 
         {
@@ -21,15 +21,15 @@ export function agregar_favorito($data) {
 }
 
 export function verificar_favorito(id) {
-    return http({compat: true}).get('/api/v1/favoritos/'+id);
+    return http().get('/api/v1/favoritos/'+id);
 }
 
 export function eliminar_favorito(id) {
-    return http({compat: true}).delete('/api/v1/favoritos/'+id);
+    return http().delete('/api/v1/favoritos/'+id);
 }
 
 export function buscarFavoritos(texto) {
-    return http({compat: true}).get('/api/v1/favoritos', {params: {texto}});
+    return http().get('/api/v1/favoritos', {params: {texto}});
 }
 
 export function misDatos() {
@@ -37,7 +37,7 @@ export function misDatos() {
 }
 
 export function editar_usuario_estudiante($data) {
-    return http({ compat: true }).put(
+    return http().put(
         '/api/v1/perfil', 
         $data, 
         {
@@ -49,7 +49,7 @@ export function editar_usuario_estudiante($data) {
 }
 
 export function cambiar_password($data) {
-    return http({ compat: true }).put(
+    return http().put(
         '/api/v1/perfil/password', 
         $data, 
         {
@@ -65,11 +65,11 @@ export function getSessionData() {
 }
 
 export function filtrarEstudiantes(grado, grupo, jornada) {
-    return http({compat: true}).get('/api/v1/compartir/estudiantes', {params: {grado, grupo, jornada}});
+    return http().get('/api/v1/compartir/estudiantes', {params: {grado, grupo, jornada}});
 }
 
 export function compartirContenido($data) {
-    return http({compat: true}).post(
+    return http().post(
         '/api/v1/compartir', 
         $data, 
         {
@@ -82,11 +82,11 @@ export function compartirContenido($data) {
 
 
 export function recomendacionesDocente(texto) {
-    return http({compat: true}).get('/api/v1/recomendaciones/enviadas', {params: {texto}});
+    return http().get('/api/v1/recomendaciones/enviadas', {params: {texto}});
 }
 
 export function recomendacionesEstudiante(texto) {
-    return http({compat: true}).get('/api/v1/recomendaciones/recibidas', {params: {texto}});
+    return http().get('/api/v1/recomendaciones/recibidas', {params: {texto}});
 }
 
 
@@ -96,7 +96,7 @@ export function verificarLogin() {
 }
 
 export function crearForo($data) {
-    return http({compat: true}).post(
+    return http().post(
         '/api/v1/foros', 
         $data, 
         {
@@ -108,21 +108,19 @@ export function crearForo($data) {
 }
 
 export function guardarSeleccion($data) {
-    // El componente espera {mensaje, estado}: un rechazo del servidor (p. ej. el límite de apuntes) llega como [detalle, 0].
-    return http({compat: true}).post('/api/v1/apuntes', $data, {headers: {'Content-Type': 'application/json'}})
-        .then(r => Array.isArray(r.data) ? {...r, data: {mensaje: r.data[0], estado: 0}} : r);
+    return http().post('/api/v1/apuntes', $data, {headers: {'Content-Type': 'application/json'}});
 }
 
 export function listarApuntes() {
-    return http({compat: true}).get('/api/v1/apuntes');
+    return http().get('/api/v1/apuntes');
 }
 
 export function eliminarApunte(id) {
-    return http({compat: true}).delete('/api/v1/apuntes/'+id);
+    return http().delete('/api/v1/apuntes/'+id);
 }
 
 export function exportarApuntesPDF($data) {
-    return http({compat: true}).post(
+    return http().post(
         '/api/v1/apuntes/pdf',  
         $data, 
         {
@@ -134,9 +132,9 @@ export function exportarApuntesPDF($data) {
 }
 
 export function borrar_busquedas_seleccionadas($data) {
-    return http({compat: true}).delete('/api/v1/historial/busquedas', {data: $data, headers: {'Content-Type': 'application/json'}});
+    return http().delete('/api/v1/historial/busquedas', {data: $data, headers: {'Content-Type': 'application/json'}});
 }
 
 export function eliminarFavoritos($data) {
-    return http({compat: true}).delete('/api/v1/favoritos', {data: $data, headers: {'Content-Type': 'application/json'}});
+    return http().delete('/api/v1/favoritos', {data: $data, headers: {'Content-Type': 'application/json'}});
 }

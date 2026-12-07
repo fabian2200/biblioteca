@@ -1,0 +1,234 @@
+
+    .list-inline li {
+        margin-left: 5px;
+        margin-right: 5px;
+    }
+    
+    #content{
+        cursor: url('/images/amarillo.png'), auto;
+    }
+    
+    .colores{
+        width: 100px;
+        height: 370px;
+        position: fixed;
+        border-radius: 15px 0px 0px 15px;
+        right: -2px;
+        top: 23%;
+        background-color: #fff;
+        box-shadow: 0 10px 40px 0 rgb(109 109 109 / 28%), 0 2px 9px 0 rgb(107 107 107 / 32%);
+        transition: right .5s linear;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #coloresesconder {
+        cursor: pointer;
+        content: "";
+        position: absolute;
+        left: -20px;
+        top: 37%;
+        width: 20px;
+        height: 56px;
+        background-color: #fff;
+        border-radius: 5px 0px 0px 5px;
+        box-shadow: -6px 0px 10px rgb(109 109 109 / 28%);       
+        display: flex;
+        justify-content: center;
+        align-items: center; 
+    }
+
+    .color {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin: 12px;
+        cursor: pointer;
+    }
+
+    #color1{
+        background-color: #ffdd21;
+        border: 3px solid #5e5d5d;
+    }
+
+    #color2{
+        background-color: #59ddfb;
+        border: none;
+    }
+
+    #color3{
+        background-color: #fe5196;
+        border: none;
+    }
+
+    #color4{
+        background-color: #bcf220;
+        border: none;
+    }
+
+    #color5{
+        background-image: url('/img/borrador_logo.png');
+        border: none;
+        background-repeat: no-repeat;
+        background-size: 80% 80%;
+        background-position: center;
+    }
+
+    .highlight1 {
+        background-color: #ffdd21;
+    }
+
+    .highlight2 {
+        background-color: #59ddfb;
+    }
+
+    .highlight3 {
+        background-color: #fe5196;
+        color: #fff;
+    }
+
+    .highlight4 {
+        background-color: #bcf220;
+    }
+
+    .highlight5 {
+        background-color: #ffff;
+        color: #404e67;
+    }
+
+    #guardar_seleccion{
+        display: none;
+        transition: opacity 1.3s linear;
+    }
+
+    .imagen_flecha {
+        position: absolute;
+        height: 73px;
+        right: -40px;
+        top: 83px;
+        animation: animacion-img 1.5s infinite alternate;
+    }
+
+    @keyframes animacion-img {
+        0% {
+            transform: scale(1);
+        }
+        100% {
+            transform: scale(1.1);
+        }
+    }
+
+    #chat_lateral_container {
+        width: 100%;
+        height: 100vh;
+        position: fixed;
+        right: 0;
+        top: 0;
+        z-index: 9999999999;
+        display: none;
+    }
+
+    #chat_lateral {
+        width: 40%;
+        height: 100vh;
+        background-color: #f0f0f0;
+        border-right: 1px solid #ccc;
+        position: fixed;
+        right: -40%;
+        top: 0;
+        z-index: 10000000000;
+        transition: right .5s ease-in;
+    }
+
+    #overlay_chat_lateral {
+        width: 100%;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.5);
+        position: fixed;
+        right: 0;
+        top: 0;
+        z-index: 9999999999;
+        opacity: 0;
+        transition: opacity .5s ease-in;
+    }
+
+    .caja_pregunta{
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        background-color: #fff;
+        z-index: 9999999999;
+    }
+
+    .input-editable {
+        border: 1px solid #ccc;
+        padding: 8px 10px;
+        border-radius: 8px;
+
+        min-height: 40px;
+        max-height: 100px;
+
+        overflow-y: auto; /* cuando pase de 100px aparece scroll */
+        outline: none;
+
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    .input-editable:empty:before {
+        content: attr(data-placeholder);
+        color: #999;
+    }
+
+    .boton_circular{
+        width: 40px;
+        height: 40px;
+        border-radius: 50% !important;
+        border: none;
+    }
+
+    .caja_chat_usuario{
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .caja_chat_respuesta{
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .caja_chat_respuesta .mensaje, .caja_chat_usuario .mensaje{
+        background-color: #ffffff;
+        padding: 10px;
+        border-radius: 10px;
+        width: fit-content; 
+        max-width: 80%;
+        box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    .caja_chat_respuesta .avatar_bot {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        margin-left: 10px;
+        padding: 10px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-right: 10px;
+    }
+
+    .chat_container{
+        height: 73vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        background-color: #f7f7f7;
+        border-radius: 10px;
+    }

@@ -33,7 +33,7 @@
                                 <div style="width: 100%;">
                                     <Skeleton v-if="loading"></Skeleton>
                                 </div>
-                                <div id="content" v-html="contenido_html"></div>
+                                <div id="content" v-html="$sanear(contenido_html)"></div>
     
                             </div>
                         </div>
@@ -191,7 +191,7 @@ export default {
                     this.verificarFavorito();
                 });
             } catch (error) {
-                console.log(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
                 this.loading = false;
             }
         },

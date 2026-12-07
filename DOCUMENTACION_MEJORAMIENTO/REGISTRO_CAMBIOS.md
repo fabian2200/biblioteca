@@ -112,3 +112,45 @@ La SPA llama solo a `/api/v1` mediante `resources/js/services/*.js`; el adaptado
 - Comportamientos heredados confirmados, no cambiados: editar contenido lo recrea con otro número (no se migran favoritos ni foros que lo referencian); eliminar contenido no borra el archivo físico de `public/metafactos` o `public/videos`; el corrector externo (`192.168.1.80:9000`) falla por CORS y se usa el texto original.
 - La credencial de Atlas sigue en el historial de Git.
 
+## Fase 6 — Frontend (cerrada)
+
+| Hallazgo | Qué se hizo | Pruebas |
+|---|---|---|
+| Portada de 27,4 MB y 93 peticiones; `app.js` de 10,7 MB; `no_results.gif` (10,5 MB) precargado | Mix → Vite (`vite.config.mjs`, `@vite` en el shell, `VITE_*`); rutas con `import()`; GIF, avatares, `html2pdf` (0,9 MB) y la precarga de 9 imágenes ya no se piden en la portada; `public/js` y `public/css` compilados salen de Git (el build va a `public/build`, ignorado) | Medición real (abajo) |
+| Errores de la API: adaptador `compat`, toasts con `undefined`, `AxiosError` sin capturar | `http_services.js` expone `error.problema`/`error.mensaje`, avisa con un toast central (salvo `silencioso` y 401) y los componentes ya no leen `[detalle, 0]` | `errores.spec.js` |
+| Token CSRF caduco tras cerrar/abrir sesión | Ante un 419 se pide `GET /api/v1/sesion` y se reintenta una vez (también para login, registro y cierre, que antes eran jQuery sin recuperación) | `errores.spec.js`, `shell.spec.js` |
+| Foro ajeno (403) rompía el componente; el toast de `editarInfoForo` mostraba un arreglo | Redirección a `/foros` con aviso; toasts con el texto | `errores.spec.js` |
+| Editar/Ver contenido abría el asistente vacío; la lista no se refrescaba al eliminar | El objeto viaja en `history.state`; `listarContenido()` tras eliminar | `contenido.spec.js` |
+| `/admin`, `/dashboard`, `/lista-contenido`… mostraban la carcasa sin rol | Guardia global (`meta.roles` + `/api/v1/sesion`): sin sesión → `/`, rol insuficiente → `/sitioProhibido` | `errores.spec.js` |
+| `vue.blade.php` de 1.544 líneas con ~890 de JS inline | 888 líneas, sin JS inline: `resources/js/shell/` (sesión, notificaciones, diccionario, navegador). Las notificaciones y las sugerencias del diccionario armaban HTML con datos sin escapar: ahora escapan | `shell.spec.js` |
+| Tras iniciar sesión el SPA navegaba a `/build/` (404) | El router no usa `BASE_URL` (Vite la fija en `/build/`) | `shell.spec.js` |
+| 8 componentes de 682–1.620 líneas | `<script>` y `<style>` pasan a archivos hermanos (`*.script.js`, `*.css`, enlazados con `src=`); subcomponentes `AvatarModal`, `ImagenZoomModal`, `ComentarioEditModal`; mixins `comunidadComentarios`, `contenidoCompartir`, `editarContenidoTipos`. Máximo: 499 líneas por `.vue`, 412 por script | `componentes.spec.js` |
+| 12 `v-html` sin sanear | DOMPurify (`utils/sanear.js`, `$sanear`) en los 12 y en 3 asignaciones a `innerHTML`; iframes solo https | `tests/JS/sanear.test.mjs`, `seguridad.spec.js` |
+| Dos jQuery, Chart.js + amCharts, cheerio y lodash en el cliente; 29 `console.log` | Un solo jQuery (el del tema), solo amCharts, `DOMParser` en lugar de cheerio, 0 `console.log` | build |
+| UX mínima | `lang="es"`, zoom permitido, typos ("corectamente" también en 4 controladores y 3 pruebas), menú del admin y avatares con teclado | `seguridad.spec.js` |
+
+### Medición (portada anónima, servidor local sin compresión, Chrome)
+
+| | Antes | Después |
+|---|---|---|
+| Peticiones | 93 | 52 |
+| Peso | 27,41 MB | 4,11 MB |
+| JS de la SPA | `app.js` 10,74 MB | 0,22 MB inicial (`admin` 1,0 MB, `pdfmake` 1,3 MB y `vfs_fonts` 0,9 MB bajo demanda) |
+| `console.log` | 29 | 0 |
+| `v-html` sin sanear | 12 | 0 |
+| Componente más grande | 1.620 líneas | 499 |
+| `vue.blade.php` | 1.544 líneas | 888 |
+
+**Criterio no cumplido: < 40 peticiones.** Quedan 52: ~35 son `<link>`/`<script>` del tema del layout (Stack/Vuexy) más fuentes e imágenes
+necesarias. Reducirlo exige empaquetar el CSS/JS del tema (orden y rutas relativas de `url()`): se propone en la Fase 7.
+
+### Verificación
+- `vendor/bin/phpunit`: 294 pruebas OK. `npm run test:js`: 4 OK. Playwright (`npm run e2e`, contra `ped_biblioteca_dev`): 21 pruebas OK.
+- Una prueba E2E real encontró el fallo de `/build/`; otra, que `cerrar sesión` invalidaba la sesión guardada de las pruebas.
+
+### Abierto tras la Fase 6
+- El `.env` local conserva líneas `MIX_*` (inofensivas; ahora se usa `VITE_*`). Producción necesita `npm ci && npm run build` en cada despliegue.
+- Peticiones de la portada (52, meta < 40) y `app-email.css` (0,9 MB) cargado en todas las páginas: Fase 7.
+- Los componentes siguen en Options API; los estilos no son `scoped` (como antes). `listaForosProfesor` (367 líneas de script) y `miComunidad` (412) siguen siendo grandes, aunque bajo el límite.
+- Heredado, sin cambios: el contenido (docente/admin) se purifica en servidor con HTMLPurifier; los iframes del editor solo se permiten con https en cliente.
+- La credencial de Atlas sigue en el historial de Git.

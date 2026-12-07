@@ -1,0 +1,224 @@
+    .btn_eliminar {
+        padding: 20px;
+        background-color: #ff0000c7;
+        border-radius: 50%;
+        position: absolute;
+        border: 4px solid #fff;
+        cursor: pointer;
+        z-index: 3;
+    }
+
+    .btn_eliminar:hover {
+        background-color: #e40f0ff6;
+    }
+
+    #dpz-single-file {
+        cursor: pointer;
+        z-index: 1;
+    }
+
+    #heading {
+        text-transform: uppercase;
+        color: #0A1B26;
+        font-weight: 500;
+    }
+
+    #msform {
+        text-align: center;
+        position: relative;
+        margin-top: 20px;
+    }
+
+    #msform fieldset {
+        background: white;
+        border: 0 none;
+        border-radius: 0.5rem;
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0;
+        padding-bottom: 20px;
+        position: relative;
+    }
+
+    .form-card {
+        text-align: left;
+    }
+
+    #msform fieldset:not(:first-of-type) {
+        display: none;
+    }
+
+
+    .next_btn {
+        position: absolute;
+        right: 0;
+        bottom: 5;
+        width: 130px;
+    }
+
+    .save {
+        position: absolute;
+        right: 0;
+        bottom: 5;
+        width: 130px;
+    }
+
+    .previous_btn {
+        position: absolute;
+        right: 155px;
+        bottom: 5;
+        width: 130px;
+    }
+
+    .card {
+        z-index: 0;
+        border: none;
+        position: relative;
+    }
+
+    .fs-title {
+        font-size: 25px;
+        color: #0A1B26;
+        margin-bottom: 15px;
+        font-weight: 500;
+        text-align: left;
+    }
+
+    .purple-text {
+        color: #038C8C;
+        font-weight: normal;
+    }
+
+    .steps {
+        font-size: 25px;
+        color: gray;
+        margin-bottom: 10px;
+        font-weight: normal;
+        text-align: right;
+    }
+
+    .fieldlabels {
+        color: gray;
+        text-align: left;
+    }
+
+    #progressbar {
+        margin-bottom: 30px;
+        overflow: hidden;
+        color: lightgrey;
+    }
+
+    #progressbar .active {
+        color: #F24405;
+    }
+
+    #progressbar li {
+        list-style-type: none;
+        font-size: 15px;
+        width: 25%;
+        float: left;
+        position: relative;
+        font-weight: 400;
+    }
+
+    #progressbar #account:before {
+        font-family: FontAwesome;
+        content: "\f1c8";
+    }
+
+    #progressbar #personal:before {
+        font-family: FontAwesome;
+        content: "\f02d";
+    }
+
+    #progressbar #payment:before {
+        font-family: FontAwesome;
+        content: "\f19d";
+    }
+
+    #progressbar #confirm:before {
+        font-family: FontAwesome;
+        content: "\f044";
+    }
+
+    #progressbar li:before {
+        width: 50px;
+        height: 50px;
+        line-height: 45px;
+        display: block;
+        font-size: 20px;
+        color: #ffffff;
+        background: lightgray;
+        border-radius: 50%;
+        margin: 0 auto 10px auto;
+        padding: 2px;
+    }
+
+    #progressbar li:after {
+        content: "";
+        width: 100%;
+        height: 2px;
+        background: lightgray;
+        position: absolute;
+        left: 0;
+        top: 25px;
+        z-index: -1;
+    }
+
+    #progressbar li.active:before,
+    #progressbar li.active:after {
+        background: #F24405;
+    }
+
+    .progress {
+        height: 20px;
+    }
+
+    .progress-bar {
+        background-color: #F24405;
+    }
+
+    .fit-image {
+        width: 100%;
+        object-fit: cover;
+    }
+
+    .card_radio{
+        border: 4px solid rgb(209, 209, 209) !important;
+        padding: 20px;
+        width: 100%;
+        cursor: pointer;
+        border-radius: 30px;
+    }
+
+    .card_radio_active{
+        border: 4px solid #21a129 !important;
+        background-color: #55F961;
+        padding: 20px;
+        width: 100%;
+        cursor: pointer;
+        border-radius: 30px;
+    }
+
+    .card_radio_active input{
+        position: absolute;
+        right: 63px;
+        bottom: 37px;
+        scale: 3;
+    } 
+
+    .card_radio_active label{
+        cursor: pointer;
+        color: #ffff;
+    } 
+
+    .card_radio input{
+        position: absolute;
+        right: 63px;
+        bottom: 37px;
+        scale: 3;
+    } 
+
+    .card_radio label{
+        cursor: pointer;
+    }

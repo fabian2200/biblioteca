@@ -1,9 +1,9 @@
 import {http} from "./http_services";
 
-// Todas las llamadas usan { compat: true }: un rechazo 4xx llega como [detalle, 0] (ver http_services.js).
+// Los errores 4xx/5xx se rechazan y se avisan en http_services.js.
 const json = {headers: {'Content-Type': 'application/json'}};
 const archivo = {headers: {'Content-Type': 'multipart/form-data'}};
-const cliente = () => http({compat: true});
+const cliente = () => http();
 
 export function guardarPublicacion($data) {
     return cliente().post('/api/v1/publicaciones', $data, archivo);

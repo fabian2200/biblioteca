@@ -1,8 +1,19 @@
-require('./bootstrap');
+import './bootstrap';
 
 import { createApp } from 'vue'
 import App from './components/App.vue'
 import router from './router.js'
+import { iniciar as iniciarShell } from './shell'
+import { sanear } from './utils/sanear'
 
+const app = createApp(App)
+app.config.globalProperties.$sanear = sanear
+app.use(router).mount('#app')
+iniciarShell()
 
-createApp(App).use(router).mount('#app')
+// Los errores de la API ya se avisaron en http_services.js: no se repiten como "Uncaught (in promise)".
+window.addEventListener('unhandledrejection', evento => {
+    if (evento.reason && evento.reason.isAxiosError) {
+        evento.preventDefault();
+    }
+});

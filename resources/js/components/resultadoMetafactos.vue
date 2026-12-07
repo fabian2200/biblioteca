@@ -126,7 +126,6 @@
 <script>
 import * as busquedaService from "../services/busqueda";
 import Skeleton from './skeleton/skeletonImagen';
-import cheerio from 'cheerio';
 import TipoBusqueda from './tipoBusqueda';
 import 'vue-inner-image-zoom/lib/vue-inner-image-zoom.css';
 import InnerImageZoom from 'vue-inner-image-zoom';
@@ -189,7 +188,7 @@ export default {
                     this.tiempoConsulta = tiempoTranscurrido;
                 });
             } catch (error) {
-                console.error(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
             } finally {
                 this.loading = false; 
             }

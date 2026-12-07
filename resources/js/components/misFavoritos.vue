@@ -135,7 +135,7 @@ export default {
                     this.loading = false;
                 });
             } catch (error) {
-                console.log(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
             }
         },
         handleChange(event) {

@@ -18,3 +18,7 @@ yarn-error.log
 Caracterizacion.zip
 /public/modulo3d/examples/models
 /public/pdfgenerados
+/test-results
+/playwright-report
+/tests/E2E/.sesiones
+/public/build

@@ -1,0 +1,10 @@
+    #toast-container > .toast {
+        background-image: none !important;
+    }
+
+    .tooltip {
+        background-color: #333;
+        color: white;
+        padding: 5px;
+        border-radius: 4px;
+    }

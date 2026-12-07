@@ -28,7 +28,7 @@ class SesionController extends Controller
         $usuario = $this->sesion->registrar($request->validated());
         SesionActual::abrir($usuario);
 
-        return response()->json(['Usuario registrado corectamente.', 1, 'estudiante'], 201);
+        return response()->json(['Usuario registrado correctamente.', 1, 'estudiante'], 201);
     }
 
     public function ver(): JsonResponse

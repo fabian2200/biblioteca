@@ -1,9 +1,9 @@
 import {http} from "./http_services";
 
 
-// Usuarios: los componentes leen el formato antiguo [mensaje, 0|1]; los 4xx llegan así gracias a compat.
+// Usuarios: los componentes leen el formato [mensaje, 1] de los éxitos; los errores se rechazan (ver http_services.js).
 const json = {headers: {'Content-Type': 'application/json'}};
-const cliente = () => http({compat: true});
+const cliente = () => http();
 
 export function registrar_docente($data) {
     return cliente().post('/api/v1/docentes', $data, json);
@@ -17,14 +17,10 @@ export function editar_docente($data) {
     return cliente().put('/api/v1/docentes/' + $data._id, $data, json);
 }
 
-// Contenido registrado. Los componentes leen `{mensaje, estado}`: un rechazo 4xx se entrega con esa forma (estado 0).
+// Contenido registrado. Los componentes leen `{mensaje, estado}` de los éxitos.
 const archivo = {headers: {'Content-Type': 'multipart/form-data'}};
-const conEstado = promesa => promesa.then(respuesta => Array.isArray(respuesta.data)
-    ? {...respuesta, data: {mensaje: respuesta.data[0], estado: 0}}
-    : respuesta);
-
 export function guardarDatosContenido($data) {
-    return conEstado(http({compat: true}).post('/api/v1/contenido', $data, archivo));
+    return http().post('/api/v1/contenido', $data, archivo);
 }
 
 export function listarContenidoRegistrado() {
@@ -35,11 +31,11 @@ export function editarDatosContenido($data) {
     // El formulario multipart solo viaja por POST: se simula PUT con _method.
     $data.append('_method', 'PUT');
 
-    return conEstado(http({compat: true}).post('/api/v1/contenido/' + $data.get('oid'), $data, archivo));
+    return http().post('/api/v1/contenido/' + $data.get('oid'), $data, archivo);
 }
 
 export function eliminarDatosContenido($data) {
-    return conEstado(http({compat: true}).delete('/api/v1/contenido/' + $data.get('oid')));
+    return http().delete('/api/v1/contenido/' + $data.get('oid'));
 }
 
 export function listarEstudiantes() {

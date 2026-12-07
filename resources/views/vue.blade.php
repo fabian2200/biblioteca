@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
         content="Stack admin is super flexible, powerful, clean &amp; modern responsive bootstrap 4 admin template with unlimited possibilities.">
     <meta name="keywords"
@@ -12,6 +12,7 @@
     <meta name="author" content="PIXINVENT">
     <title>Inicio - BiblioPED</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="asset-base" content="{{ asset('') }}">
     <link rel="shortcut icon" type="image/png" href="{{ asset('/img/isotipo.png') }}">
 
     <!-- BEGIN: Vendor CSS-->
@@ -96,7 +97,7 @@
             height: 0;
             overflow: hidden;
             z-index: -1;
-            content: url("/img/fondo_inicio.png") url("/img/fondo_resultados.png") url("/img/logo_1_2.png") url("/img/fondo_imagen.png") url("/img/fondo_video.png") url("/img/no_results.gif") url('/img/fondo_social.png') url('/images/google.png') url('/images/astronaut.svg') url('/images/planet.svg');
+            content: url("/img/fondo_inicio.png");
         }
 
         .breadcrumb-item {
@@ -661,120 +662,120 @@
                     <div class="tab-content px-1 pt-1">
                         <div class="tab-pane active" id="tab1" role="tabpanel" aria-labelledby="base-tab1">
                             <div class="row">
-                                <div class="col-3"><img class="img_avatar_sel" onclick="asignarURL('avatars/1.png')"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar" onclick="asignarURL('avatars/1.png')"
                                         src="{{ asset('avatars/1.png') }}" alt="1.png"></div>
-                                <div class="col-3"><img class="img_avatar_sel" onclick="asignarURL('avatars/2.png')"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar" onclick="asignarURL('avatars/2.png')"
                                         src="{{ asset('avatars/2.png') }}" alt="1.png"></div>
-                                <div class="col-3"><img class="img_avatar_sel" onclick="asignarURL('avatars/3.png')"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar" onclick="asignarURL('avatars/3.png')"
                                         src="{{ asset('avatars/3.png') }}" alt="1.png"></div>
-                                <div class="col-3"><img class="img_avatar_sel" onclick="asignarURL('avatars/4.png')"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar" onclick="asignarURL('avatars/4.png')"
                                         src="{{ asset('avatars/4.png') }}" alt="1.png"></div>
                             </div>
                             <div class="row">
-                                <div class="col-3"><img class="img_avatar_sel" onclick="asignarURL('avatars/5.png')"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar" onclick="asignarURL('avatars/5.png')"
                                         src="{{ asset('avatars/5.png') }}" alt="1.png"></div>
-                                <div class="col-3"><img class="img_avatar_sel" onclick="asignarURL('avatars/6.png')"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar" onclick="asignarURL('avatars/6.png')"
                                         src="{{ asset('avatars/6.png') }}" alt="1.png"></div>
-                                <div class="col-3"><img class="img_avatar_sel" onclick="asignarURL('avatars/7.png')"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar" onclick="asignarURL('avatars/7.png')"
                                         src="{{ asset('avatars/7.png') }}" alt="1.png"></div>
-                                <div class="col-3"><img class="img_avatar_sel" onclick="asignarURL('avatars/8.png')"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar" onclick="asignarURL('avatars/8.png')"
                                         src="{{ asset('avatars/8.png') }}" alt="1.png"></div>
                             </div>
                             <div class="row">
-                                <div class="col-3"><img class="img_avatar_sel" onclick="asignarURL('avatars/9.png')"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar" onclick="asignarURL('avatars/9.png')"
                                         src="{{ asset('avatars/9.png') }}" alt="1.png"></div>
-                                <div class="col-3"><img class="img_avatar_sel"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/10.png')" src="{{ asset('avatars/10.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-3"><img class="img_avatar_sel"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/11.png')" src="{{ asset('avatars/11.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-3"><img class="img_avatar_sel"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/12.png')" src="{{ asset('avatars/12.png') }}"
                                         alt="1.png"></div>
                             </div>
                             <div class="row">
-                                <div class="col-3"><img class="img_avatar_sel"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/13.png')" src="{{ asset('avatars/13.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-3"><img class="img_avatar_sel"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/14.png')" src="{{ asset('avatars/14.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-3"><img class="img_avatar_sel"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/15.png')" src="{{ asset('avatars/15.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-3"><img class="img_avatar_sel"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/16.png')" src="{{ asset('avatars/16.png') }}"
                                         alt="1.png"></div>
                             </div>
                             <div class="row">
-                                <div class="col-3"><img class="img_avatar_sel"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/17.png')" src="{{ asset('avatars/17.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-3"><img class="img_avatar_sel"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/18.png')" src="{{ asset('avatars/18.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-3"><img class="img_avatar_sel"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/19.png')" src="{{ asset('avatars/19.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-3"><img class="img_avatar_sel"
+                                <div class="col-3"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/20.png')" src="{{ asset('avatars/20.png') }}"
                                         alt="1.png"></div>
                             </div>
                         </div>
                         <div class="tab-pane" id="tab2" role="tabpanel" aria-labelledby="base-tab2">
                             <div class="row">
-                                <div class="col-4 colavatar"><img class="img_avatar_sel"
+                                <div class="col-4 colavatar"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/21.png')" src="{{ asset('avatars/21.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-4 colavatar"><img class="img_avatar_sel"
+                                <div class="col-4 colavatar"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/22.png')" src="{{ asset('avatars/22.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-4 colavatar"><img class="img_avatar_sel"
+                                <div class="col-4 colavatar"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/23.png')" src="{{ asset('avatars/23.png') }}"
                                         alt="1.png"></div>
                             </div>
                             <div class="row">
-                                <div class="col-4 colavatar"><img class="img_avatar_sel"
+                                <div class="col-4 colavatar"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/24.png')" src="{{ asset('avatars/24.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-4 colavatar"><img class="img_avatar_sel"
+                                <div class="col-4 colavatar"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/25.png')" src="{{ asset('avatars/25.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-4 colavatar"><img class="img_avatar_sel"
+                                <div class="col-4 colavatar"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/26.png')" src="{{ asset('avatars/26.png') }}"
                                         alt="1.png"></div>
                             </div>
                             <div class="row">
-                                <div class="col-4 colavatar"><img class="img_avatar_sel"
+                                <div class="col-4 colavatar"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/27.png')" src="{{ asset('avatars/27.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-4 colavatar"><img class="img_avatar_sel"
+                                <div class="col-4 colavatar"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/28.png')" src="{{ asset('avatars/28.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-4 colavatar"><img class="img_avatar_sel"
+                                <div class="col-4 colavatar"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/29.png')" src="{{ asset('avatars/29.png') }}"
                                         alt="1.png"></div>
                             </div>
                             <div class="row">
-                                <div class="col-4 colavatar"><img class="img_avatar_sel"
+                                <div class="col-4 colavatar"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/30.png')" src="{{ asset('avatars/30.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-4 colavatar"><img class="img_avatar_sel"
+                                <div class="col-4 colavatar"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/31.png')" src="{{ asset('avatars/31.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-4 colavatar"><img class="img_avatar_sel"
+                                <div class="col-4 colavatar"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/32.png')" src="{{ asset('avatars/32.png') }}"
                                         alt="1.png"></div>
                             </div>
                             <div class="row">
-                                <div class="col-4 colavatar"><img class="img_avatar_sel"
+                                <div class="col-4 colavatar"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/33.png')" src="{{ asset('avatars/33.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-4 colavatar"><img class="img_avatar_sel"
+                                <div class="col-4 colavatar"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/34.png')" src="{{ asset('avatars/34.png') }}"
                                         alt="1.png"></div>
-                                <div class="col-4 colavatar"><img class="img_avatar_sel"
+                                <div class="col-4 colavatar"><img loading="lazy" class="img_avatar_sel" tabindex="0" role="button" alt="Avatar"
                                         onclick="asignarURL('avatars/35.png')" src="{{ asset('avatars/35.png') }}"
                                         alt="1.png"></div>
                             </div>
@@ -835,11 +836,11 @@
                 <h1>BiblioPED</h1>
                 <h3>
                     Para una mejor experiencia se recomienda utilizar el navegador
-                    <strong>( <img style="width: 23px" src="/images/google.png" alt=""> Google Chrome
+                    <strong>( <img loading="lazy" style="width: 23px" src="/images/google.png" alt=""> Google Chrome
                         )</strong>
                 </h3>
-                <img id="astronaut" src="images/astronaut.svg" />
-                <img id="planet" src="images/planet.svg" />
+                <img id="astronaut" loading="lazy" src="images/astronaut.svg" alt="" />
+                <img id="planet" loading="lazy" src="images/planet.svg" alt="" />
             </div>
         </div>
     </div>
@@ -856,9 +857,7 @@
     </footer>
     <!-- END: Footer-->
 
-    <script src="{{ asset('js/jquery.3.6.min.js') }}"></script>
-
-    <script src="{{ asset('js/app.js') }}"></script>
+    @vite('resources/js/app.js')
 
     <!-- BEGIN: Vendor JS-->
     <script src="{{ asset('app-assets/vendors/js/vendors.min.js') }}"></script>
@@ -879,666 +878,10 @@
     <script src="{{ asset('app-assets/vendors/js/extensions/toastr.min.js') }}"></script>
     <script src="{{ asset('app-assets/js/scripts/extensions/toastr.js') }}"></script>
     <script src="{{ asset('app-assets/js/scripts/tooltip/tooltip.js') }}"></script>
-    <script src="{{ asset('app-assets/js/html2pdf.bundle.min.js') }}"></script>
     <!-- END: Page JS-->
 
     <script src="{{ asset('app-assets/vendors/js/tables/datatable/datatables.min.js') }}"></script>
 
-    <script>
-        const loginBtn = document.querySelector("label.login");
-        const signupBtn = document.querySelector("label.signup");
-        const loginForm = document.querySelector("form.login");
-
-        signupBtn.onclick = (()=>{
-            loginForm.style.marginLeft = "-50%";
-            loginText.style.marginLeft = "-50%";
-        });
-        loginBtn.onclick = (()=>{
-            loginForm.style.marginLeft = "0%";
-            loginText.style.marginLeft = "0%";
-        });
-    </script>
-    <script>
-        // Todas las peticiones de jQuery envían el token CSRF (la SPA con axios usa la cookie XSRF-TOKEN).
-        $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') } });
-
-        // Mensaje de un error de la API v1 (application/problem+json); `detail` puede traer HTML sencillo.
-        function mensajeDeError(xhr) {
-            return (xhr && xhr.responseJSON && xhr.responseJSON.detail) || 'No se pudo completar la acción.';
-        }
-
-        getBrowserInfo();
-
-        toastr.options = {
-            "closeButton": true,
-            "newestOnTop": false,
-            "progressBar": false,
-            "positionClass": "toast-top-right",
-            "preventDuplicates": false,
-            "onclick": null,
-            "showDuration": "500",
-            "hideDuration": "1000",
-            "timeOut": "5000",
-            "extendedTimeOut": "1000",
-            "showEasing": "swing",
-            "hideEasing": "linear",
-            "showMethod": "fadeIn",
-            "hideMethod": "fadeOut"
-        }
-
-        var imagen_ruta = 'avatars/default.png';
-
-        $(document).ready(function() {
-            $('#btnLogin').on('click', function(e) {
-                e.preventDefault();
-                var formData = $('#miFormulario').serialize();
-                $.ajax({
-                    url: '/api/v1/sesion',
-                    type: 'POST',
-                    data: formData,
-                    success: function(response) {
-                        if (response[1] == 1) {
-                            toastr.success(response[0]);
-                            $('#modalLoginForm').modal('hide');
-                            if (response[2] == "estudiante" || response[2] == "docente") {
-                                setTimeout(() => {
-                                    window.location.reload();
-                                }, 2000);
-                            } else {
-                                setTimeout(() => {
-                                    location.href = "/admin";
-                                }, 2000);
-                            }
-
-                        } else {
-                            toastr.error(response[0]);
-                        }
-                    },
-                    error: function(xhr) {
-                        toastr.error(mensajeDeError(xhr));
-                    }
-                });
-            });
-
-            $('#btnRegistrar').on('click', function(e) {
-                e.preventDefault();
-                var formDataSerialized = $('#miFormulario2').serialize();
-
-                // Agregar la variable extra a la cadena serializada
-                var variableExtra = 'imagen=' + imagen_ruta;
-                formDataSerialized += '&' + variableExtra;
-
-                $.ajax({
-                    url: '/api/v1/registro',
-                    type: 'POST',
-                    data: formDataSerialized,
-                    success: function(response) {
-                        if (response[1] == 1) {
-                            toastr.success(response[0]);
-                            $('#modalLoginForm2').modal('hide');
-                            setTimeout(() => {
-                                window.location.reload();
-                            }, 2000);
-                        } else {
-                            toastr.error(response[0]);
-                        }
-                    },
-                    error: function(xhr) {
-                        toastr.error(mensajeDeError(xhr));
-                    }
-                });
-            });
-
-            $('#btnCerrarSesion').on('click', function(e) {
-                e.preventDefault();
-                $.ajax({
-                    url: '/api/v1/sesion',
-                    type: 'DELETE',
-                    success: function(response) {
-                        setTimeout(() => {
-                            location.href = "/";
-                        }, 1000);
-                    },
-                    error: function(error) {
-                        toastr.warning(error);
-                    }
-                });
-            });
-
-            $.ajax({
-                url: '/api/v1/sesion',
-                type: 'GET',
-                success: function(response) {
-                    if (response.id != null) {
-                        verNotificaciones();
-
-                        setInterval(() => {
-                            verNotificaciones();
-                        }, 10000);
-                    }
-                },
-                error: function(error) {
-                    toastr.warning(error);
-                }
-            });
-        });
-
-        function getBrowserInfo() {
-            var ua = navigator.userAgent,
-                tem,
-                M = ua.match(/(opera|chrome|safari|firefox|msie|trident(?=\/))\/?\s*(\d+)/i) || [];
-            if (/trident/i.test(M[1])) {
-                tem = /\brv[ :]+(\d+)/g.exec(ua) || [];
-                return 'IE ' + (tem[1] || '');
-            }
-            if (M[1] === 'Chrome') {
-                tem = ua.match(/\b(OPR|Edge)\/(\d+)/);
-                if (tem != null) return tem.slice(1).join(' ').replace('OPR', 'Opera');
-            }
-            M = M[2] ? [M[1], M[2]] : [navigator.appName, navigator.appVersion, '-?'];
-            if ((tem = ua.match(/version\/(\d+)/i)) != null) M.splice(1, 1, tem[1]);
-
-            if (M[0] != "Chrome") {
-                mostrarErrorNavegador();
-            }
-        };
-
-        function mostrarErrorNavegador() {
-            document.getElementById("errorNavegador").style.display = "block";
-            var particles = {
-                fpsLimit: 60,
-                particles: {
-                    number: {
-                        value: 160,
-                        density: {
-                            enable: true,
-                            area: 700,
-                        },
-                    },
-                    color: {
-                        value: "#ffffff",
-                    },
-                    shape: {
-                        type: "circle",
-                    },
-                    opacity: {
-                        value: 1,
-                        random: {
-                            enable: true,
-                            minimumValue: 0.1,
-                        },
-                        animation: {
-                            enable: true,
-                            speed: 1,
-                            minimumValue: 0,
-                            sync: false,
-                        },
-                    },
-                    size: {
-                        value: 3,
-                        random: {
-                            enable: true,
-                            minimumValue: 1,
-                        },
-                    },
-                    move: {
-                        enable: true,
-                        speed: 0.17,
-                        direction: "none",
-                        random: true,
-                        straight: false,
-                        outModes: {
-                            default: "out",
-                        },
-                    },
-                },
-                interactivity: {
-                    detectsOn: "canvas",
-                    events: {
-                        resize: false,
-                    },
-                },
-                detectRetina: true,
-            };
-
-            tsParticles.load("tsparticles", particles);
-        }
-
-        function asignarURL(url) {
-            var url_nueva = "{{ asset('') }}" + url;
-            $('#modal_avatar').modal('hide');
-            $("#imagen_avatar").attr("src", url_nueva);
-            imagen_ruta = url;
-        }
-
-        function verNotificaciones() {
-            $.ajax({
-                url: '/api/v1/notificaciones',
-                type: 'GET',
-                success: function(response) {
-                    var numero_n = document.getElementById("numero_notificaciones");
-                    var count = 0;
-                    var div = document.getElementById("lista_notificaciones");
-                    div.innerHTML = "";
-                    response.forEach(element => {
-                        var estilo = "";
-                        var clase = "";
-
-                        if (element.estado == 'cerrado') {
-                            estilo = "style='background-color: #f9a8252e'";
-                            count++;
-                        }
-
-
-                        if (element.tipo == 0) {
-                            clase = "feather icon-share-2 icon-bg-circle bg-yellow bg-darken-3";
-                            div.innerHTML += "<a style='width: 100%' onclick='cambiarEstadoNotificacion(\"" + element._id
-                                .$oid + "\", \"" + element.ruta + "\")' type='button'>" +
-                                "<div " + estilo + " class='media'>" +
-                                "<div class='media-left align-self-center'><i class='" + clase +
-                                "'></i></div>" +
-                                "<div class='media-body'>" +
-                                "<h6 class='media-heading'><strong>Nueva Recomendación!</strong></h6>" +
-                                "<p class='notification-text font-small-3 text-muted'>El docente <strong>" +
-                                element.profesor.nombre +
-                                "</strong> te recomendado un contenido.</p><small>" +
-                                "<time class='media-meta text-muted' datetime='2015-06-11T18:29:20+08:00'><strong>" +
-                                element.fecha + " | " + element.horas + "</strong></time></small>" +
-                                "</div>" +
-                                "</div>" +
-                                "</a>"
-                        } else {
-                            if (element.tipo == 1) {
-                                clase = "feather icon-users icon-bg-circle bg-yellow bg-darken-3";
-                                div.innerHTML += "<a style='width: 100%' onclick='cambiarEstadoNotificacion(\"" + element
-                                    ._id.$oid + "\", \"" + element.ruta_foro + "\")' type='button'>" +
-                                    "<div " + estilo + " class='media'>" +
-                                    "<div class='media-left align-self-center'><i class='" + clase +
-                                    "'></i></div>" +
-                                    "<div class='media-body'>" +
-                                    "<h6 class='media-heading'><strong>Nueva invitación a foro!</strong></h6>" +
-                                    "<p class='notification-text font-small-3 text-muted'>El docente <strong>" +
-                                    element.profesor.nombre +
-                                    "</strong> te invito a un foro.</p><small>" +
-                                    "<time class='media-meta text-muted' datetime='2015-06-11T18:29:20+08:00'><strong>" +
-                                    element.fecha + " | " + element.horas + "</strong></time></small>" +
-                                    "</div>" +
-                                    "</div>" +
-                                    "</a>"
-                            } else {
-                                if (element.tipo == 2) {
-                                    clase = "feather icon-thumbs-up icon-bg-circle bg-yellow bg-darken-3";
-                                    div.innerHTML += "<a style='width: 100%' onclick='cambiarEstadoNotificacion(\"" +
-                                        element._id.$oid + "\", \"" + element.ruta +
-                                        "\")' type='button'>" +
-                                        "<div " + estilo + " class='media'>" +
-                                        "<div class='media-left align-self-center'><i class='" + clase +
-                                        "'></i></div>" +
-                                        "<div class='media-body'>" +
-                                        "<h6 class='media-heading'><strong>Nueva reacción!</strong></h6>" +
-                                        "<p class='notification-text font-small-3 text-muted' style='text-transform: capitalize'>" +
-                                        element.tema + ".</p><small>" +
-                                        "<time class='media-meta text-muted' datetime='2015-06-11T18:29:20+08:00'><strong>" +
-                                        element.fecha + " | " + element.horas +
-                                        "</strong></time></small>" +
-                                        "</div>" +
-                                        "</div>" +
-                                        "</a>"
-                                } else {
-                                    if(element.tipo == 20){
-                                        clase ="feather icon-message-circle icon-bg-circle bg-yellow bg-darken-3";
-                                        div.innerHTML += "<a style='width: 100%' onclick='cambiarEstadoNotificacion(\"" +
-                                        element._id.$oid + "\", \"" + element.ruta_foro +
-                                        "\")' type='button'>" +
-                                        "<div " + estilo + " class='media'>" +
-                                        "<div class='media-left align-self-center'><i class='" + clase +
-                                        "'></i></div>" +
-                                        "<div class='media-body'>" +
-                                        "<h6 class='media-heading'><strong>Nuevo comentario en foro!</strong></h6>" +
-                                        "<p class='notification-text font-small-3 text-muted' style='text-transform: capitalize'>" +
-                                        element.tema + ".</p><small>" +
-                                        "<time class='media-meta text-muted' datetime='2015-06-11T18:29:20+08:00'><strong>" +
-                                        element.fecha + " | " + element.horas +
-                                        "</strong></time></small>" +
-                                        "</div>" +
-                                        "</div>" +
-                                        "</a>"
-                                    }else{
-                                        clase ="feather icon-message-circle icon-bg-circle bg-yellow bg-darken-3";
-                                        div.innerHTML += "<a style='width: 100%' onclick='cambiarEstadoNotificacion(\"" +
-                                        element._id.$oid + "\", \"" + element.ruta +
-                                        "\")' type='button'>" +
-                                        "<div " + estilo + " class='media'>" +
-                                        "<div class='media-left align-self-center'><i class='" + clase +
-                                        "'></i></div>" +
-                                        "<div class='media-body'>" +
-                                        "<h6 class='media-heading'><strong>Nuevo comentario!</strong></h6>" +
-                                        "<p class='notification-text font-small-3 text-muted' style='text-transform: capitalize'>" +
-                                        element.tema + ".</p><small>" +
-                                        "<time class='media-meta text-muted' datetime='2015-06-11T18:29:20+08:00'><strong>" +
-                                        element.fecha + " | " + element.horas +
-                                        "</strong></time></small>" +
-                                        "</div>" +
-                                        "</div>" +
-                                        "</a>"
-                                    }
-                                    
-                                }
-                            }
-
-                        }
-                    });
-
-                    numero_n.innerHTML = count;
-                },
-                error: function(error) {
-                    toastr.warning(error);
-                }
-            });
-        }
-
-        function buscarPablabraDiccionario(texto_p) {
-            const abreviaturas = [{
-                    "abreviatura": "adj.",
-                    "color": "#FF0000"
-                },
-                {
-                    "abreviatura": "adv.",
-                    "color": "#1c7a1c"
-                },
-                {
-                    "abreviatura": " s. ",
-                    "color": "#0000FF"
-                },
-                {
-                    "abreviatura": " ár. ",
-                    "color": "#0000FF"
-                },
-                {
-                    "abreviatura": " v.",
-                    "color": "#FFFF00"
-                },
-                {
-                    "abreviatura": "pl.",
-                    "color": "#FF00FF"
-                },
-                {
-                    "abreviatura": "sing.",
-                    "color": "#0089ff"
-                },
-                {
-                    "abreviatura": "f.",
-                    "color": "#FFA500"
-                },
-                {
-                    "abreviatura": "p.",
-                    "color": "#FFFF00"
-                },
-                {
-                    "abreviatura": " m.",
-                    "color": "#800080"
-                },
-                {
-                    "abreviatura": " n. ",
-                    "color": "#008000"
-                },
-                {
-                    "abreviatura": "prep. ",
-                    "color": "#008080"
-                },
-                {
-                    "abreviatura": " us. ",
-                    "color": "#008080"
-                },
-                {
-                    "abreviatura": "conj. ",
-                    "color": "#800000"
-                },
-                {
-                    "abreviatura": "pron. ",
-                    "color": "#808000"
-                },
-                {
-                    "abreviatura": "interj. ",
-                    "color": "#FF1493"
-                },
-                {
-                    "abreviatura": "refl. ",
-                    "color": "#FFD700"
-                },
-                {
-                    "abreviatura": "gr. ",
-                    "color": "#FFD700"
-                },
-                {
-                    "abreviatura": "fig. ",
-                    "color": "#A0522D"
-                },
-                {
-                    "abreviatura": "lit. ",
-                    "color": "#006400"
-                },
-                {
-                    "abreviatura": "hisp. ",
-                    "color": "#006400"
-                },
-                {
-                    "abreviatura": "obs. ",
-                    "color": "#8B0000"
-                },
-                {
-                    "abreviatura": "esp. ",
-                    "color": "#FF4500"
-                },
-                {
-                    "abreviatura": "etc. ",
-                    "color": "#2E8B57"
-                },
-                {
-                    "abreviatura": "pág. ",
-                    "color": "#4B0082"
-                },
-                {
-                    "abreviatura": "ed. ",
-                    "color": "#9932CC"
-                },
-                {
-                    "abreviatura": "sig. ",
-                    "color": "#DC143C"
-                },
-                {
-                    "abreviatura": "gr. ",
-                    "color": "#000080"
-                },
-                {
-                    "abreviatura": "lat. ",
-                    "color": "#2E8B57"
-                },
-                {
-                    "abreviatura": "Mar. ",
-                    "color": "#8B0000"
-                },
-                {
-                    "abreviatura": "fam. ",
-                    "color": "#4B0082"
-                },
-                {
-                    "abreviatura": "orig. ",
-                    "color": "#00BFFF"
-                },
-                {
-                    "abreviatura": "tr. ",
-                    "color": "#000080"
-                },
-                {
-                    "abreviatura": "tech. ",
-                    "color": "#800000"
-                },
-                {
-                    "abreviatura": "p. ej. ",
-                    "color": "#008B8B"
-                },
-                {
-                    "abreviatura": " c. ",
-                    "color": "#8B4513"
-                },
-                {
-                    "abreviatura": "apr. ",
-                    "color": "#556B2F"
-                },
-                {
-                    "abreviatura": "fig. ret. ",
-                    "color": "#FF69B4"
-                },
-                {
-                    "abreviatura": "tr. ",
-                    "color": "#FFA500"
-                },
-                {
-                    "abreviatura": "1.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "2.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "3.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "4.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "5.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "6.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "7.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "8.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "9.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "10.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "11.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "12.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "13.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "14.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "15.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "16.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "17.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "18.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "19.",
-                    "color": "#ff0000"
-                },
-                {
-                    "abreviatura": "20.",
-                    "color": "#ff0000"
-                },
-            ];
-
-            if(texto_p != null){
-                document.getElementById("palabra_buscar").value = texto_p;
-            }
-           
-            const textoBuscar = texto_p == null ?  document.getElementById("palabra_buscar").value : texto_p;
-           
-            $.ajax({
-                url: '/api/v1/diccionario/palabra?palabra=' + encodeURIComponent(textoBuscar),
-                type: 'GET',
-                success: function(response) {
-                    response.significado = response.significado.replace(/\. (\d+)\./g, ".<br> $1.");
-                    response.significado = response.significado.replace(/- /g, "");
-
-                    for (const item of abreviaturas) {
-                        response.significado = response.significado.split(item.abreviatura).join("<span style='color:" + item.color + "; font-weight: bold'>" + item.abreviatura + "</span>");
-                    }
-
-                    document.getElementById("definicion").innerHTML =
-                        "<strong style='font-style: italic; font-size: 20px'>Definición de ("+textoBuscar+")</strong><br>" + response
-                        .significado;
-                    document.getElementById("mensaje_opcional").innerHTML = response.mensaje_opcional;
-
-                    var div = "";
-                    response.imagenes.forEach(element => {
-                        const imageHTML =
-                            `<img src="data:image/png;base64,${element.url}" alt="Imagen" />`;
-                        div += imageHTML;
-                    });
-
-                    document.getElementById("imagenes_palabra").innerHTML = div;
-
-                    if(response.sugerencias.length > 0){
-                        document.getElementById("sugerencias").style.display = "flex";
-                        var div_sug = '<p style="width: 100%;font-size: 20px;color: #009199;font-weight: bold;">Busquedas relacionadas</p><br>';  
-                        response.sugerencias.forEach(element => {
-                            div_sug += '<span onclick="buscarPablabraDiccionario(\'' + element + '\')" class="badge badge_sug badge-warning">'+element+'</span>';
-                        });
-
-                        document.getElementById("sugerencias").innerHTML = div_sug;
-                    }else{
-                        document.getElementById("sugerencias").style.display = "none";
-                    }
-                    
-                },
-                error: function(error) {
-                    toastr.warning(error);
-                }
-            });
-
-        }
-
-        function cambiarEstadoNotificacion(elemento, ruta) {
-            var id = elemento;
-            $.ajax({
-                url: '/api/v1/notificaciones/' + encodeURIComponent(id) + '/leida',
-                type: 'POST',
-                success: function(response) {
-                    verNotificaciones();
-                    location.href = "/" + ruta;
-                },
-            });
-        }
-    </script>
 </body>
 
 </html>

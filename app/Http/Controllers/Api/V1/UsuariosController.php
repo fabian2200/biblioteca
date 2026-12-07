@@ -28,27 +28,27 @@ class UsuariosController extends Controller
     {
         $this->admin->crear('docente', $request->validated());
 
-        return response()->json(['Docente registrado corectamente.', 1, 'docente'], 201);
+        return response()->json(['Docente registrado correctamente.', 1, 'docente'], 201);
     }
 
     public function crearEstudiante(UsuarioAdminRequest $request): JsonResponse
     {
         $this->admin->crear('estudiante', $request->validated());
 
-        return response()->json(['Estudiante registrado corectamente.', 1, 'estudiante'], 201);
+        return response()->json(['Estudiante registrado correctamente.', 1, 'estudiante'], 201);
     }
 
     public function editarDocente(UsuarioAdminRequest $request, string $id): JsonResponse
     {
         $this->admin->editar('docente', $id, $request->validated());
 
-        return response()->json(['Docente modificado corectamente.', 1, 'docente']);
+        return response()->json(['Docente modificado correctamente.', 1, 'docente']);
     }
 
     public function editarEstudiante(UsuarioAdminRequest $request, string $id): JsonResponse
     {
         $this->admin->editar('estudiante', $id, $request->validated());
 
-        return response()->json(['Estudiante modificado corectamente.', 1, 'estudiante']);
+        return response()->json(['Estudiante modificado correctamente.', 1, 'estudiante']);
     }
 }

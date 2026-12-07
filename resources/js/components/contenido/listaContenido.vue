@@ -134,7 +134,7 @@ export default {
                     }, 200);
                 });
             } catch (error) {
-                console.log(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
             }
         },
         filtrarDatos(){
@@ -152,10 +152,7 @@ export default {
         editarContenido(objetoParaEnviar, editableP){
             this.$router.push({
                 name: 'editarContenido',
-                params: {
-                    objeto: JSON.stringify(objetoParaEnviar),
-                    editable: editableP
-                },
+                state: { objeto: JSON.stringify(objetoParaEnviar), editable: editableP },
             });
         },
         mensajeEliminar(objetoParaEnviar){
@@ -175,8 +172,7 @@ export default {
             })
         },
         async eliminarContenido(objetoParaEnviar){
-            var navigate = this.$router;
-            this.loading = true;
+                        this.loading = true;
 
             const formData = new FormData();
             formData.append('tipo_contenido', objetoParaEnviar.tipo_contenido);
@@ -193,12 +189,10 @@ export default {
                     }
 
                     this.loading = false;
-                    setTimeout(() => {
-                        navigate.push({ name: 'listaContenido' })
-                    }, 1000)
+                    this.listarContenido();
                 });
             } catch (error) {
-                console.log(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
             }
         }
     },

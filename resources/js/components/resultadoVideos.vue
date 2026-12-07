@@ -214,7 +214,7 @@ export default {
                 this.paginador();   
                 
             } catch (error) {
-                console.log(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
             }
         },
         async paginador() {
@@ -273,7 +273,7 @@ export default {
                    this.paginador();
                 }
             } catch (error) {
-                console.log(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
             }
         },
         async BuscarResultadoNuevamente () {
@@ -289,7 +289,7 @@ export default {
 
                 this.paginador();
             } catch (error) {
-                console.log(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
             }
         },
         async BuscarConAudio() {
@@ -318,7 +318,6 @@ export default {
                 if (response.data == 0) {
                     document.getElementById("microfono").style.display = "none";
                 }
-                console.log(response);
             });
         },
         mostrarFiltros() {
@@ -375,7 +374,7 @@ export default {
                     this.loading = false;
                 });
             } catch (error) {
-                console.log(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
             }
         },
         verContenidoVideo(id, tipo, ruta){

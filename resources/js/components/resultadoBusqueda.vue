@@ -71,7 +71,7 @@
                                             <li v-for="(item, index) in datos" class="media" style="display: flex; justify-content: center; align-items: center;">
                                                 <div class="media-body media-search" style="max-width: 75%;">
                                                     <p class="lead mb-0"><a :href="'/contenido/'+item.contenido_busqueda.id_contenido+'/'+item.contenido_busqueda.tipo_contenido"><span class="text-bold-600 under">{{ item.contenido_busqueda.titulo }}</span></a></p>
-                                                    <p v-html="item.parrafo" style="color: #131414"></p>
+                                                    <p v-html="$sanear(item.parrafo)" style="color: #131414"></p>
                                                     <ul class="list-inline list-inline-pipe text-muted">
                                                         <li> Grado {{ item.contenido_busqueda.grado }}º</li>
                                                         <li><strong>{{ item.contenido_busqueda.tipo_contenido == "N" ? "Asignatura" : "Módulo Transversal" }}</strong></li>
@@ -230,7 +230,7 @@ export default {
                 this.paginador();   
                 
             } catch (error) {
-                console.log(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
             }
         },
         async paginador() {
@@ -290,7 +290,7 @@ export default {
                     this.paginador();
                 }
             } catch (error) {
-                console.log(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
             }
         },
         async BuscarResultadoNuevamente () {
@@ -315,7 +315,7 @@ export default {
                     this.paginador();
                 });
             } catch (error) {
-                console.log(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
             }
         },
         resaltaPalabra(){
@@ -363,7 +363,6 @@ export default {
                 if (response.data == 0) {
                     document.getElementById("microfono").style.display = "none";
                 }
-                console.log(response);
             });
         },
         mostrarFiltros() {
@@ -425,7 +424,7 @@ export default {
                     this.tiempoConsulta = tiempoTranscurrido;
                 });
             } catch (error) {
-                console.log(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
             }
         }
     }

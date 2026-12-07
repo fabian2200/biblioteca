@@ -1,0 +1,354 @@
+.profile-card-with-stats .btn-float {
+    padding: 8px 14px 4px 14px;
+}
+
+.iiz__img {
+    height: 100% !important;
+}
+
+.profile-card-with-cover .card-profile-image {
+    position: absolute;
+    top: 130px;
+    width: 100%;
+    text-align: center;
+}
+
+.profile-card-with-cover .card-profile-image img.img-border {
+    border: 5px solid #fff;
+    width: 122px;
+    height: 122px;
+}
+
+.profile-card-with-cover .profile-card-with-cover-content {
+    padding-top: 4rem;
+}
+
+#user-profile .profile-with-cover .profil-cover-details {
+    position: absolute;
+    margin-top: 210px;
+}
+
+#user-profile .profile-with-cover .profil-cover-details .profile-image img.img-border {
+    border: 5px solid #fff;
+}
+
+#user-profile .profile-with-cover .profil-cover-details .card-title {
+    color: #fff;
+    text-shadow: 1px 1px 4px #1b2942;
+}
+
+#user-profile .navbar-profile {
+    margin-left: 130px;
+}
+
+#users-contacts .delete i,
+#users-contacts .favorite i {
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+
+#users-contacts .favorite.active {
+    color: #ffa87d;
+}
+
+.app-content .sidebar-toggle {
+    position: absolute;
+    cursor: pointer;
+    margin-top: 4px;
+}
+
+.app-content .content-overlay {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    position: absolute;
+    display: block;
+    z-index: 2;
+    visibility: hidden;
+}
+
+.app-content .content-overlay.show {
+    visibility: visible;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+@media only screen and (max-width: 992px) {
+    .app-content .bug-list-search form {
+        margin-left: 3rem;
+    }
+
+    .app-content .sidebar-left {
+        transform: translateX(-100%);
+        transition: 300ms ease all;
+        display: none;
+    }
+
+    .app-content .sidebar-left.show {
+        display: block;
+        position: fixed;
+        top: 56px;
+        width: 300px;
+        z-index: 1036;
+        left: 0;
+        transform: translateX(0%);
+        height: calc(100% - 56px);
+        transition: 300ms ease all;
+        overflow-y: scroll;
+    }
+
+    .app-content .sidebar-left.show .card {
+        margin-bottom: 0;
+    }
+}
+
+.timeline-item {
+    list-style: none;
+}
+
+.dropzone {
+    min-height: 350px;
+    border: 2px dashed #808080;
+    background: #F5F7FA;
+    border-radius: 19px;
+}
+
+.miembrosComunidad {
+    background-color: #dfdfdf;
+    border-radius: 20px;
+}
+
+.v3-footer {
+    display: none;
+}
+
+.comentar {
+    color: white;
+    background-color: #009199;
+    position: absolute;
+    right: 0px;
+    top: 0px;
+    font-size: 1.6em;
+    cursor: pointer;
+    padding: 9px;
+    border-radius: 0px 4px 4px 0px;
+}
+
+.burbuja {
+    border-radius: 14px;
+    padding: 10px;
+    background-color: #efefefeb;
+    width: 92%;
+}
+
+.burbuja2 {
+    border-radius: 14px;
+    padding: 10px;
+    background-color: #efefefeb;
+    width: 80%;
+}
+
+.eliminarcomemntario {
+    position: absolute;
+    top: 20px;
+    right: -10px;
+    font-size: 15px;
+    color: gray;
+    cursor: pointer;
+}
+
+.eliminarcomemntario:hover {
+    color: rgb(85, 84, 84);
+}
+
+.btn_cerar_modal {
+    position: absolute;
+    right: 21px;
+    top: 22px;
+    background-color: #e75252 !important;
+    opacity: 1;
+    color: white;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    border: 6px solid white !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn_cerar_modal:hover {
+    background-color: #d81515 !important;
+    color: white !important;
+    opacity: 1 !important;
+}
+
+.modal-body::-webkit-scrollbar {
+    width: 8px !important;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+    border-radius: 200px !important;
+    background: #a6a3b6 !important;
+    border: none !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+}
+
+.modal-body::-webkit-scrollbar-track {
+    background-color: #ffff;
+    border-radius: 100px;
+}
+
+.insignia {
+    position: absolute;
+    width: 40px;
+    height: 46px;
+    top: -10px;
+    right: 1px;
+    z-index: 1;
+}
+
+.opciones_comentario {
+    font-size: 28px;
+    position: absolute;
+    top: 20px;
+    z-index: 20;
+    right: -122px;
+    cursor: pointer;
+}
+
+.menu_editar_eliminar::after {
+    font-family: "FontAwesome";
+    content: "" !important;
+    border: none !important;
+    position: relative;
+    top: 1px;
+    right: 0px;
+    padding: 0 2px 0 6px;
+    margin: 0 0.3em 0 0;
+    vertical-align: 0;
+}
+
+.miDivMegusta {
+    display: none;
+    padding: 10px;
+    background-color: rgb(238, 237, 237);
+    border: 1px solid rgb(168, 168, 168);
+    position: absolute;
+    width: 200px;
+    height: auto;
+    z-index: 999999999;
+    border-radius: 10px;
+    color: #404e67;
+}
+
+@media (max-width: 450px) {
+    #user-profile .profile-with-cover .profil-cover-details {
+        position: absolute !important;
+        margin-top: 124px !important;
+    }
+
+    .titulo_principal {
+        text-transform: uppercase;
+        font-weight: 500;
+        letter-spacing: 0.05rem;
+        font-size: 1.12rem;
+        color: white !important;
+        text-shadow: 2px 0 #000, -1px 0 #000, 0 2px #000, 0 -2px #000, 1px 1px #000, -1px -1px #000, 1px -1px #000, -1px 1px #000 !important;
+    }
+
+    .pt-4, .py-4 {
+        padding-top: 0.5rem !important;
+        padding-left: 21px !important;
+        font-size: 15px !important;
+    }
+
+    #navbarSupportedContent {
+        display: flex;
+    }
+
+    #user-profile .navbar-profile {
+        margin-left: 10px !important; 
+    }
+
+    .nav-item button {
+        width: 100%;
+        margin-bottom: 10px;  
+    } 
+
+    .nav-item {
+        margin: 0px !important;
+    }
+
+    .timeline {
+        padding: 0px !important;
+    }
+
+    .miembrosComunidad {
+        position: initial !important;
+        text-align: center;
+        height: 738px !important;
+        width: 100% !important;
+        margin-bottom: 29px;
+        background-size: cover;
+        background-image: url(/img/podio.png);
+    }
+
+    .miembro_box {
+        width: 50% !important;
+    }
+
+    .letra_publicacion {
+        font-size: 13px !important;
+        font-weight: bold !important;
+        color: rgb(89, 87, 87) !important;
+        line-height: 23px !important;
+    }
+
+    .media_box_movil {
+        padding-left: 0px !important;
+    }
+
+    .pr-1 strong {
+        font-size: 10px !important;
+    }
+
+    .pr-1 {
+        font-size: 13px !important;
+    }
+
+    .eliminarcomemntario {
+        position: absolute !important;
+        top: 12px !important;
+        right: 26px !important;
+        font-size: 12px !important;
+        color: gray !important;
+        cursor: pointer !important;
+    }
+
+    .encabezado_movil {
+        font-size: 13px !important;
+    }
+
+    .menu_mobil {
+        display: block !important;
+    }
+    
+    .opciones_comentario {
+        font-size: 28px;
+        position: absolute;
+        top: -2px !important;
+        z-index: 20;
+        right: -122px;
+        cursor: pointer;
+    }
+}
+
+@media (max-width: 1024px) {
+
+    #cuerpo_pagina {
+        padding-left: 40px !important;
+        padding-right: 40px !important;
+    }
+}

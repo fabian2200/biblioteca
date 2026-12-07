@@ -46,7 +46,7 @@
                                     <Skeleton v-if="loading"></Skeleton>
                                 </div>
                                 <div v-if="!loading">
-                                    <p v-html="foro.descripcion"></p>
+                                    <p v-html="$sanear(foro.descripcion)"></p>
                                     <br>
                                     <div class="autor">
                                         <div style="display: flex; justify-content: center; align-items: center;">
@@ -91,7 +91,7 @@
                             <a class="heading-elements-toggle"><i class="fa fa-ellipsis-v font-medium-3"></i></a>
                         </div>
                         <div class="card-content collapse show">
-                            <div id="search-results" class="card-body" v-html="item.respuesta"></div>
+                            <div id="search-results" class="card-body" v-html="$sanear(item.respuesta)"></div>
                             <a type="button" @click="mostrarOcultar(index)" style="margin-left: 25px; text-decoration: underline; color: #009c9f">Mostrtar/ocultar  respuestas ({{ item.respuestas.length }})</a>
                             <div v-if="foro.estado == 'Cerrado'" style="height: 20px"></div>
                             <div style="margin: 10px; display: none; opacity: 0;" :id="'caja_comentarios'+index" class="miDiv">
@@ -128,7 +128,7 @@
             <div class="modal-dialog modal-lg" role="document" style="max-width: 820px;">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4><strong v-html="foro.descripcion"></strong></h4>
+                        <h4><strong v-html="$sanear(foro.descripcion)"></strong></h4>
                     </div>
                     <div class="modal-body">
                         <div style="padding: 10px">
@@ -152,7 +152,7 @@
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
-                    <div class="modal-body" style="padding: 55px;" v-html="foro.contenido_html != undefined ? foro.contenido_html.cont_documento : ''"></div>
+                    <div class="modal-body" style="padding: 55px;" v-html="$sanear(foro.contenido_html != undefined ? foro.contenido_html.cont_documento : '')"></div>
                     <div class="modal-footer">
                         <button type="button" class="btn red btn-outline-danger" data-dismiss="modal">Cerrar Pestaña</button>
                     </div>
@@ -168,6 +168,7 @@
     import { QuillEditor } from '@vueup/vue-quill'
     import '@vueup/vue-quill/dist/vue-quill.snow.css';
     import Swal from 'sweetalert2';
+import { sanear } from '../../utils/sanear';
 
     export default {
         props: ['id'],
@@ -228,11 +229,15 @@
                 });
             },
             async foroData() {
-                await forosService.foro(this.id).then(respuesta => {
+                try {
+                    const respuesta = await forosService.foro(this.id);
                     this.foro = respuesta.data;
                     document.title = 'Foro - '+this.foro.titulo;
                     this.loading = false
-                });
+                } catch (error) {
+                    // 403/404 (foro ajeno o inexistente): el aviso ya lo mostró http_services.js
+                    this.$router.replace('/foros');
+                }
             },
             async guardarCambios(){
                 if(this.editandoRespuesta == false){
@@ -244,7 +249,7 @@
                     };
 
                     await forosService.guardarRespuesta(datos).then(respuesta => {
-                        toastr.success(respuesta.data);  
+                        toastr.success([].concat(respuesta.data)[0]);  
                         $("#exampleModal").modal('hide');
                         this.cancelarCambios();
                         this.foroData();
@@ -355,7 +360,7 @@
                 this.id_comentario_editar = item._id.$oid;
                 $("#exampleModal").modal('show');
                 setTimeout(()=>{
-                    document.querySelector(".ql-editor").innerHTML = item.respuesta;
+                    document.querySelector(".ql-editor").innerHTML = sanear(item.respuesta);
                 })
             }
         }

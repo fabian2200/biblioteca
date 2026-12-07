@@ -98,9 +98,9 @@ class AdministracionTest extends TestCase
     public function test_registrar_docente_y_estudiante_con_hash_y_sin_html(): void
     {
         $this->como('administrador')->postJson('/api/v1/docentes', $this->docente(['nombre' => '<script>x</script>Luis']))
-            ->assertCreated()->assertExactJson(['Docente registrado corectamente.', 1, 'docente']);
+            ->assertCreated()->assertExactJson(['Docente registrado correctamente.', 1, 'docente']);
         $this->como('administrador')->postJson('/api/v1/estudiantes', $this->estudiante(['tipo_registro' => 'administrador']))
-            ->assertCreated()->assertExactJson(['Estudiante registrado corectamente.', 1, 'estudiante']);
+            ->assertCreated()->assertExactJson(['Estudiante registrado correctamente.', 1, 'estudiante']);
 
         $d = $this->usuario('docnuevo@prueba.test');
         $this->assertSame('Luis', $d->nombre);
@@ -134,7 +134,7 @@ class AdministracionTest extends TestCase
         $base = $this->docente(['correo' => 'docente@prueba.test', 'estado' => 'Activo']);
 
         foreach ([['password' => ''], ['password' => null]] as $sin) {
-            $this->como('administrador')->putJson("/api/v1/docentes/$id", $sin + $base)->assertOk()->assertExactJson(['Docente modificado corectamente.', 1, 'docente']);
+            $this->como('administrador')->putJson("/api/v1/docentes/$id", $sin + $base)->assertOk()->assertExactJson(['Docente modificado correctamente.', 1, 'docente']);
             $this->assertSame('Clave-Docente-1', $this->usuario('docente@prueba.test')->password);
         }
 

@@ -1,181 +1,174 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import paginaBusqueda from './components/paginaBusqueda.vue'
-import ResultadoBusqueda from './components/resultadoBusqueda.vue'
-import ContenidoBusqueda from './components/contenido.vue'
-import ResultadoImagenes from './components/imagenes.vue'
-import ResultadoVideos from './components/resultadoVideos.vue'
-import historial from './components/historial.vue'
-import favoritos from './components/misFavoritos.vue'
-import miPerfil from './components/miPerfil.vue'
-import admin from './components/admin.vue'
-import recomendacionesDocente from './components/recomendacionesDocente.vue'
-import recomendacionesEstudiante from './components/recomendacionesEstudiante.vue'
-import sitioProhibido from './components/admin/sitioProhibido.vue'
-import listaForos from './components/foros/listaForos.vue'
-import Foro from './components/foros/foro.vue'
-import listaForosProfesor from './components/foros/listaForosProfesor.vue'
-import listaApuntes from './components/listaApuntes.vue'
-import listaContenido from './components/contenido/listaContenido.vue'
-import agregarContenido from './components/contenido/agregarContenido.vue'
-import editarContenido from './components/contenido/editarContenido.vue'
-import ResultadoMetafactos from './components/resultadoMetafactos.vue'
-import miComunidad from './components/miComunidad/miComunidad.vue'
-import publicacion from './components/miComunidad/publicacion.vue'
-import dashboard from './components/admin.vue'
-import bancoMentefactos from './components/mentefactos.vue'
-import verApuntes from './components/apuntes.vue'
-import contenidoVideo from './components/contenido_video.vue'
-import manuales from './components/manuales.vue'
-import adminModulo3d from './components/modulo3d/adminModulo3d.vue'
+import { http } from './services/http_services'
 
 
 const routes = [
   {
     path: '/',
     name: 'paginaBusqueda',
-    component: paginaBusqueda
+    component: () => import('./components/paginaBusqueda.vue')
   },
   {
     path: '/resultado-busqueda/:texto/:tipo/:pagina',
     name: 'ResultadoBusqueda',
-    component: ResultadoBusqueda
+    component: () => import('./components/resultadoBusqueda.vue')
   },
   {
     path: '/contenido/:id/:tipo',
     name: 'ContenidoBusqueda',
-    component: ContenidoBusqueda
+    component: () => import('./components/contenido.vue')
   },
   {
     path: '/resultado-imagenes/:texto/:tipo',
     name: 'ResultadoImagenes',
-    component: ResultadoImagenes
+    component: () => import('./components/imagenes.vue')
   },
   {
     path: '/resultado-videos/:texto/:tipo/:pagina',
     name: 'ResultadoVideos',
-    component: ResultadoVideos
+    component: () => import('./components/resultadoVideos.vue')
   },
   {
     path: '/resultado-metafactos/:texto/:tipo/:pagina',
     name: 'ResultadoMetafactos',
-    component: ResultadoMetafactos
+    component: () => import('./components/resultadoMetafactos.vue')
   },
   {
     path: '/historial',
     name: 'historial',
-    component: historial
+    component: () => import('./components/historial.vue')
   },
   {
     path: '/mis-favoritos',
     name: 'favoritos',
-    component: favoritos
+    component: () => import('./components/misFavoritos.vue')
   },
   {
     path: '/mi-perfil',
     name: 'miPerfil',
-    component: miPerfil
+    component: () => import('./components/miPerfil.vue')
   },
   {
     path: '/admin',
     name: 'admin',
-    component: admin
+    component: () => import('./components/admin.vue'),
+    meta: { roles: ['administrador'] }
   },
   {
     path: '/sitioProhibido',
     name: 'sitioProhibido',
-    component: sitioProhibido
+    component: () => import('./components/admin/sitioProhibido.vue')
   },
   {
     path: '/recomendaciones-docente',
     name: 'recomendacionesDocente',
-    component: recomendacionesDocente
+    component: () => import('./components/recomendacionesDocente.vue'),
+    meta: { roles: ['docente', 'administrador'] }
   },
   {
     path: '/recomendaciones-estudiante',
     name: 'recomendacionesEstudiante',
-    component: recomendacionesEstudiante
+    component: () => import('./components/recomendacionesEstudiante.vue')
   },
   {
     path: '/foros',
     name: 'listaForos',
-    component: listaForos
+    component: () => import('./components/foros/listaForos.vue')
   },
   {
     path: '/foro/:id',
     name: 'Foro',
-    component: Foro,
+    component: () => import('./components/foros/foro.vue'),
     props: true
   },
   {
     path: '/foros-profesor',
     name: 'listaForosProfesor',
-    component: listaForosProfesor
+    component: () => import('./components/foros/listaForosProfesor.vue'),
+    meta: { roles: ['docente', 'administrador'] }
   },
   {
     path: '/apuntes',
     name: 'listaApuntes',
-    component: listaApuntes
+    component: () => import('./components/listaApuntes.vue')
   },
   {
     path: '/lista-contenido',
     name: 'listaContenido',
-    component: listaContenido
+    component: () => import('./components/contenido/listaContenido.vue'),
+    meta: { roles: ['docente', 'administrador'] }
   },
   {
     path: '/agregar-contenido',
     name: 'agregarContenido',
-    component: agregarContenido
+    component: () => import('./components/contenido/agregarContenido.vue'),
+    meta: { roles: ['docente', 'administrador'] }
   },
   {
     path: '/editar-contenido',
     name: 'editarContenido',
-    component: editarContenido
+    component: () => import('./components/contenido/editarContenido.vue'),
+    meta: { roles: ['docente', 'administrador'] }
   },
   {
     path: '/mi-comunidad',
     name: 'miComunidad',
-    component: miComunidad
+    component: () => import('./components/miComunidad/miComunidad.vue')
   },
   {
     path: '/publicacion/:id',
     name: 'publicacion',
-    component: publicacion
+    component: () => import('./components/miComunidad/publicacion.vue')
   },
   {
     path: '/dashboard',
     name: 'dashboard',
-    component: dashboard
+    component: () => import('./components/admin.vue'),
+    meta: { roles: ['administrador'] }
   },
   {
     path: '/banco-mentefactos',
     name: 'bancoMentefactos',
-    component: bancoMentefactos
+    component: () => import('./components/mentefactos.vue')
   },
   {
     path: '/ver-apunte/:id/:tipo',
     name: 'verApuntes',
-    component: verApuntes
+    component: () => import('./components/apuntes.vue')
   },
   {
     path: '/contenido-video/:id/:tipo/:ruta_video',
     name: 'contenidoVideo',
-    component: contenidoVideo,
+    component: () => import('./components/contenido_video.vue'),
   },
   {
     path: '/manuales',
     name: 'manuales',
-    component: manuales
+    component: () => import('./components/manuales.vue')
   },
   {
     path: '/modulo-3d',
     name: 'adminModulo3d',
-    component: adminModulo3d,
+    component: () => import('./components/modulo3d/adminModulo3d.vue'),
   },
 ]
 
 const router = createRouter({
-  history: createWebHistory(process.env.BASE_URL),
+  history: createWebHistory(),
   routes
+})
+
+// Guardia de rol: sin sesión vuelve al inicio; con sesión pero sin el rol, a /sitioProhibido.
+// La autorización real la hace la API (401/403); esto solo evita mostrar pantallas vacías.
+router.beforeEach(async to => {
+  if (!to.meta.roles) return true
+  try {
+    const { data } = await http({ silencioso: true }).get('/api/v1/sesion')
+    if (!data || data.id == null) return { path: '/' }
+    return to.meta.roles.includes(data.tipo_registro) ? true : { path: '/sitioProhibido' }
+  } catch (e) {
+    return { path: '/' }
+  }
 })
 
 export default router

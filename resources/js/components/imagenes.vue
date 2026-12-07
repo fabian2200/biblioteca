@@ -122,7 +122,6 @@
 <script>
 import * as busquedaService from "../services/busqueda";
 import Skeleton from './skeleton/skeletonImagen.vue';
-import * as cheerio from 'cheerio';
 import TipoBusqueda from './tipoBusqueda';
 import headerColegio from './header/header';
 
@@ -178,15 +177,15 @@ export default {
                     });
                 });
             } catch (error) {
-                console.error(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
                 this.loading = false; 
             }
         },
         async obtenerImagenesDesdeHTML(html_array) {
             html_array.forEach(elemento => {
-                const $ = cheerio.load(elemento.datos.cont_documento);
-                $('img').each((index, element) => {
-                    const src = $(element).attr('src');
+                const doc = new DOMParser().parseFromString(elemento.datos.cont_documento, 'text/html'); // documento inerte: no ejecuta scripts ni carga imágenes
+                doc.querySelectorAll('img').forEach(element => {
+                    const src = element.getAttribute('src');
                     if (src) {
                         this.images.push({
                             src: src,
@@ -225,7 +224,6 @@ export default {
                 if (response.data == 0) {
                     document.getElementById("microfono").style.display = "none";
                 }
-                console.log(response);
             });
         },
         async  AumentarPaginaImagen(){

@@ -25,7 +25,7 @@ class PerfilController extends Controller
         $guardado = $this->perfil->actualizar(SesionActual::id(), $request->validated());
         SesionActual::refrescar($guardado['nombre'], $guardado['correo'], $guardado['imagen']);
 
-        return response()->json(['Usuario editado corectamente.', 1]);
+        return response()->json(['Usuario editado correctamente.', 1]);
     }
 
     public function cambiarPassword(CambiarPasswordRequest $request): JsonResponse

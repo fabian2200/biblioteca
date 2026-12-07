@@ -142,7 +142,7 @@ class SesionPerfilTest extends TestCase
     public function test_registro_crea_siempre_un_estudiante_con_hash_y_abre_sesion(): void
     {
         $this->postJson('/api/v1/registro', $this->datosRegistro(['tipo_registro' => 'administrador']))
-            ->assertCreated()->assertExactJson(['Usuario registrado corectamente.', 1, 'estudiante']);
+            ->assertCreated()->assertExactJson(['Usuario registrado correctamente.', 1, 'estudiante']);
 
         $u = $this->usuario('ana@prueba.test');
         $this->assertSame('estudiante', $u->tipo_registro);
@@ -201,7 +201,7 @@ class SesionPerfilTest extends TestCase
 
         $this->withSession(MongoPrueba::sesion($e, 'estudiante'))
             ->putJson('/api/v1/perfil', $this->datosPerfil(['tipo_registro' => 'administrador', 'password' => '']))
-            ->assertOk()->assertExactJson(['Usuario editado corectamente.', 1]);
+            ->assertOk()->assertExactJson(['Usuario editado correctamente.', 1]);
 
         $u = $this->usuario('estudiante@prueba.test');
         $this->assertSame('Nuevo Nombre', $u->nombre);

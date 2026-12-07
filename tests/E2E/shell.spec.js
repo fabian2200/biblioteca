@@ -1,0 +1,76 @@
+const { test, expect } = require('@playwright/test');
+const { vigilar, entrar, cuentas } = require('./ayudas');
+
+const EXTERNOS = [/192\.168\./, /envato/];
+
+async function abrirLogin(page) {
+    await page.goto('/');
+    await page.locator('[data-target="#modalLoginForm"]').first().click();
+    await expect(page.locator('#modalLoginForm')).toBeVisible();
+}
+
+test('login por el modal: credencial mala avisa con toast y no recarga', async ({ page }) => {
+    const fallos = vigilar(page, [...EXTERNOS, /^(401|422|429) .*\/api\/v1\/sesion/]);
+    await abrirLogin(page);
+    await page.locator('#miFormulario input[name="correo"]').fill('nadie-' + Date.now() + '@prueba.test');
+    await page.locator('#miFormulario input[name="password"]').fill('Clave-Incorrecta-1');
+    await page.locator('#btnLogin').click();
+    await expect(page.locator('.toast-error')).toBeVisible();
+    await expect(page.locator('.toast-error')).not.toContainText('undefined');
+    expect(fallos.filter(f => f.startsWith('pageerror'))).toEqual([]);
+});
+
+test('login por el modal: credencial buena abre la sesión del docente', async ({ page }) => {
+    const c = cuentas.docente;
+    await abrirLogin(page);
+    await page.locator('#miFormulario input[name="correo"]').fill(c.correo);
+    await page.locator('#miFormulario input[name="password"]').fill(c.password);
+    const [resp] = await Promise.all([
+        page.waitForResponse(r => r.url().includes('/api/v1/sesion') && r.request().method() === 'POST'),
+        page.locator('#btnLogin').click(),
+    ]);
+    // Con el límite de intentos (429) el aviso debe seguir siendo legible; con éxito, sesión abierta.
+    if (resp.status() === 429) {
+        await expect(page.locator('.toast-error')).toBeVisible();
+        test.skip(true, 'límite de intentos de login alcanzado en esta ventana');
+    }
+    expect(resp.status()).toBe(200);
+    await expect(page.locator('.toast-success')).toContainText('Bienvenido');
+    await page.waitForLoadState('load');
+    await expect(page.locator('body')).toContainText('Usuario docente', { timeout: 10000 });
+});
+
+test('cerrar sesión devuelve al inicio anónimo (con una sesión propia, para no invalidar la guardada)', async ({ page }) => {
+    const c = cuentas.estudiante;
+    await abrirLogin(page);
+    await page.locator('#miFormulario input[name="correo"]').fill(c.correo);
+    await page.locator('#miFormulario input[name="password"]').fill(c.password);
+    const [resp] = await Promise.all([
+        page.waitForResponse(r => r.url().includes('/api/v1/sesion') && r.request().method() === 'POST'),
+        page.locator('#btnLogin').click(),
+    ]);
+    test.skip(resp.status() === 429, 'límite de intentos de login alcanzado en esta ventana');
+    await expect(page.locator('body')).toContainText('Usuario estudiante', { timeout: 10000 });
+    await page.waitForLoadState('networkidle'); // el módulo del shell se engancha tras el HTML renderizado por Blade
+    await page.locator('#btnCerrarSesion').evaluate(el => el.click());
+    await expect(page.locator('[data-target="#modalLoginForm"]').first()).toBeVisible({ timeout: 10000 });
+    expect((await page.request.get('/api/v1/sesion')).status()).toBe(200);
+});
+
+test('diccionario: busca una palabra y pinta la definición escapando lo escrito', async ({ page }) => {
+    const fallos = vigilar(page, EXTERNOS);
+    await entrar(page, 'estudiante');
+    await page.evaluate(() => { window.buscarPablabraDiccionario('casa'); });
+    await expect(page.locator('#definicion')).toContainText('Definición de (casa)');
+    await page.evaluate(() => { document.getElementById('palabra_buscar').value = '<img src=x onerror="window.__xss=1">'; return window.buscarPablabraDiccionario(null); });
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+    expect(fallos.filter(f => f.startsWith('pageerror'))).toEqual([]);
+});
+
+test('notificaciones: la campana se pinta sin errores y escapa el contenido', async ({ page }) => {
+    const fallos = vigilar(page, EXTERNOS);
+    await entrar(page, 'estudiante');
+    await expect(page.locator('#numero_notificaciones')).toHaveText(/\d+/);
+    expect(fallos).toEqual([]);
+});

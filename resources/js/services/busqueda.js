@@ -33,12 +33,11 @@ export async function corregirCadena(textoOriginal) {
     //return http().get('/api/corregir-cadena?cadena=' + textoOriginal);
 
     try {
-        const respuesta = await axios.post((process.env.MIX_CORRECTOR_URL || 'http://192.168.1.80:9000') + '/corregir', {
+        const respuesta = await axios.post((import.meta.env.VITE_CORRECTOR_URL || 'http://192.168.1.80:9000') + '/corregir', {
             texto: textoOriginal
         }, { timeout: 3000 });
 
         if (respuesta.data.texto_corregido !== textoOriginal) {
-            console.log("Texto Corregido:", respuesta.data.texto_corregido);
             return {
                 data: {
                     cadena: respuesta.data.texto_corregido,
@@ -47,7 +46,6 @@ export async function corregirCadena(textoOriginal) {
                 }
             }
         } else {
-            console.log("Texto Original es el mismo que el corregido:", textoOriginal);
             return {
                 data: {
                     cadena: textoOriginal,
@@ -57,7 +55,6 @@ export async function corregirCadena(textoOriginal) {
             }
         }
     } catch (error) {
-        console.error("Corrector no disponible, se usa el texto original:", error);
         return {
             data: {
                 cadena: textoOriginal,

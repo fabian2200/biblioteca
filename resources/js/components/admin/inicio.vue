@@ -84,7 +84,7 @@
                                 <div class="card-content">
                                     <div class="card-body">
                                         <div id="products-sales" class="height-500">
-                                            <Line v-if="!loading" :data="dataChart" :options="options" />
+                                            <div ref="grafico" style="width: 100%; height: 100%"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -186,67 +186,51 @@
 <script>
 import * as adminService from "../../services/admin";
 
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
-} from 'chart.js';
-
-import { Line } from 'vue-chartjs'
-
-
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
-)
+import * as am4core from "@amcharts/amcharts4/core";
+import * as am4charts from "@amcharts/amcharts4/charts";
 
 export default {
-    components: {
-        Line
-    },
     data() {
         return {
             datos: {
             },
             loading: true,
-            dataChart: {
-                labels: [],
-                datasets: [
-                    {
-                        label: 'Ultimos 15 dias',
-                        backgroundColor: '#f87979',
-                        data: []
-                    }
-                ]
-            },
-            options:{
-                responsive: true,
-                maintainAspectRatio: false
-            }
+            chart: null
         };
     },
     mounted() {
         this.obtenerdatos();
         document.title = 'Dashboard - BiblioPED';
     },
+    beforeUnmount() {
+        if (this.chart) {
+            this.chart.dispose();
+        }
+    },
     methods: {
+        dibujar(etiquetas, valores) {
+            if (!this.$refs.grafico) return;
+            const chart = am4core.create(this.$refs.grafico, am4charts.XYChart);
+            chart.data = (etiquetas || []).map((fecha, i) => ({ fecha, busquedas: (valores || [])[i] }));
+            const x = chart.xAxes.push(new am4charts.CategoryAxis());
+            x.dataFields.category = 'fecha';
+            chart.yAxes.push(new am4charts.ValueAxis());
+            const serie = chart.series.push(new am4charts.LineSeries());
+            serie.dataFields.categoryX = 'fecha';
+            serie.dataFields.valueY = 'busquedas';
+            serie.name = 'Ultimos 15 dias';
+            serie.stroke = am4core.color('#f87979');
+            serie.strokeWidth = 2;
+            chart.legend = new am4charts.Legend();
+            chart.cursor = new am4charts.XYCursor();
+            this.chart = chart;
+        },
         async obtenerdatos(){
             this.loading = true;
             await adminService.obtenerdatos().then(respuesta => {
                 this.datos = respuesta.data;
-                this.dataChart.labels = respuesta.data.labels;
-                this.dataChart.datasets[0].data = respuesta.data.dataG;
                 this.loading = false;
+                this.$nextTick(() => this.dibujar(respuesta.data.labels, respuesta.data.dataG));
             });
         },
     }

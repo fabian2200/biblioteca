@@ -26,7 +26,8 @@ composer install
 cp .env.example .env
 php artisan key:generate
 npm install
-npm run dev          # o `npm run prod` para la compilación de producción
+npm run dev          # Vite con recarga en caliente (http://localhost:5173) junto a `php artisan serve`
+npm run build        # compilación de producción en public/build (hay que repetirla en cada despliegue)
 php artisan serve    # http://127.0.0.1:8000
 ```
 
@@ -37,23 +38,30 @@ php artisan serve    # http://127.0.0.1:8000
 | `MONGO_URI` | Servidor MongoDB | `mongodb://localhost:27017` |
 | `MONGO_DATABASE` | Base de la aplicación | `ped_biblioteca` |
 | `CORS_ALLOWED_ORIGINS` | Orígenes que pueden llamar a la API desde otro dominio (separados por comas) | `APP_URL` |
-| `MIX_API_URL` | Host de la API para el frontend; vacío = mismo origen que la página | vacío |
-| `MIX_IA_URL` | Servicio de IA local (Ollama) | `http://localhost:11434` |
-| `MIX_CORRECTOR_URL` | Servicio corrector de texto | `http://192.168.1.80:9000` |
+| `VITE_API_URL` | Host de la API para el frontend; vacío = mismo origen que la página | vacío |
+| `VITE_IA_URL` | Servicio de IA local (Ollama) | `http://localhost:11434` |
+| `VITE_CORRECTOR_URL` | Servicio corrector de texto | `http://192.168.1.80:9000` |
 
-El `.env` no se versiona. Las variables `MIX_*` se aplican al **reconstruir el frontend** (`npm run dev`, o
-`npm run prod` para producción); el resultado es `public/js/app.js`.
+El `.env` no se versiona. Las variables `VITE_*` se aplican al **reconstruir el frontend** (`npm run dev` o
+`npm run build`); el resultado de producción es `public/build/` (no se versiona).
 
 **CSRF:** todas las peticiones `POST` exigen token. La SPA (axios) lo envía sola desde la cookie `XSRF-TOKEN`
-siempre que `MIX_API_URL` esté vacío o sea del mismo origen; las llamadas de jQuery de `vue.blade.php` usan la
-etiqueta `csrf-token`. Las acciones que borran o cambian estado van por `POST` (nunca `GET`), incluido
+siempre que `VITE_API_URL` esté vacío o sea del mismo origen; el shell de `vue.blade.php` (login, registro, notificaciones, diccionario) vive en `resources/js/shell/` y usa el
+mismo cliente, que además recupera solo un token caduco (419). Las acciones que borran o cambian estado van por `POST` (nunca `GET`), incluido
 `cerrar-sesion`.
 
 ## Pruebas
 
 ```bash
-php artisan test
+php artisan test          # PHPUnit contra ped_biblioteca_test
+npm run test:js           # pruebas unitarias del cliente (DOMPurify, con jsdom)
+npm run build && npm run e2e   # Playwright contra ped_biblioteca_dev (ver abajo)
 ```
+
+**E2E (Playwright):** necesitan Google Chrome instalado, `npm run build` hecho y las tres cuentas de `ped_biblioteca_dev`
+(`tests/E2E/cuentas.js`). `playwright.config.js` levanta `php -S` con `tests/E2E/servidor.php`, que **fuerza la base
+`ped_biblioteca_dev`**; nunca apuntes las pruebas a la base real. Inician sesión una vez y guardan las cookies en
+`tests/E2E/.sesiones/` (ignorado) por el límite de 5 logins por minuto.
 
 Las pruebas **nunca** tocan la base real: `phpunit.xml` fuerza `MONGO_DATABASE=ped_biblioteca_test` y el arnés
 (`tests/Support/MongoPrueba.php`) se niega a operar sobre cualquier base cuyo nombre no termine en `_test`.
@@ -81,7 +89,9 @@ app/Support/                 Entrada, Propiedad, HtmlSeguro, SubidaSegura, Probl
 app/Exceptions/              ErrorDeNegocio (estado + detalle) y su conversión a problem+json
 app/Console/Commands/        Comandos artisan (mongo:respaldar, mongo:restaurar, usuarios:hashear-passwords…)
 docs/api/openapi.yaml        Contrato de la API v1 (ContratoApiTest exige que coincida con las rutas)
-resources/js/               SPA Vue 3; resources/js/services/*.js son el único lugar que conoce las URL
+resources/js/               SPA Vue 3 (Vite); services/*.js son el único lugar que conoce las URL; shell/ = JS del layout Blade;
+                            mixins/ y utils/ (sanear con DOMPurify); componentes grandes = .vue + .script.js + .css
+tests/E2E/ y tests/JS/       Playwright (flujos reales) y pruebas unitarias del cliente
 tests/Feature/V1/            Pruebas por módulo de la API v1; tests/Support = arnés de MongoDB de prueba
 docs/superpowers/            Diseños y planes de implementación
 DOCUMENTACION_MEJORAMIENTO/  Auditorías, matriz de hallazgos y plan de mejoramiento

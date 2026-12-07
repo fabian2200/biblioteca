@@ -111,7 +111,9 @@ import Skeleton from './skeleton/skeletonSmall.vue';
 import * as usuarioService from "../services/usuario";
 import Swal from 'sweetalert2';
 import Loading from 'vue-loading-overlay';
-import 'vue-loading-overlay/dist/css/index.css';
+import 'vue-loading-overlay/dist/css/index.css';
+import { sanear } from '../utils/sanear';
+import { cargarScript } from '../utils/cargarScript';
 
 export default {
     components: {
@@ -141,12 +143,19 @@ export default {
         document.title = 'Mis apuntes - BiblioPED';
     },
     methods: {
-        convertirHTMLtoPDF(item){
+        async convertirHTMLtoPDF(item){
             const $elementoParaConvertir = document.createElement("div");
-            $elementoParaConvertir.innerHTML = item.data;
+            $elementoParaConvertir.innerHTML = sanear(item.data);
             var self = this;
             self.tituloModal = item.titulo;
             self.isLoading = true;
+            try {
+                await cargarScript('/app-assets/js/html2pdf.bundle.min.js'); // 0,9 MB: solo al exportar
+            } catch (error) {
+                self.isLoading = false;
+                toastr.error('No se pudo cargar el generador de PDF. Revisa tu conexión.');
+                return;
+            }
             html2pdf()
                 .set({
                     margin: 0.4,
@@ -178,7 +187,7 @@ export default {
                         self.isLoading = false;
                     }, 500);
                 })
-                .catch(err => console.log(err)
+                .catch(() => {}
             );
         },
         async verificarLogin(){
@@ -198,7 +207,7 @@ export default {
                     this.loading = false;
                 });
             } catch (error) {
-                console.log(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
             }
         },
         async eliminarApunte(id){

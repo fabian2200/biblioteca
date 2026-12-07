@@ -370,7 +370,7 @@ export default {
                     toastr.warning("Todos los campos son obligatorios");
                 }
             } catch (error) {
-                console.log(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
             }
         },
         async editar_docente(){
@@ -402,7 +402,7 @@ export default {
                     }, 200);
                 });
             } catch (error) {
-                console.log(error);
+                this.loading = false; // el aviso del error lo muestra http_services.js
             }
         },
         filtrarDatos(){
