@@ -10,11 +10,11 @@ class ClaseConexion {
     public function __construct()
     {
         if (!isset(self::$mongoClient)) {
-            self::$mongoClient = new Client('mongodb://localhost:27017');
+            self::$mongoClient = new Client(config('mongo.uri'));
         }
 
         if (!isset(self::$mongoDB)) {
-            self::$mongoDB = self::$mongoClient->selectDatabase('ped_biblioteca');
+            self::$mongoDB = self::$mongoClient->selectDatabase(config('mongo.database'));
         }
     }
 }

@@ -154,13 +154,15 @@ Route::get('/{any}', function () {
 })->where('any', '.*');
 
 
-function checkInternetConnection()
-{
-    try {
-        $response = \Illuminate\Support\Facades\Http::get('https://www.google.com');
+if (! function_exists('checkInternetConnection')) {
+    function checkInternetConnection()
+    {
+        try {
+            $response = \Illuminate\Support\Facades\Http::get('https://www.google.com');
 
-        return $response->successful();
-    } catch (Exception $e) {
-        return false;
+            return $response->successful();
+        } catch (Exception $e) {
+            return false;
+        }
     }
 }
