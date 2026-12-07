@@ -1,5 +1,5 @@
 export async function cargarContextoTexto(historialChat) {
-    const url = "http://localhost:11434/api/chat";
+    const url = (process.env.MIX_IA_URL || "http://localhost:11434") + "/api/chat";
     try {
         
         const response = await fetch(url, {
@@ -26,7 +26,7 @@ export async function cargarContextoTexto(historialChat) {
 }
 
 export async function realizarResumenStreaming(historialChat, onChunk, lista_mensajes){
-    const url = "http://localhost:11434/api/chat";
+    const url = (process.env.MIX_IA_URL || "http://localhost:11434") + "/api/chat";
 
     try {
         const response = await fetch(url, {

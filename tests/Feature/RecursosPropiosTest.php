@@ -37,14 +37,14 @@ class RecursosPropiosTest extends TestCase
         $id = new ObjectId();
         $this->col('apuntes')->insertOne(['_id' => $id, 'id_usuario' => $this->a['id'], 'id_contenido' => '1', 'tipo_contenido' => 'N', 'titulo' => 't']);
 
-        $this->withSession($this->b)->getJson('/api/eliminar-apunte?id='.$id)->assertStatus(403);
+        $this->withSession($this->b)->postJson('/api/eliminar-apunte?id='.$id)->assertStatus(403);
         $this->assertNotNull($this->col('apuntes')->findOne(['_id' => $id]));
-        $this->withSession($this->admin)->getJson('/api/eliminar-apunte?id='.$id)->assertStatus(403);
+        $this->withSession($this->admin)->postJson('/api/eliminar-apunte?id='.$id)->assertStatus(403);
 
-        $this->withSession($this->a)->getJson('/api/eliminar-apunte?id='.$id)->assertOk();
+        $this->withSession($this->a)->postJson('/api/eliminar-apunte?id='.$id)->assertOk();
         $this->assertNull($this->col('apuntes')->findOne(['_id' => $id]));
 
-        $this->withSession($this->a)->getJson('/api/eliminar-apunte?id=zzz')->assertStatus(422);
+        $this->withSession($this->a)->postJson('/api/eliminar-apunte?id=zzz')->assertStatus(422);
     }
 
     public function test_guardar_seleccion_no_secuestra_el_apunte_de_otro(): void
@@ -80,20 +80,20 @@ class RecursosPropiosTest extends TestCase
     {
         $id = $this->col('notificaciones')->insertOne(['id_estudiante' => $this->a['id'], 'estado' => 'cerrado', 'tipo' => 5])->getInsertedId();
 
-        $this->withSession($this->b)->getJson('/api/cambiarestadoNotificacion?id='.$id)->assertStatus(403);
+        $this->withSession($this->b)->postJson('/api/cambiarestadoNotificacion?id='.$id)->assertStatus(403);
         $this->assertSame('cerrado', $this->col('notificaciones')->findOne(['_id' => $id])->estado);
 
-        $this->withSession($this->a)->getJson('/api/cambiarestadoNotificacion?id='.$id)->assertOk();
+        $this->withSession($this->a)->postJson('/api/cambiarestadoNotificacion?id='.$id)->assertOk();
         $this->assertSame('abierto', $this->col('notificaciones')->findOne(['_id' => $id])->estado);
 
-        $this->withSession($this->a)->getJson('/api/cambiarestadoNotificacion?id=zzz')->assertStatus(422);
+        $this->withSession($this->a)->postJson('/api/cambiarestadoNotificacion?id=zzz')->assertStatus(422);
     }
 
     public function test_favoritos_de_otro_no_se_eliminan(): void
     {
         $this->col('favoritos')->insertOne(['id_usuario' => new ObjectId($this->a['id']), 'id_contenido' => 1, 'titulo' => 'f']);
 
-        $this->withSession($this->b)->getJson('/api/eliminar-favorito?id=1')->assertOk();
+        $this->withSession($this->b)->postJson('/api/eliminar-favorito?id=1')->assertOk();
 
         $this->assertSame(1, $this->col('favoritos')->countDocuments([]));
     }

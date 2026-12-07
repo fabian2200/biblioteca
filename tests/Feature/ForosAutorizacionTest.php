@@ -90,14 +90,14 @@ class ForosAutorizacionTest extends TestCase
     {
         $f = (string) $this->foro;
 
-        $this->withSession($this->d2)->getJson("/api/cambiar-estado?id={$f}&estado_actual=Abierto")->assertStatus(403);
+        $this->withSession($this->d2)->postJson("/api/cambiar-estado?id={$f}&estado_actual=Abierto")->assertStatus(403);
         $this->withSession($this->d2)->postJson('/api/editar-info-foro', ['id_foro_editar' => $f, 'info_foro' => ['titulo' => 'hack']])->assertStatus(403);
         $this->withSession($this->d2)->postJson('/api/editar-foro', ['id_foro' => $f, 'ids' => [['id' => $this->b['id'], 'nombre' => 'B']]])->assertStatus(403);
         $this->assertSame('Abierto', $this->foroDoc()->estado);
         $this->assertSame('Foro', $this->foroDoc()->titulo);
         $this->assertCount(1, $this->foroDoc()->estudiantes);
 
-        $this->withSession($this->d)->getJson("/api/cambiar-estado?id={$f}&estado_actual=Abierto")->assertOk();
+        $this->withSession($this->d)->postJson("/api/cambiar-estado?id={$f}&estado_actual=Abierto")->assertOk();
         $this->assertSame('Cerrado', $this->foroDoc()->estado);
 
         $this->withSession($this->d)->postJson('/api/editar-foro', ['id_foro' => $f, 'ids' => [['id' => $this->b['id'], 'nombre' => 'B']]])->assertOk();
@@ -124,9 +124,9 @@ class ForosAutorizacionTest extends TestCase
         $c = (string) $this->com;
         $r = (string) $this->res;
 
-        $this->withSession($this->b)->getJson("/api/eliminar-respuesta-foro?id_foro={$f}&id={$c}")->assertStatus(403);
+        $this->withSession($this->b)->postJson("/api/eliminar-respuesta-foro?id_foro={$f}&id={$c}")->assertStatus(403);
         $this->withSession($this->b)->postJson('/api/editar-respuesta-foro', ['id_foro' => $f, 'id' => $c, 'comentarioTexto' => 'hack'])->assertStatus(403);
-        $this->withSession($this->b)->getJson('/api/eliminar-respuesta?id='.$r)->assertStatus(403);
+        $this->withSession($this->b)->postJson('/api/eliminar-respuesta?id='.$r)->assertStatus(403);
         // el profesor puede moderar (borrar) pero no reescribir lo que dijo otra persona
         $this->withSession($this->d)->postJson('/api/editar-respuesta-foro', ['id_foro' => $f, 'id' => $c, 'comentarioTexto' => 'hack'])->assertStatus(403);
 
@@ -136,17 +136,17 @@ class ForosAutorizacionTest extends TestCase
         $this->withSession($this->a)->postJson('/api/editar-respuesta-foro', ['id_foro' => $f, 'id' => $c, 'comentarioTexto' => 'editada'])->assertOk();
         $this->assertSame('editada', $this->foroDoc()->comentarios[0]->respuesta);
 
-        $this->withSession($this->d)->getJson('/api/eliminar-respuesta?id='.$r)->assertOk();
+        $this->withSession($this->d)->postJson('/api/eliminar-respuesta?id='.$r)->assertOk();
         $this->assertNull($this->resp());
 
-        $this->withSession($this->d)->getJson("/api/eliminar-respuesta-foro?id_foro={$f}&id={$c}")->assertOk();
+        $this->withSession($this->d)->postJson("/api/eliminar-respuesta-foro?id_foro={$f}&id={$c}")->assertOk();
         $this->assertCount(0, $this->foroDoc()->comentarios);
     }
 
     public function test_ids_mal_formados_o_inexistentes(): void
     {
         $this->withSession($this->a)->getJson('/api/foro?id=zzz')->assertStatus(422);
-        $this->withSession($this->d)->getJson('/api/cambiar-estado?id=zzz&estado_actual=Abierto')->assertStatus(422);
+        $this->withSession($this->d)->postJson('/api/cambiar-estado?id=zzz&estado_actual=Abierto')->assertStatus(422);
         $this->withSession($this->a)->getJson('/api/foro?id='.(new ObjectId()))->assertStatus(404);
     }
 }

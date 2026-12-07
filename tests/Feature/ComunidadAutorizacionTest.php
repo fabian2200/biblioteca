@@ -58,11 +58,11 @@ class ComunidadAutorizacionTest extends TestCase
         $r = (string) $this->res;
 
         return [
-            'eliminar-post' => ['GET', '/api/eliminar-post?id_publicacion='.$p],
+            'eliminar-post' => ['POST', '/api/eliminar-post?id_publicacion='.$p],
             'editar-publicacion' => ['POST', '/api/editar-publicacion', ['id_publicacion' => $p, 'detalle' => 'hackeado']],
-            'eliminar-comentario-post' => ['GET', "/api/eliminar-comentario-post?id_publicacion={$p}&id_comentario={$c}"],
+            'eliminar-comentario-post' => ['POST', "/api/eliminar-comentario-post?id_publicacion={$p}&id_comentario={$c}"],
             'editar-comentario-post' => ['POST', '/api/editar-comentario-post', ['idPublicacion' => $p, 'idComentario' => $c, 'comentarioTexto' => 'hackeado']],
-            'eliminar-respuesta-comentario' => ['GET', '/api/eliminar-respuesta-comentario?id_comentario='.$r],
+            'eliminar-respuesta-comentario' => ['POST', '/api/eliminar-respuesta-comentario?id_comentario='.$r],
             'editar-respuesta-comentario-post' => ['POST', '/api/editar-respuesta-comentario-post', ['idComentario' => $r, 'comentarioTexto' => 'hackeado']],
         ];
     }
@@ -124,17 +124,17 @@ class ComunidadAutorizacionTest extends TestCase
 
     public function test_ids_mal_formados_dan_422(): void
     {
-        $this->withSession($this->a)->getJson('/api/eliminar-post?id_publicacion=zzz')->assertStatus(422);
+        $this->withSession($this->a)->postJson('/api/eliminar-post?id_publicacion=zzz')->assertStatus(422);
         $this->withSession($this->a)->postJson('/api/editar-publicacion', ['id_publicacion' => 'zzz', 'detalle' => 'x'])->assertStatus(422);
-        $this->withSession($this->a)->getJson('/api/eliminar-comentario-post?id_publicacion=zzz&id_comentario=zzz')->assertStatus(422);
-        $this->withSession($this->a)->getJson('/api/eliminar-respuesta-comentario?id_comentario=zzz')->assertStatus(422);
+        $this->withSession($this->a)->postJson('/api/eliminar-comentario-post?id_publicacion=zzz&id_comentario=zzz')->assertStatus(422);
+        $this->withSession($this->a)->postJson('/api/eliminar-respuesta-comentario?id_comentario=zzz')->assertStatus(422);
     }
 
     public function test_recurso_inexistente_responde_como_hoy(): void
     {
         $inexistente = (string) new ObjectId();
 
-        $this->withSession($this->a)->getJson('/api/eliminar-post?id_publicacion='.$inexistente)->assertOk()->assertJsonPath('1', 0);
+        $this->withSession($this->a)->postJson('/api/eliminar-post?id_publicacion='.$inexistente)->assertOk()->assertJsonPath('1', 0);
     }
 
     public function test_me_gusta_usa_la_sesion_y_no_el_cuerpo(): void

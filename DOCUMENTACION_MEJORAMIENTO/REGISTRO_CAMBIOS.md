@@ -66,3 +66,21 @@ Rama `mejoramiento/v2`. Cada entrada dice qué se hizo, por qué y qué sigue ab
 - DOMPurify en el cliente (Fase 6); CSRF y verbos GET que modifican datos (Fase 4).
 - `500` por parámetros obligatorios ausentes, diferidos a la Fase 5 (servicios): `eliminar-favoritos`, `buscar-palabra-diccionario`, `compartir-contenido`, `guardar-contenido`, `editar-contenido`, `editar-info-colegio`.
 - La credencial de Atlas sigue en el historial de Git; rutas de mantenimiento obsoletas y decisión sobre ediciones entre docentes: ver Fases 1 y 2.
+
+## Fase 4 — Cambios coordinados (cerrada)
+
+| Hallazgo | Qué se hizo | Pruebas |
+|---|---|---|
+| B1 — 22 rutas exentas de CSRF (login, registro, borrado de contenido…) | `VerifyCsrfToken::$except` vacío; la SPA (axios, cookie `XSRF-TOKEN`) y `vue.blade.php` (jQuery, `meta csrf-token`) envían el token | `CsrfTest` (toda ruta `POST` de `/api` sin token → `419`) |
+| Borrados y cambios de estado por `GET` (un `<img src="…/api/eliminar-post?…">` ajeno los ejecutaba) | 10 rutas más `cerrar-sesion` pasan a `POST` en back y front a la vez | `VerbosSegurosTest` |
+| `/api/*` desconocido devolvía la página de la SPA con `200` | El comodín de la SPA excluye `api/`: `404` en rutas inexistentes, `405` en verbo equivocado | `VerbosSegurosTest` |
+| B5 — `baseURL` fija a `127.0.0.1` (abrir como `localhost` rompía las cookies y CSRF); hosts de IA y corrector escritos a mano | `MIX_API_URL` (vacío = mismo origen), `MIX_IA_URL`, `MIX_CORRECTOR_URL` | comprobación en navegador |
+| CORS abierto a cualquier origen (`*`) | `CORS_ALLOWED_ORIGINS`, por defecto solo `APP_URL` | `CorsTest` |
+
+**Verificación en el navegador** (base propia `ped_biblioteca_dev`, abierta como `localhost:8000`, origen distinto al `baseURL` antiguo): inicio de sesión por el formulario real, `POST` de favoritos `200`, `GET` de borrado `405`, cierre de sesión `200`, `fetch` sin token `419`.
+
+### Abierto tras la Fase 4
+- Tras cerrar sesión sin recargar, el token de la página queda caduco y el siguiente `POST` da `419` hasta recargar (la SPA no se recupera sola): Fase 6.
+- `usuario.js` llama a `/api/eliminar-recomendacion`, que no existe en el backend (defecto previo; lo usa `recomendacionesDocente.vue`).
+- `public/js/app.js` se reconstruyó con `npm run dev`; el cambio local anterior (106 líneas del bundle) quedó respaldado fuera del repositorio.
+- `500` por parámetros obligatorios ausentes (Fase 5), DOMPurify en cliente (Fase 6), credencial de Atlas en el historial y datos reales pendientes de las Fases 1–3.

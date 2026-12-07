@@ -33,7 +33,7 @@ export function guardarRespuestaComentario($data) {
 }
 
 export function eliminarRespuestaComentario(id) {
-    return http().get('/api/eliminar-respuesta?id='+id);
+    return http().post('/api/eliminar-respuesta?id='+id);
 }
 
 export function editarForo($data) {
@@ -49,7 +49,7 @@ export function editarForo($data) {
 }
 
 export function cambiarEstadoForo(id, estado) {
-    return http().get('/api/cambiar-estado?id='+id+"&estado_actual="+estado);
+    return http().post('/api/cambiar-estado?id='+id+"&estado_actual="+estado);
 }
 
 export function comentariosForos(id) {
@@ -70,7 +70,7 @@ export function editarInfoForo($data) {
 
 
 export function eliminarRespuestaForo(id, id_foro) {
-    return http().get('/api/eliminar-respuesta-foro?id='+id+'&id_foro='+id_foro);
+    return http().post('/api/eliminar-respuesta-foro?id='+id+'&id_foro='+id_foro);
 }
 
 export function editarRespuesta($data) {

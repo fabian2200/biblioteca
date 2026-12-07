@@ -148074,6 +148074,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _http_services__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./http_services */ "./resources/js/services/http_services.js");
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! axios */ "./node_modules/axios/lib/axios.js");
+/* provided dependency */ var process = __webpack_require__(/*! process/browser.js */ "./node_modules/process/browser.js");
 function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
@@ -148115,7 +148116,7 @@ function _corregirCadena() {
         case 0:
           _context.p = 0;
           _context.n = 1;
-          return axios__WEBPACK_IMPORTED_MODULE_1__["default"].post('http://192.168.1.80:9000/corregir', {
+          return axios__WEBPACK_IMPORTED_MODULE_1__["default"].post((process.env.MIX_CORRECTOR_URL || 'http://192.168.1.80:9000') + '/corregir', {
             texto: textoOriginal
           }, {
             timeout: 3000
@@ -148213,7 +148214,7 @@ function registrarComentarioPost($data) {
   });
 }
 function eliminarRespuestaComentario(id_publicacion, id_comentario) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/eliminar-comentario-post?id_publicacion=' + id_publicacion + '&id_comentario=' + id_comentario);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-comentario-post?id_publicacion=' + id_publicacion + '&id_comentario=' + id_comentario);
 }
 function listarUsuariosComunidad() {
   return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/listar-usuarios-comunidad');
@@ -148226,7 +148227,7 @@ function editarPublicacion($data) {
   });
 }
 function EliminarPost(id_publicacion) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/eliminar-post?id_publicacion=' + id_publicacion);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-post?id_publicacion=' + id_publicacion);
 }
 function meGustaPost($data) {
   return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/me-gusta', $data, {
@@ -148259,7 +148260,7 @@ function registrarRespuestaComentarioPost($data) {
   });
 }
 function eliminarRespuesta(id_comentario) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/eliminar-respuesta-comentario?id_comentario=' + id_comentario);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-respuesta-comentario?id_comentario=' + id_comentario);
 }
 function editarRespuestaComentario($data) {
   return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/editar-respuesta-comentario-post', $data, {
@@ -148322,7 +148323,7 @@ function guardarRespuestaComentario($data) {
   });
 }
 function eliminarRespuestaComentario(id) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/eliminar-respuesta?id=' + id);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-respuesta?id=' + id);
 }
 function editarForo($data) {
   return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/editar-foro', $data, {
@@ -148332,7 +148333,7 @@ function editarForo($data) {
   });
 }
 function cambiarEstadoForo(id, estado) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/cambiar-estado?id=' + id + "&estado_actual=" + estado);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/cambiar-estado?id=' + id + "&estado_actual=" + estado);
 }
 function comentariosForos(id) {
   return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/comentarios-foro?id=' + id);
@@ -148345,7 +148346,7 @@ function editarInfoForo($data) {
   });
 }
 function eliminarRespuestaForo(id, id_foro) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/eliminar-respuesta-foro?id=' + id + '&id_foro=' + id_foro);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-respuesta-foro?id=' + id + '&id_foro=' + id_foro);
 }
 function editarRespuesta($data) {
   return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/editar-respuesta-foro', $data, {
@@ -148369,12 +148370,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   http: () => (/* binding */ http)
 /* harmony export */ });
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/lib/axios.js");
+/* provided dependency */ var process = __webpack_require__(/*! process/browser.js */ "./node_modules/process/browser.js");
 
 function http() {
   return axios__WEBPACK_IMPORTED_MODULE_0__["default"].create({
-    //baseURL: 'https://192.168.0.199:444/'
-    //baseURL: 'http://127.0.0.1:8000/',
-    baseURL: 'http://127.0.0.1:8000/'
+    // Vacío = mismo origen que la página (necesario para que axios envíe el token CSRF). Cambiar el host: MIX_API_URL en .env
+    baseURL: process.env.MIX_API_URL || ''
   });
 }
 
@@ -148392,6 +148393,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   cargarContextoTexto: () => (/* binding */ cargarContextoTexto),
 /* harmony export */   realizarResumenStreaming: () => (/* binding */ realizarResumenStreaming)
 /* harmony export */ });
+/* provided dependency */ var process = __webpack_require__(/*! process/browser.js */ "./node_modules/process/browser.js");
 function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
@@ -148408,7 +148410,7 @@ function _cargarContextoTexto() {
     return _regenerator().w(function (_context) {
       while (1) switch (_context.p = _context.n) {
         case 0:
-          url = "http://localhost:11434/api/chat";
+          url = (process.env.MIX_IA_URL || "http://localhost:11434") + "/api/chat";
           _context.p = 1;
           _context.n = 2;
           return fetch(url, {
@@ -148473,7 +148475,7 @@ function _realizarResumenStreaming() {
     return _regenerator().w(function (_context2) {
       while (1) switch (_context2.p = _context2.n) {
         case 0:
-          url = "http://localhost:11434/api/chat";
+          url = (process.env.MIX_IA_URL || "http://localhost:11434") + "/api/chat";
           _context2.p = 1;
           _context2.n = 2;
           return fetch(url, {
@@ -148636,7 +148638,7 @@ function historial(texto) {
   return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/historial?texto=' + texto);
 }
 function eliminar_historial(tipo) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/eliminar-historial?tipo=' + tipo);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-historial?tipo=' + tipo);
 }
 function agregar_favorito($data) {
   return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/agregar-favorito', $data, {
@@ -148649,7 +148651,7 @@ function verificar_favorito(id) {
   return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/verificar-favorito?id=' + id);
 }
 function eliminar_favorito(id) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/eliminar-favorito?id=' + id);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-favorito?id=' + id);
 }
 function buscarFavoritos(texto) {
   return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/mis-favoritos?texto=' + texto);
@@ -148688,7 +148690,7 @@ function recomendacionesDocente(texto) {
   return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/recomendaciones-docente?texto=' + texto);
 }
 function eliminarRecomendaciones(tipo) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/eliminar-recomendacion?tipo=' + tipo);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-recomendacion?tipo=' + tipo);
 }
 function recomendacionesEstudiante(texto) {
   return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/recomendaciones-estudiante?texto=' + texto);
@@ -148714,7 +148716,7 @@ function listarApuntes() {
   return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/listarApuntes');
 }
 function eliminarApunte(id) {
-  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().get('/api/eliminar-apunte?id=' + id);
+  return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/eliminar-apunte?id=' + id);
 }
 function exportarApuntesPDF($data) {
   return (0,_http_services__WEBPACK_IMPORTED_MODULE_0__.http)().post('/api/pdf-apuntes', $data, {
@@ -150831,7 +150833,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.hello {\n    width: 100%;\n    height: 500px;\n}\n.hello2 {\n    width: 100%;\n    height: 600px;\n}\n.titulo_card_biblioped {\n    font-size: 1.52rem !important;\n    margin-bottom: 0 !important;\n    color: #e83e8c !important;\n    font-weight: bold !important;\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.hello {\r\n    width: 100%;\r\n    height: 500px;\n}\n.hello2 {\r\n    width: 100%;\r\n    height: 600px;\n}\n.titulo_card_biblioped {\r\n    font-size: 1.52rem !important;\r\n    margin-bottom: 0 !important;\r\n    color: #e83e8c !important;\r\n    font-weight: bold !important;\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -150855,7 +150857,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n#label_foto_colegio_logo {\n        width: 44px;\n        height: 43px;\n        background-color: #009199;\n        color: white;\n        font-size: 20px;\n        text-align: center;\n        display: flex;\n        justify-content: center;\n        align-items: center;\n        border-radius: 50%;\n        position: absolute;\n        left: 53%;\n        top: 77px;\n        border: 3px solid;\n        cursor: pointer;\n}\n#label_foto_colegio_portada {\n        width: 44px;\n        height: 43px;\n        background-color: #009199;\n        color: white;\n        font-size: 20px;\n        text-align: center;\n        display: flex;\n        justify-content: center;\n        align-items: center;\n        border-radius: 50%;\n        position: absolute;\n        left: 93%;\n        top: 6px;\n        border: 3px solid;\n        cursor: pointer;\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n#label_foto_colegio_logo {\r\n        width: 44px;\r\n        height: 43px;\r\n        background-color: #009199;\r\n        color: white;\r\n        font-size: 20px;\r\n        text-align: center;\r\n        display: flex;\r\n        justify-content: center;\r\n        align-items: center;\r\n        border-radius: 50%;\r\n        position: absolute;\r\n        left: 53%;\r\n        top: 77px;\r\n        border: 3px solid;\r\n        cursor: pointer;\n}\n#label_foto_colegio_portada {\r\n        width: 44px;\r\n        height: 43px;\r\n        background-color: #009199;\r\n        color: white;\r\n        font-size: 20px;\r\n        text-align: center;\r\n        display: flex;\r\n        justify-content: center;\r\n        align-items: center;\r\n        border-radius: 50%;\r\n        position: absolute;\r\n        left: 93%;\r\n        top: 6px;\r\n        border: 3px solid;\r\n        cursor: pointer;\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -150879,7 +150881,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.list-inline li {\n        margin-left: 5px;\n        margin-right: 5px;\n}\n#content{\n        cursor: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAC4jAAAuIwF4pT92AAAAIGNIUk0AAHolAACAgwAA+f8AAIDpAAB1MAAA6mAAADqYAAAXb5JfxUYAAAhRSURBVHja3Np7jFxVHcDx7+/cO3Pv7s7svO5ul0dLQaRKDQGKWKImKg8xBIh/YAv8CySKVnyl8moiIBBE5SEkggn+I6J/EEEkGIhG/0FFrBAogVZAsOHRpTvt7My9d+495+cfM7Nsl7ZAH7sLNzmZ7Nxzkvs5v3N+59wzK6rKh+HyAXhRoMXNbOcRllceoxyACKhDcwsuhzxDljluv9ayboMFelUOxqWqnPV5n4fuDcEqLt57fXP0NAaAJeEXmOA7VHgQ5Sys+8BFpAcZHjuF0INP1IaISg9h3a+wFpwC+gGCyKE3UPn0M8iS3ldR/QJGwtcQvo7qUpyDrIfyG4sT14PouCOVdexownAZilUYqU4wOno7w8Ov4IWvyjJ/C+izf33YewXMFYsN05vsrz8ONvszRf9qPL0WHFgfvGHE8+GQnYeDx8VrQ+77gyUIzQ+7aTqsqlfJwZrx+xIRdRkqgqb5ddqc+hcuBpdBYqEUkzdjd84Z9fwXvzmManVIfU8Iw/BKY8yDiyV9m7c/+j0bpw8Qd6CbwUgLaLo1F1bd7x8t+StXekxMRBIEQw4gCIKzjTH3LwZMf47YXhEFmz+jnS6E0yBNXX9p2d3/cNlfsaJLnucY4zE2NmaGhmYwXxaRqxcasytELVhtylAbvLe4+rKavenOyPvI0fnM4metxfM8oiiajbkGuHwhMQZAsL3iHFJOEkptbrhyGdfdNu5/9BgrQRFmP6O1Ft/3ZzAiQhiG1wPrFwrTi8hE0itHxNDIuz+9ZgV33HscJ60KNCgqqsLc7GStpVAo0Gg0TLFYHGBuFJHvLwTGB9hwxTEADIWONyYLTz/w6PjLRy5tLq9WqrbZNGZqasqoKs45Zj9knucUi0XGx8fN5OSkS5LEhGF4Q5qmxzvn1s5navYB7rrv8H4vC8Wi6y6diD/jrG5st91YpVLJ8zxn586dxhizR8zY2JjZtm2bS5LEBEGwJkkSVdXz5wvjAxy1dO72UrY6x6o4jjcCjVqtljvnZHp6WowxDKIzG1MoFIiiaHZk1iZJ4lT1wvnAmD3dEJFXgVVxHE9lWeZHUZSXSiXt38OYXZsOIhNFkQnD0AGEYXiBiNw9H3PG7O2miPwXWN1ut/MsywpRFNnZmLk9vTtMEAQXAV872BjzbhVE5AVVPW96eposy/xGo2HL5bICGGN2G5nBMBuk5iAI7hCRbxxMjHkvlUTkd6q6otVqTadp6kdRZGu1mhtEZS5mkJrHx8fNyMiIM8YQhuFtB3OYmfdaUUReAE7sdDqdOI79arXqKpXKDGZ364zneTQaDRMEwWDOXHSwMOb9VBaRzX1MHMexX6vVXKVScXsbZp7X25vNwfz8QGPM+20gIs8DqzqdTjKIzN4SgLV2JgEUi8UB5hIRufNAYsy+NBKR5/qYbpqmfqPRsCMjI6qqGGN2m82CIGBsbGw25qsi8rMDhTH72lBENvWH2c48z9+RzfaGmZWaLxWRHx0IjNmfxiLyrKoeNT09vb2/aNpBAhjMmdmgAWaQzfobze+KyE/2F2P2tydE5C1VPa3dbrs0Tf16vW5HR0d1T9lskAAajYYZGRkZROZbIvLj/cGYAzE+RWQjcHKn09E4jgu1Wi0fHR1919QcRZEZHh4eYL4tIjftK8YcqKwhIk+q6uo4jknTtNCPzMww2xOmXq+bIAgGO4DviciN+3Icaw5kLheRf6jqKZ1OhyRJCvV63ZXLZaeq77o3KxQKA8x64Po4UbBvn4nMK6SP+ZuqntzpdJIkSfxarebK5bLuOTI5Q0MhnjcmcVx0SSJAePkZn/VuxSm8x2No/2Dse0TkCVVd0m63n3LOLY+iKDfGeK1Wa5f3GRGwVnnppZzjjhuW8YlDZctz29wvb26Z1ecW1rkXWIHhzAWD9DE7VfWEOI6f8jxvWb1ezwC/1WrJYK1RdWzeLHxzncctt2b9cVQ3dECfayG+90VF7gIumfehNQfTBE5rt9t0u91CvV7PS6WSigi+L2zeIqxd43PLrRboAglgYbiO1ipoakH1YuCqBYUMNpqqeuoA02g08lKppM0dsPLYASLtOboCqYMsxyypItGoklmAa4HLFxTSx/xJVU8fYKJGw9q8rCecCEuW2F0ntEjvd5k8RyaqItURR9IFuB5Yv6CQPuYxVf1cu9221ia+V5ywjopCDipzK/cwmUOiqqFScmQ5qN4I/GCPk33bVGF+NMpfVHXpllf030cc1hlfv+ZFRS14FcjzXVdBEbAOPMEcUjf6pnHanDYU/A0IHwe+8g7ICR9rz9tBmlNe2zZZOGnDZS8/vfL016v582X8I0tQMNB1vcQ1AAk9jICMVQyo02bbUPDOQ+Q+YO2MW1Xh5ZH5O9tUwFMo6LGu7f2TzA7hFzHLGopvhGwORhWc6/1tBJ3c0cf4IPwauODtX3U9nb/iKxjQ2NuEchJFLyFLcf+btORW8U3v4QdlZs44sA5pjBqpDDtyq8D5wHUzQ8ulhgW5hE0oZxP4j9Lt+m7rW7k5rOFR8ISu3XWfJdKDWUUaowYxaCsGz/xnXrPWXq7HUNZQ8CHt+m7rpCXJdh+ZWT0goUGMvVs0u2exQAB+CxxPwbekme+2brPEqcObgxEBY6A1DdubiEvvEU1ZTBCAp4BPUvQdTn33+nanA4zrI0Sg3YEdOyDLzgQeH4y/xQQB2IhyMgVPcerrG1OWtOsoeL277Q40pyDPvoTHH2evO4sNAvAkyqfwPbBacJM7HVmmJAnsaEKWnYWRR+a+cS1GCMATwGqKHmTOd2/u6NCc2kTWPRfh4QXda+3D9XeUU/FkC1bPIctXAg/u6WVePiz/ePb/AQClLldTn/AqjAAAAABJRU5ErkJggg=='), auto;\n}\n.colores{\n        width: 100px;\n        height: 370px;\n        position: fixed;\n        border-radius: 15px 0px 0px 15px;\n        right: -2px;\n        top: 23%;\n        background-color: #fff;\n        box-shadow: 0 10px 40px 0 rgb(109 109 109 / 28%), 0 2px 9px 0 rgb(107 107 107 / 32%);\n        transition: right .5s linear;\n        display: flex;\n        flex-direction: column;\n        justify-content: center;\n        align-items: center;\n}\n#coloresesconder {\n        cursor: pointer;\n        content: \"\";\n        position: absolute;\n        left: -20px;\n        top: 37%;\n        width: 20px;\n        height: 56px;\n        background-color: #fff;\n        border-radius: 5px 0px 0px 5px;\n        box-shadow: -6px 0px 10px rgb(109 109 109 / 28%);       \n        display: flex;\n        justify-content: center;\n        align-items: center;\n}\n.color {\n        width: 40px;\n        height: 40px;\n        border-radius: 50%;\n        margin: 12px;\n        cursor: pointer;\n}\n#color1{\n        background-color: #ffdd21;\n        border: 3px solid #5e5d5d;\n}\n#color2{\n        background-color: #59ddfb;\n        border: none;\n}\n#color3{\n        background-color: #fe5196;\n        border: none;\n}\n#color4{\n        background-color: #bcf220;\n        border: none;\n}\n#color5{\n        background-image: url('/img/borrador_logo.png');\n        border: none;\n        background-repeat: no-repeat;\n        background-size: 80% 80%;\n        background-position: center;\n}\n.highlight1 {\n        background-color: #ffdd21;\n}\n.highlight2 {\n        background-color: #59ddfb;\n}\n.highlight3 {\n        background-color: #fe5196;\n        color: #fff;\n}\n.highlight4 {\n        background-color: #bcf220;\n}\n.highlight5 {\n        background-color: #ffff;\n        color: #404e67;\n}\n#guardar_seleccion{\n        display: none;\n        transition: opacity 1.3s linear;\n}\n.imagen_flecha {\n        position: absolute;\n        height: 73px;\n        right: -40px;\n        top: 83px;\n        animation: animacion-img 1.5s infinite alternate;\n}\n@keyframes animacion-img {\n0% {\n            transform: scale(1);\n}\n100% {\n            transform: scale(1.1);\n}\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.list-inline li {\r\n        margin-left: 5px;\r\n        margin-right: 5px;\n}\n#content{\r\n        cursor: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAC4jAAAuIwF4pT92AAAAIGNIUk0AAHolAACAgwAA+f8AAIDpAAB1MAAA6mAAADqYAAAXb5JfxUYAAAhRSURBVHja3Np7jFxVHcDx7+/cO3Pv7s7svO5ul0dLQaRKDQGKWKImKg8xBIh/YAv8CySKVnyl8moiIBBE5SEkggn+I6J/EEEkGIhG/0FFrBAogVZAsOHRpTvt7My9d+495+cfM7Nsl7ZAH7sLNzmZ7Nxzkvs5v3N+59wzK6rKh+HyAXhRoMXNbOcRllceoxyACKhDcwsuhzxDljluv9ayboMFelUOxqWqnPV5n4fuDcEqLt57fXP0NAaAJeEXmOA7VHgQ5Sys+8BFpAcZHjuF0INP1IaISg9h3a+wFpwC+gGCyKE3UPn0M8iS3ldR/QJGwtcQvo7qUpyDrIfyG4sT14PouCOVdexownAZilUYqU4wOno7w8Ov4IWvyjJ/C+izf33YewXMFYsN05vsrz8ONvszRf9qPL0WHFgfvGHE8+GQnYeDx8VrQ+77gyUIzQ+7aTqsqlfJwZrx+xIRdRkqgqb5ddqc+hcuBpdBYqEUkzdjd84Z9fwXvzmManVIfU8Iw/BKY8yDiyV9m7c/+j0bpw8Qd6CbwUgLaLo1F1bd7x8t+StXekxMRBIEQw4gCIKzjTH3LwZMf47YXhEFmz+jnS6E0yBNXX9p2d3/cNlfsaJLnucY4zE2NmaGhmYwXxaRqxcasytELVhtylAbvLe4+rKavenOyPvI0fnM4metxfM8oiiajbkGuHwhMQZAsL3iHFJOEkptbrhyGdfdNu5/9BgrQRFmP6O1Ft/3ZzAiQhiG1wPrFwrTi8hE0itHxNDIuz+9ZgV33HscJ60KNCgqqsLc7GStpVAo0Gg0TLFYHGBuFJHvLwTGB9hwxTEADIWONyYLTz/w6PjLRy5tLq9WqrbZNGZqasqoKs45Zj9knucUi0XGx8fN5OSkS5LEhGF4Q5qmxzvn1s5navYB7rrv8H4vC8Wi6y6diD/jrG5st91YpVLJ8zxn586dxhizR8zY2JjZtm2bS5LEBEGwJkkSVdXz5wvjAxy1dO72UrY6x6o4jjcCjVqtljvnZHp6WowxDKIzG1MoFIiiaHZk1iZJ4lT1wvnAmD3dEJFXgVVxHE9lWeZHUZSXSiXt38OYXZsOIhNFkQnD0AGEYXiBiNw9H3PG7O2miPwXWN1ut/MsywpRFNnZmLk9vTtMEAQXAV872BjzbhVE5AVVPW96eposy/xGo2HL5bICGGN2G5nBMBuk5iAI7hCRbxxMjHkvlUTkd6q6otVqTadp6kdRZGu1mhtEZS5mkJrHx8fNyMiIM8YQhuFtB3OYmfdaUUReAE7sdDqdOI79arXqKpXKDGZ364zneTQaDRMEwWDOXHSwMOb9VBaRzX1MHMexX6vVXKVScXsbZp7X25vNwfz8QGPM+20gIs8DqzqdTjKIzN4SgLV2JgEUi8UB5hIRufNAYsy+NBKR5/qYbpqmfqPRsCMjI6qqGGN2m82CIGBsbGw25qsi8rMDhTH72lBENvWH2c48z9+RzfaGmZWaLxWRHx0IjNmfxiLyrKoeNT09vb2/aNpBAhjMmdmgAWaQzfobze+KyE/2F2P2tydE5C1VPa3dbrs0Tf16vW5HR0d1T9lskAAajYYZGRkZROZbIvLj/cGYAzE+RWQjcHKn09E4jgu1Wi0fHR1919QcRZEZHh4eYL4tIjftK8YcqKwhIk+q6uo4jknTtNCPzMww2xOmXq+bIAgGO4DviciN+3Icaw5kLheRf6jqKZ1OhyRJCvV63ZXLZaeq77o3KxQKA8x64Po4UbBvn4nMK6SP+ZuqntzpdJIkSfxarebK5bLuOTI5Q0MhnjcmcVx0SSJAePkZn/VuxSm8x2No/2Dse0TkCVVd0m63n3LOLY+iKDfGeK1Wa5f3GRGwVnnppZzjjhuW8YlDZctz29wvb26Z1ecW1rkXWIHhzAWD9DE7VfWEOI6f8jxvWb1ezwC/1WrJYK1RdWzeLHxzncctt2b9cVQ3dECfayG+90VF7gIumfehNQfTBE5rt9t0u91CvV7PS6WSigi+L2zeIqxd43PLrRboAglgYbiO1ipoakH1YuCqBYUMNpqqeuoA02g08lKppM0dsPLYASLtOboCqYMsxyypItGoklmAa4HLFxTSx/xJVU8fYKJGw9q8rCecCEuW2F0ntEjvd5k8RyaqItURR9IFuB5Yv6CQPuYxVf1cu9221ia+V5ywjopCDipzK/cwmUOiqqFScmQ5qN4I/GCPk33bVGF+NMpfVHXpllf030cc1hlfv+ZFRS14FcjzXVdBEbAOPMEcUjf6pnHanDYU/A0IHwe+8g7ICR9rz9tBmlNe2zZZOGnDZS8/vfL016v582X8I0tQMNB1vcQ1AAk9jICMVQyo02bbUPDOQ+Q+YO2MW1Xh5ZH5O9tUwFMo6LGu7f2TzA7hFzHLGopvhGwORhWc6/1tBJ3c0cf4IPwauODtX3U9nb/iKxjQ2NuEchJFLyFLcf+btORW8U3v4QdlZs44sA5pjBqpDDtyq8D5wHUzQ8ulhgW5hE0oZxP4j9Lt+m7rW7k5rOFR8ISu3XWfJdKDWUUaowYxaCsGz/xnXrPWXq7HUNZQ8CHt+m7rpCXJdh+ZWT0goUGMvVs0u2exQAB+CxxPwbekme+2brPEqcObgxEBY6A1DdubiEvvEU1ZTBCAp4BPUvQdTn33+nanA4zrI0Sg3YEdOyDLzgQeH4y/xQQB2IhyMgVPcerrG1OWtOsoeL277Q40pyDPvoTHH2evO4sNAvAkyqfwPbBacJM7HVmmJAnsaEKWnYWRR+a+cS1GCMATwGqKHmTOd2/u6NCc2kTWPRfh4QXda+3D9XeUU/FkC1bPIctXAg/u6WVePiz/ePb/AQClLldTn/AqjAAAAABJRU5ErkJggg=='), auto;\n}\n.colores{\r\n        width: 100px;\r\n        height: 370px;\r\n        position: fixed;\r\n        border-radius: 15px 0px 0px 15px;\r\n        right: -2px;\r\n        top: 23%;\r\n        background-color: #fff;\r\n        box-shadow: 0 10px 40px 0 rgb(109 109 109 / 28%), 0 2px 9px 0 rgb(107 107 107 / 32%);\r\n        transition: right .5s linear;\r\n        display: flex;\r\n        flex-direction: column;\r\n        justify-content: center;\r\n        align-items: center;\n}\n#coloresesconder {\r\n        cursor: pointer;\r\n        content: \"\";\r\n        position: absolute;\r\n        left: -20px;\r\n        top: 37%;\r\n        width: 20px;\r\n        height: 56px;\r\n        background-color: #fff;\r\n        border-radius: 5px 0px 0px 5px;\r\n        box-shadow: -6px 0px 10px rgb(109 109 109 / 28%);       \r\n        display: flex;\r\n        justify-content: center;\r\n        align-items: center;\n}\n.color {\r\n        width: 40px;\r\n        height: 40px;\r\n        border-radius: 50%;\r\n        margin: 12px;\r\n        cursor: pointer;\n}\n#color1{\r\n        background-color: #ffdd21;\r\n        border: 3px solid #5e5d5d;\n}\n#color2{\r\n        background-color: #59ddfb;\r\n        border: none;\n}\n#color3{\r\n        background-color: #fe5196;\r\n        border: none;\n}\n#color4{\r\n        background-color: #bcf220;\r\n        border: none;\n}\n#color5{\r\n        background-image: url('/img/borrador_logo.png');\r\n        border: none;\r\n        background-repeat: no-repeat;\r\n        background-size: 80% 80%;\r\n        background-position: center;\n}\n.highlight1 {\r\n        background-color: #ffdd21;\n}\n.highlight2 {\r\n        background-color: #59ddfb;\n}\n.highlight3 {\r\n        background-color: #fe5196;\r\n        color: #fff;\n}\n.highlight4 {\r\n        background-color: #bcf220;\n}\n.highlight5 {\r\n        background-color: #ffff;\r\n        color: #404e67;\n}\n#guardar_seleccion{\r\n        display: none;\r\n        transition: opacity 1.3s linear;\n}\n.imagen_flecha {\r\n        position: absolute;\r\n        height: 73px;\r\n        right: -40px;\r\n        top: 83px;\r\n        animation: animacion-img 1.5s infinite alternate;\n}\n@keyframes animacion-img {\n0% {\r\n            transform: scale(1);\n}\n100% {\r\n            transform: scale(1.1);\n}\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -150903,7 +150905,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.list-inline li {\n        margin-left: 5px;\n        margin-right: 5px;\n}\n#content{\n        cursor: url('/images/amarillo.png'), auto;\n}\n.colores{\n        width: 100px;\n        height: 370px;\n        position: fixed;\n        border-radius: 15px 0px 0px 15px;\n        right: -2px;\n        top: 23%;\n        background-color: #fff;\n        box-shadow: 0 10px 40px 0 rgb(109 109 109 / 28%), 0 2px 9px 0 rgb(107 107 107 / 32%);\n        transition: right .5s linear;\n        display: flex;\n        flex-direction: column;\n        justify-content: center;\n        align-items: center;\n}\n#coloresesconder {\n        cursor: pointer;\n        content: \"\";\n        position: absolute;\n        left: -20px;\n        top: 37%;\n        width: 20px;\n        height: 56px;\n        background-color: #fff;\n        border-radius: 5px 0px 0px 5px;\n        box-shadow: -6px 0px 10px rgb(109 109 109 / 28%);       \n        display: flex;\n        justify-content: center;\n        align-items: center;\n}\n.color {\n        width: 40px;\n        height: 40px;\n        border-radius: 50%;\n        margin: 12px;\n        cursor: pointer;\n}\n#color1{\n        background-color: #ffdd21;\n        border: 3px solid #5e5d5d;\n}\n#color2{\n        background-color: #59ddfb;\n        border: none;\n}\n#color3{\n        background-color: #fe5196;\n        border: none;\n}\n#color4{\n        background-color: #bcf220;\n        border: none;\n}\n#color5{\n        background-image: url('/img/borrador_logo.png');\n        border: none;\n        background-repeat: no-repeat;\n        background-size: 80% 80%;\n        background-position: center;\n}\n.highlight1 {\n        background-color: #ffdd21;\n}\n.highlight2 {\n        background-color: #59ddfb;\n}\n.highlight3 {\n        background-color: #fe5196;\n        color: #fff;\n}\n.highlight4 {\n        background-color: #bcf220;\n}\n.highlight5 {\n        background-color: #ffff;\n        color: #404e67;\n}\n#guardar_seleccion{\n        display: none;\n        transition: opacity 1.3s linear;\n}\n.imagen_flecha {\n        position: absolute;\n        height: 73px;\n        right: -40px;\n        top: 83px;\n        animation: animacion-img 1.5s infinite alternate;\n}\n@keyframes animacion-img {\n0% {\n            transform: scale(1);\n}\n100% {\n            transform: scale(1.1);\n}\n}\n#chat_lateral_container {\n        width: 100%;\n        height: 100vh;\n        position: fixed;\n        right: 0;\n        top: 0;\n        z-index: 9999999999;\n        display: none;\n}\n#chat_lateral {\n        width: 40%;\n        height: 100vh;\n        background-color: #f0f0f0;\n        border-right: 1px solid #ccc;\n        position: fixed;\n        right: -40%;\n        top: 0;\n        z-index: 10000000000;\n        transition: right .5s ease-in;\n}\n#overlay_chat_lateral {\n        width: 100%;\n        height: 100vh;\n        background-color: rgba(0, 0, 0, 0.5);\n        position: fixed;\n        right: 0;\n        top: 0;\n        z-index: 9999999999;\n        opacity: 0;\n        transition: opacity .5s ease-in;\n}\n.caja_pregunta{\n        position: absolute;\n        bottom: 0;\n        width: 100%;\n        background-color: #fff;\n        z-index: 9999999999;\n}\n.input-editable {\n        border: 1px solid #ccc;\n        padding: 8px 10px;\n        border-radius: 8px;\n\n        min-height: 40px;\n        max-height: 100px;\n\n        overflow-y: auto; /* cuando pase de 100px aparece scroll */\n        outline: none;\n\n        white-space: pre-wrap;\n        word-break: break-word;\n}\n.input-editable:empty:before {\n        content: attr(data-placeholder);\n        color: #999;\n}\n.boton_circular{\n        width: 40px;\n        height: 40px;\n        border-radius: 50% !important;\n        border: none;\n}\n.caja_chat_usuario{\n        display: flex;\n        justify-content: flex-end;\n        align-items: center;\n        margin-bottom: 10px;\n}\n.caja_chat_respuesta{\n        display: flex;\n        justify-content: flex-start;\n        align-items: center;\n        margin-bottom: 10px;\n}\n.caja_chat_respuesta .mensaje, .caja_chat_usuario .mensaje{\n        background-color: #ffffff;\n        padding: 10px;\n        border-radius: 10px;\n        width: -moz-fit-content;\n        width: fit-content; \n        max-width: 80%;\n        box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);\n}\n.caja_chat_respuesta .avatar_bot {\n        width: 60px;\n        height: 60px;\n        border-radius: 50%;\n        margin-left: 10px;\n        padding: 10px;\n        border-radius: 50%;\n        display: flex;\n        justify-content: center;\n        align-items: center;\n        margin-right: 10px;\n}\n.chat_container{\n        height: 73vh;\n        overflow-y: auto;\n        overflow-x: hidden;\n        background-color: #f7f7f7;\n        border-radius: 10px;\n}\n\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.list-inline li {\r\n        margin-left: 5px;\r\n        margin-right: 5px;\n}\n#content{\r\n        cursor: url('/images/amarillo.png'), auto;\n}\n.colores{\r\n        width: 100px;\r\n        height: 370px;\r\n        position: fixed;\r\n        border-radius: 15px 0px 0px 15px;\r\n        right: -2px;\r\n        top: 23%;\r\n        background-color: #fff;\r\n        box-shadow: 0 10px 40px 0 rgb(109 109 109 / 28%), 0 2px 9px 0 rgb(107 107 107 / 32%);\r\n        transition: right .5s linear;\r\n        display: flex;\r\n        flex-direction: column;\r\n        justify-content: center;\r\n        align-items: center;\n}\n#coloresesconder {\r\n        cursor: pointer;\r\n        content: \"\";\r\n        position: absolute;\r\n        left: -20px;\r\n        top: 37%;\r\n        width: 20px;\r\n        height: 56px;\r\n        background-color: #fff;\r\n        border-radius: 5px 0px 0px 5px;\r\n        box-shadow: -6px 0px 10px rgb(109 109 109 / 28%);       \r\n        display: flex;\r\n        justify-content: center;\r\n        align-items: center;\n}\n.color {\r\n        width: 40px;\r\n        height: 40px;\r\n        border-radius: 50%;\r\n        margin: 12px;\r\n        cursor: pointer;\n}\n#color1{\r\n        background-color: #ffdd21;\r\n        border: 3px solid #5e5d5d;\n}\n#color2{\r\n        background-color: #59ddfb;\r\n        border: none;\n}\n#color3{\r\n        background-color: #fe5196;\r\n        border: none;\n}\n#color4{\r\n        background-color: #bcf220;\r\n        border: none;\n}\n#color5{\r\n        background-image: url('/img/borrador_logo.png');\r\n        border: none;\r\n        background-repeat: no-repeat;\r\n        background-size: 80% 80%;\r\n        background-position: center;\n}\n.highlight1 {\r\n        background-color: #ffdd21;\n}\n.highlight2 {\r\n        background-color: #59ddfb;\n}\n.highlight3 {\r\n        background-color: #fe5196;\r\n        color: #fff;\n}\n.highlight4 {\r\n        background-color: #bcf220;\n}\n.highlight5 {\r\n        background-color: #ffff;\r\n        color: #404e67;\n}\n#guardar_seleccion{\r\n        display: none;\r\n        transition: opacity 1.3s linear;\n}\n.imagen_flecha {\r\n        position: absolute;\r\n        height: 73px;\r\n        right: -40px;\r\n        top: 83px;\r\n        animation: animacion-img 1.5s infinite alternate;\n}\n@keyframes animacion-img {\n0% {\r\n            transform: scale(1);\n}\n100% {\r\n            transform: scale(1.1);\n}\n}\n#chat_lateral_container {\r\n        width: 100%;\r\n        height: 100vh;\r\n        position: fixed;\r\n        right: 0;\r\n        top: 0;\r\n        z-index: 9999999999;\r\n        display: none;\n}\n#chat_lateral {\r\n        width: 40%;\r\n        height: 100vh;\r\n        background-color: #f0f0f0;\r\n        border-right: 1px solid #ccc;\r\n        position: fixed;\r\n        right: -40%;\r\n        top: 0;\r\n        z-index: 10000000000;\r\n        transition: right .5s ease-in;\n}\n#overlay_chat_lateral {\r\n        width: 100%;\r\n        height: 100vh;\r\n        background-color: rgba(0, 0, 0, 0.5);\r\n        position: fixed;\r\n        right: 0;\r\n        top: 0;\r\n        z-index: 9999999999;\r\n        opacity: 0;\r\n        transition: opacity .5s ease-in;\n}\n.caja_pregunta{\r\n        position: absolute;\r\n        bottom: 0;\r\n        width: 100%;\r\n        background-color: #fff;\r\n        z-index: 9999999999;\n}\n.input-editable {\r\n        border: 1px solid #ccc;\r\n        padding: 8px 10px;\r\n        border-radius: 8px;\r\n\r\n        min-height: 40px;\r\n        max-height: 100px;\r\n\r\n        overflow-y: auto; /* cuando pase de 100px aparece scroll */\r\n        outline: none;\r\n\r\n        white-space: pre-wrap;\r\n        word-break: break-word;\n}\n.input-editable:empty:before {\r\n        content: attr(data-placeholder);\r\n        color: #999;\n}\n.boton_circular{\r\n        width: 40px;\r\n        height: 40px;\r\n        border-radius: 50% !important;\r\n        border: none;\n}\n.caja_chat_usuario{\r\n        display: flex;\r\n        justify-content: flex-end;\r\n        align-items: center;\r\n        margin-bottom: 10px;\n}\n.caja_chat_respuesta{\r\n        display: flex;\r\n        justify-content: flex-start;\r\n        align-items: center;\r\n        margin-bottom: 10px;\n}\n.caja_chat_respuesta .mensaje, .caja_chat_usuario .mensaje{\r\n        background-color: #ffffff;\r\n        padding: 10px;\r\n        border-radius: 10px;\r\n        width: -moz-fit-content;\r\n        width: fit-content; \r\n        max-width: 80%;\r\n        box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);\n}\n.caja_chat_respuesta .avatar_bot {\r\n        width: 60px;\r\n        height: 60px;\r\n        border-radius: 50%;\r\n        margin-left: 10px;\r\n        padding: 10px;\r\n        border-radius: 50%;\r\n        display: flex;\r\n        justify-content: center;\r\n        align-items: center;\r\n        margin-right: 10px;\n}\n.chat_container{\r\n        height: 73vh;\r\n        overflow-y: auto;\r\n        overflow-x: hidden;\r\n        background-color: #f7f7f7;\r\n        border-radius: 10px;\n}\r\n\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -150927,7 +150929,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.btn_eliminar {\n        padding: 20px;\n        background-color: #ff0000c7;\n        border-radius: 50%;\n        position: absolute;\n        border: 4px solid #fff;\n        cursor: pointer;\n        z-index: 3;\n}\n.btn_eliminar:hover {\n        background-color: #e40f0ff6;\n}\n#dpz-single-file {\n        cursor: pointer;\n        z-index: 1;\n}\n#heading {\n        text-transform: uppercase;\n        color: #0A1B26;\n        font-weight: 500;\n}\n#msform {\n        text-align: center;\n        position: relative;\n        margin-top: 20px;\n}\n#msform fieldset {\n        background: white;\n        border: 0 none;\n        border-radius: 0.5rem;\n        box-sizing: border-box;\n        width: 100%;\n        margin: 0;\n        padding-bottom: 20px;\n        position: relative;\n}\n.form-card {\n        text-align: left;\n}\n#msform fieldset:not(:first-of-type) {\n        display: none;\n}\n.next_btn {\n        position: absolute;\n        right: 0;\n        bottom: 5;\n        width: 130px;\n}\n.save {\n        position: absolute;\n        right: 0;\n        bottom: 5;\n        width: 130px;\n}\n.previous_btn {\n        position: absolute;\n        right: 155px;\n        bottom: 5;\n        width: 130px;\n}\n.card {\n        z-index: 0;\n        border: none;\n        position: relative;\n}\n.fs-title {\n        font-size: 25px;\n        color: #0A1B26;\n        margin-bottom: 15px;\n        font-weight: 500;\n        text-align: left;\n}\n.purple-text {\n        color: #038C8C;\n        font-weight: normal;\n}\n.steps {\n        font-size: 25px;\n        color: gray;\n        margin-bottom: 10px;\n        font-weight: normal;\n        text-align: right;\n}\n.fieldlabels {\n        color: gray;\n        text-align: left;\n}\n#progressbar {\n        margin-bottom: 30px;\n        overflow: hidden;\n        color: lightgrey;\n}\n#progressbar .active {\n        color: #F24405;\n}\n#progressbar li {\n        list-style-type: none;\n        font-size: 15px;\n        width: 25%;\n        float: left;\n        position: relative;\n        font-weight: 400;\n}\n#progressbar #account:before {\n        font-family: FontAwesome;\n        content: \"\\f1c8\";\n}\n#progressbar #personal:before {\n        font-family: FontAwesome;\n        content: \"\\f02d\";\n}\n#progressbar #payment:before {\n        font-family: FontAwesome;\n        content: \"\\f19d\";\n}\n#progressbar #confirm:before {\n        font-family: FontAwesome;\n        content: \"\\f044\";\n}\n#progressbar li:before {\n        width: 50px;\n        height: 50px;\n        line-height: 45px;\n        display: block;\n        font-size: 20px;\n        color: #ffffff;\n        background: lightgray;\n        border-radius: 50%;\n        margin: 0 auto 10px auto;\n        padding: 2px;\n}\n#progressbar li:after {\n        content: \"\";\n        width: 100%;\n        height: 2px;\n        background: lightgray;\n        position: absolute;\n        left: 0;\n        top: 25px;\n        z-index: -1;\n}\n#progressbar li.active:before,\n    #progressbar li.active:after {\n        background: #F24405;\n}\n.progress {\n        height: 20px;\n}\n.progress-bar {\n        background-color: #F24405;\n}\n.fit-image {\n        width: 100%;\n        -o-object-fit: cover;\n           object-fit: cover;\n}\n.card_radio{\n        border: 4px solid rgb(209, 209, 209) !important;\n        padding: 20px;\n        width: 100%;\n        cursor: pointer;\n        border-radius: 30px;\n}\n.card_radio_active{\n        border: 4px solid #21a129 !important;\n        background-color: #55F961;\n        padding: 20px;\n        width: 100%;\n        cursor: pointer;\n        border-radius: 30px;\n}\n.card_radio_active input{\n        position: absolute;\n        right: 63px;\n        bottom: 37px;\n        scale: 3;\n}\n.card_radio_active label{\n        cursor: pointer;\n        color: #ffff;\n}\n.card_radio input{\n        position: absolute;\n        right: 63px;\n        bottom: 37px;\n        scale: 3;\n}\n.card_radio label{\n        cursor: pointer;\n}\n.disabled_div {\n        pointer-events: none;\n        opacity: 0.5;\n}\n.disabled_div img {\n        filter: grayscale(100%);\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.btn_eliminar {\r\n        padding: 20px;\r\n        background-color: #ff0000c7;\r\n        border-radius: 50%;\r\n        position: absolute;\r\n        border: 4px solid #fff;\r\n        cursor: pointer;\r\n        z-index: 3;\n}\n.btn_eliminar:hover {\r\n        background-color: #e40f0ff6;\n}\n#dpz-single-file {\r\n        cursor: pointer;\r\n        z-index: 1;\n}\n#heading {\r\n        text-transform: uppercase;\r\n        color: #0A1B26;\r\n        font-weight: 500;\n}\n#msform {\r\n        text-align: center;\r\n        position: relative;\r\n        margin-top: 20px;\n}\n#msform fieldset {\r\n        background: white;\r\n        border: 0 none;\r\n        border-radius: 0.5rem;\r\n        box-sizing: border-box;\r\n        width: 100%;\r\n        margin: 0;\r\n        padding-bottom: 20px;\r\n        position: relative;\n}\n.form-card {\r\n        text-align: left;\n}\n#msform fieldset:not(:first-of-type) {\r\n        display: none;\n}\n.next_btn {\r\n        position: absolute;\r\n        right: 0;\r\n        bottom: 5;\r\n        width: 130px;\n}\n.save {\r\n        position: absolute;\r\n        right: 0;\r\n        bottom: 5;\r\n        width: 130px;\n}\n.previous_btn {\r\n        position: absolute;\r\n        right: 155px;\r\n        bottom: 5;\r\n        width: 130px;\n}\n.card {\r\n        z-index: 0;\r\n        border: none;\r\n        position: relative;\n}\n.fs-title {\r\n        font-size: 25px;\r\n        color: #0A1B26;\r\n        margin-bottom: 15px;\r\n        font-weight: 500;\r\n        text-align: left;\n}\n.purple-text {\r\n        color: #038C8C;\r\n        font-weight: normal;\n}\n.steps {\r\n        font-size: 25px;\r\n        color: gray;\r\n        margin-bottom: 10px;\r\n        font-weight: normal;\r\n        text-align: right;\n}\n.fieldlabels {\r\n        color: gray;\r\n        text-align: left;\n}\n#progressbar {\r\n        margin-bottom: 30px;\r\n        overflow: hidden;\r\n        color: lightgrey;\n}\n#progressbar .active {\r\n        color: #F24405;\n}\n#progressbar li {\r\n        list-style-type: none;\r\n        font-size: 15px;\r\n        width: 25%;\r\n        float: left;\r\n        position: relative;\r\n        font-weight: 400;\n}\n#progressbar #account:before {\r\n        font-family: FontAwesome;\r\n        content: \"\\f1c8\";\n}\n#progressbar #personal:before {\r\n        font-family: FontAwesome;\r\n        content: \"\\f02d\";\n}\n#progressbar #payment:before {\r\n        font-family: FontAwesome;\r\n        content: \"\\f19d\";\n}\n#progressbar #confirm:before {\r\n        font-family: FontAwesome;\r\n        content: \"\\f044\";\n}\n#progressbar li:before {\r\n        width: 50px;\r\n        height: 50px;\r\n        line-height: 45px;\r\n        display: block;\r\n        font-size: 20px;\r\n        color: #ffffff;\r\n        background: lightgray;\r\n        border-radius: 50%;\r\n        margin: 0 auto 10px auto;\r\n        padding: 2px;\n}\n#progressbar li:after {\r\n        content: \"\";\r\n        width: 100%;\r\n        height: 2px;\r\n        background: lightgray;\r\n        position: absolute;\r\n        left: 0;\r\n        top: 25px;\r\n        z-index: -1;\n}\n#progressbar li.active:before,\r\n    #progressbar li.active:after {\r\n        background: #F24405;\n}\n.progress {\r\n        height: 20px;\n}\n.progress-bar {\r\n        background-color: #F24405;\n}\n.fit-image {\r\n        width: 100%;\r\n        -o-object-fit: cover;\r\n           object-fit: cover;\n}\n.card_radio{\r\n        border: 4px solid rgb(209, 209, 209) !important;\r\n        padding: 20px;\r\n        width: 100%;\r\n        cursor: pointer;\r\n        border-radius: 30px;\n}\n.card_radio_active{\r\n        border: 4px solid #21a129 !important;\r\n        background-color: #55F961;\r\n        padding: 20px;\r\n        width: 100%;\r\n        cursor: pointer;\r\n        border-radius: 30px;\n}\n.card_radio_active input{\r\n        position: absolute;\r\n        right: 63px;\r\n        bottom: 37px;\r\n        scale: 3;\n}\n.card_radio_active label{\r\n        cursor: pointer;\r\n        color: #ffff;\n}\n.card_radio input{\r\n        position: absolute;\r\n        right: 63px;\r\n        bottom: 37px;\r\n        scale: 3;\n}\n.card_radio label{\r\n        cursor: pointer;\n}\n.disabled_div {\r\n        pointer-events: none;\r\n        opacity: 0.5;\n}\n.disabled_div img {\r\n        filter: grayscale(100%);\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -150951,7 +150953,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.btn_eliminar {\n        padding: 20px;\n        background-color: #ff0000c7;\n        border-radius: 50%;\n        position: absolute;\n        border: 4px solid #fff;\n        cursor: pointer;\n        z-index: 3;\n}\n.btn_eliminar:hover {\n        background-color: #e40f0ff6;\n}\n#dpz-single-file {\n        cursor: pointer;\n        z-index: 1;\n}\n#heading {\n        text-transform: uppercase;\n        color: #0A1B26;\n        font-weight: 500;\n}\n#msform {\n        text-align: center;\n        position: relative;\n        margin-top: 20px;\n}\n#msform fieldset {\n        background: white;\n        border: 0 none;\n        border-radius: 0.5rem;\n        box-sizing: border-box;\n        width: 100%;\n        margin: 0;\n        padding-bottom: 20px;\n        position: relative;\n}\n.form-card {\n        text-align: left;\n}\n#msform fieldset:not(:first-of-type) {\n        display: none;\n}\n.next_btn {\n        position: absolute;\n        right: 0;\n        bottom: 5;\n        width: 130px;\n}\n.save {\n        position: absolute;\n        right: 0;\n        bottom: 5;\n        width: 130px;\n}\n.previous_btn {\n        position: absolute;\n        right: 155px;\n        bottom: 5;\n        width: 130px;\n}\n.card {\n        z-index: 0;\n        border: none;\n        position: relative;\n}\n.fs-title {\n        font-size: 25px;\n        color: #0A1B26;\n        margin-bottom: 15px;\n        font-weight: 500;\n        text-align: left;\n}\n.purple-text {\n        color: #038C8C;\n        font-weight: normal;\n}\n.steps {\n        font-size: 25px;\n        color: gray;\n        margin-bottom: 10px;\n        font-weight: normal;\n        text-align: right;\n}\n.fieldlabels {\n        color: gray;\n        text-align: left;\n}\n#progressbar {\n        margin-bottom: 30px;\n        overflow: hidden;\n        color: lightgrey;\n}\n#progressbar .active {\n        color: #F24405;\n}\n#progressbar li {\n        list-style-type: none;\n        font-size: 15px;\n        width: 25%;\n        float: left;\n        position: relative;\n        font-weight: 400;\n}\n#progressbar #account:before {\n        font-family: FontAwesome;\n        content: \"\\f1c8\";\n}\n#progressbar #personal:before {\n        font-family: FontAwesome;\n        content: \"\\f02d\";\n}\n#progressbar #payment:before {\n        font-family: FontAwesome;\n        content: \"\\f19d\";\n}\n#progressbar #confirm:before {\n        font-family: FontAwesome;\n        content: \"\\f044\";\n}\n#progressbar li:before {\n        width: 50px;\n        height: 50px;\n        line-height: 45px;\n        display: block;\n        font-size: 20px;\n        color: #ffffff;\n        background: lightgray;\n        border-radius: 50%;\n        margin: 0 auto 10px auto;\n        padding: 2px;\n}\n#progressbar li:after {\n        content: \"\";\n        width: 100%;\n        height: 2px;\n        background: lightgray;\n        position: absolute;\n        left: 0;\n        top: 25px;\n        z-index: -1;\n}\n#progressbar li.active:before,\n    #progressbar li.active:after {\n        background: #F24405;\n}\n.progress {\n        height: 20px;\n}\n.progress-bar {\n        background-color: #F24405;\n}\n.fit-image {\n        width: 100%;\n        -o-object-fit: cover;\n           object-fit: cover;\n}\n.card_radio{\n        border: 4px solid rgb(209, 209, 209) !important;\n        padding: 20px;\n        width: 100%;\n        cursor: pointer;\n        border-radius: 30px;\n}\n.card_radio_active{\n        border: 4px solid #21a129 !important;\n        background-color: #55F961;\n        padding: 20px;\n        width: 100%;\n        cursor: pointer;\n        border-radius: 30px;\n}\n.card_radio_active input{\n        position: absolute;\n        right: 63px;\n        bottom: 37px;\n        scale: 3;\n}\n.card_radio_active label{\n        cursor: pointer;\n        color: #ffff;\n}\n.card_radio input{\n        position: absolute;\n        right: 63px;\n        bottom: 37px;\n        scale: 3;\n}\n.card_radio label{\n        cursor: pointer;\n} \n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.btn_eliminar {\r\n        padding: 20px;\r\n        background-color: #ff0000c7;\r\n        border-radius: 50%;\r\n        position: absolute;\r\n        border: 4px solid #fff;\r\n        cursor: pointer;\r\n        z-index: 3;\n}\n.btn_eliminar:hover {\r\n        background-color: #e40f0ff6;\n}\n#dpz-single-file {\r\n        cursor: pointer;\r\n        z-index: 1;\n}\n#heading {\r\n        text-transform: uppercase;\r\n        color: #0A1B26;\r\n        font-weight: 500;\n}\n#msform {\r\n        text-align: center;\r\n        position: relative;\r\n        margin-top: 20px;\n}\n#msform fieldset {\r\n        background: white;\r\n        border: 0 none;\r\n        border-radius: 0.5rem;\r\n        box-sizing: border-box;\r\n        width: 100%;\r\n        margin: 0;\r\n        padding-bottom: 20px;\r\n        position: relative;\n}\n.form-card {\r\n        text-align: left;\n}\n#msform fieldset:not(:first-of-type) {\r\n        display: none;\n}\n.next_btn {\r\n        position: absolute;\r\n        right: 0;\r\n        bottom: 5;\r\n        width: 130px;\n}\n.save {\r\n        position: absolute;\r\n        right: 0;\r\n        bottom: 5;\r\n        width: 130px;\n}\n.previous_btn {\r\n        position: absolute;\r\n        right: 155px;\r\n        bottom: 5;\r\n        width: 130px;\n}\n.card {\r\n        z-index: 0;\r\n        border: none;\r\n        position: relative;\n}\n.fs-title {\r\n        font-size: 25px;\r\n        color: #0A1B26;\r\n        margin-bottom: 15px;\r\n        font-weight: 500;\r\n        text-align: left;\n}\n.purple-text {\r\n        color: #038C8C;\r\n        font-weight: normal;\n}\n.steps {\r\n        font-size: 25px;\r\n        color: gray;\r\n        margin-bottom: 10px;\r\n        font-weight: normal;\r\n        text-align: right;\n}\n.fieldlabels {\r\n        color: gray;\r\n        text-align: left;\n}\n#progressbar {\r\n        margin-bottom: 30px;\r\n        overflow: hidden;\r\n        color: lightgrey;\n}\n#progressbar .active {\r\n        color: #F24405;\n}\n#progressbar li {\r\n        list-style-type: none;\r\n        font-size: 15px;\r\n        width: 25%;\r\n        float: left;\r\n        position: relative;\r\n        font-weight: 400;\n}\n#progressbar #account:before {\r\n        font-family: FontAwesome;\r\n        content: \"\\f1c8\";\n}\n#progressbar #personal:before {\r\n        font-family: FontAwesome;\r\n        content: \"\\f02d\";\n}\n#progressbar #payment:before {\r\n        font-family: FontAwesome;\r\n        content: \"\\f19d\";\n}\n#progressbar #confirm:before {\r\n        font-family: FontAwesome;\r\n        content: \"\\f044\";\n}\n#progressbar li:before {\r\n        width: 50px;\r\n        height: 50px;\r\n        line-height: 45px;\r\n        display: block;\r\n        font-size: 20px;\r\n        color: #ffffff;\r\n        background: lightgray;\r\n        border-radius: 50%;\r\n        margin: 0 auto 10px auto;\r\n        padding: 2px;\n}\n#progressbar li:after {\r\n        content: \"\";\r\n        width: 100%;\r\n        height: 2px;\r\n        background: lightgray;\r\n        position: absolute;\r\n        left: 0;\r\n        top: 25px;\r\n        z-index: -1;\n}\n#progressbar li.active:before,\r\n    #progressbar li.active:after {\r\n        background: #F24405;\n}\n.progress {\r\n        height: 20px;\n}\n.progress-bar {\r\n        background-color: #F24405;\n}\n.fit-image {\r\n        width: 100%;\r\n        -o-object-fit: cover;\r\n           object-fit: cover;\n}\n.card_radio{\r\n        border: 4px solid rgb(209, 209, 209) !important;\r\n        padding: 20px;\r\n        width: 100%;\r\n        cursor: pointer;\r\n        border-radius: 30px;\n}\n.card_radio_active{\r\n        border: 4px solid #21a129 !important;\r\n        background-color: #55F961;\r\n        padding: 20px;\r\n        width: 100%;\r\n        cursor: pointer;\r\n        border-radius: 30px;\n}\n.card_radio_active input{\r\n        position: absolute;\r\n        right: 63px;\r\n        bottom: 37px;\r\n        scale: 3;\n}\n.card_radio_active label{\r\n        cursor: pointer;\r\n        color: #ffff;\n}\n.card_radio input{\r\n        position: absolute;\r\n        right: 63px;\r\n        bottom: 37px;\r\n        scale: 3;\n}\n.card_radio label{\r\n        cursor: pointer;\n} \r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -150975,7 +150977,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.list-inline li {\n        margin-left: 5px;\n        margin-right: 5px;\n}\n#content{\n        cursor: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAC4jAAAuIwF4pT92AAAAIGNIUk0AAHolAACAgwAA+f8AAIDpAAB1MAAA6mAAADqYAAAXb5JfxUYAAAhRSURBVHja3Np7jFxVHcDx7+/cO3Pv7s7svO5ul0dLQaRKDQGKWKImKg8xBIh/YAv8CySKVnyl8moiIBBE5SEkggn+I6J/EEEkGIhG/0FFrBAogVZAsOHRpTvt7My9d+495+cfM7Nsl7ZAH7sLNzmZ7Nxzkvs5v3N+59wzK6rKh+HyAXhRoMXNbOcRllceoxyACKhDcwsuhzxDljluv9ayboMFelUOxqWqnPV5n4fuDcEqLt57fXP0NAaAJeEXmOA7VHgQ5Sys+8BFpAcZHjuF0INP1IaISg9h3a+wFpwC+gGCyKE3UPn0M8iS3ldR/QJGwtcQvo7qUpyDrIfyG4sT14PouCOVdexownAZilUYqU4wOno7w8Ov4IWvyjJ/C+izf33YewXMFYsN05vsrz8ONvszRf9qPL0WHFgfvGHE8+GQnYeDx8VrQ+77gyUIzQ+7aTqsqlfJwZrx+xIRdRkqgqb5ddqc+hcuBpdBYqEUkzdjd84Z9fwXvzmManVIfU8Iw/BKY8yDiyV9m7c/+j0bpw8Qd6CbwUgLaLo1F1bd7x8t+StXekxMRBIEQw4gCIKzjTH3LwZMf47YXhEFmz+jnS6E0yBNXX9p2d3/cNlfsaJLnucY4zE2NmaGhmYwXxaRqxcasytELVhtylAbvLe4+rKavenOyPvI0fnM4metxfM8oiiajbkGuHwhMQZAsL3iHFJOEkptbrhyGdfdNu5/9BgrQRFmP6O1Ft/3ZzAiQhiG1wPrFwrTi8hE0itHxNDIuz+9ZgV33HscJ60KNCgqqsLc7GStpVAo0Gg0TLFYHGBuFJHvLwTGB9hwxTEADIWONyYLTz/w6PjLRy5tLq9WqrbZNGZqasqoKs45Zj9knucUi0XGx8fN5OSkS5LEhGF4Q5qmxzvn1s5navYB7rrv8H4vC8Wi6y6diD/jrG5st91YpVLJ8zxn586dxhizR8zY2JjZtm2bS5LEBEGwJkkSVdXz5wvjAxy1dO72UrY6x6o4jjcCjVqtljvnZHp6WowxDKIzG1MoFIiiaHZk1iZJ4lT1wvnAmD3dEJFXgVVxHE9lWeZHUZSXSiXt38OYXZsOIhNFkQnD0AGEYXiBiNw9H3PG7O2miPwXWN1ut/MsywpRFNnZmLk9vTtMEAQXAV872BjzbhVE5AVVPW96eposy/xGo2HL5bICGGN2G5nBMBuk5iAI7hCRbxxMjHkvlUTkd6q6otVqTadp6kdRZGu1mhtEZS5mkJrHx8fNyMiIM8YQhuFtB3OYmfdaUUReAE7sdDqdOI79arXqKpXKDGZ364zneTQaDRMEwWDOXHSwMOb9VBaRzX1MHMexX6vVXKVScXsbZp7X25vNwfz8QGPM+20gIs8DqzqdTjKIzN4SgLV2JgEUi8UB5hIRufNAYsy+NBKR5/qYbpqmfqPRsCMjI6qqGGN2m82CIGBsbGw25qsi8rMDhTH72lBENvWH2c48z9+RzfaGmZWaLxWRHx0IjNmfxiLyrKoeNT09vb2/aNpBAhjMmdmgAWaQzfobze+KyE/2F2P2tydE5C1VPa3dbrs0Tf16vW5HR0d1T9lskAAajYYZGRkZROZbIvLj/cGYAzE+RWQjcHKn09E4jgu1Wi0fHR1919QcRZEZHh4eYL4tIjftK8YcqKwhIk+q6uo4jknTtNCPzMww2xOmXq+bIAgGO4DviciN+3Icaw5kLheRf6jqKZ1OhyRJCvV63ZXLZaeq77o3KxQKA8x64Po4UbBvn4nMK6SP+ZuqntzpdJIkSfxarebK5bLuOTI5Q0MhnjcmcVx0SSJAePkZn/VuxSm8x2No/2Dse0TkCVVd0m63n3LOLY+iKDfGeK1Wa5f3GRGwVnnppZzjjhuW8YlDZctz29wvb26Z1ecW1rkXWIHhzAWD9DE7VfWEOI6f8jxvWb1ezwC/1WrJYK1RdWzeLHxzncctt2b9cVQ3dECfayG+90VF7gIumfehNQfTBE5rt9t0u91CvV7PS6WSigi+L2zeIqxd43PLrRboAglgYbiO1ipoakH1YuCqBYUMNpqqeuoA02g08lKppM0dsPLYASLtOboCqYMsxyypItGoklmAa4HLFxTSx/xJVU8fYKJGw9q8rCecCEuW2F0ntEjvd5k8RyaqItURR9IFuB5Yv6CQPuYxVf1cu9221ia+V5ywjopCDipzK/cwmUOiqqFScmQ5qN4I/GCPk33bVGF+NMpfVHXpllf030cc1hlfv+ZFRS14FcjzXVdBEbAOPMEcUjf6pnHanDYU/A0IHwe+8g7ICR9rz9tBmlNe2zZZOGnDZS8/vfL016v582X8I0tQMNB1vcQ1AAk9jICMVQyo02bbUPDOQ+Q+YO2MW1Xh5ZH5O9tUwFMo6LGu7f2TzA7hFzHLGopvhGwORhWc6/1tBJ3c0cf4IPwauODtX3U9nb/iKxjQ2NuEchJFLyFLcf+btORW8U3v4QdlZs44sA5pjBqpDDtyq8D5wHUzQ8ulhgW5hE0oZxP4j9Lt+m7rW7k5rOFR8ISu3XWfJdKDWUUaowYxaCsGz/xnXrPWXq7HUNZQ8CHt+m7rpCXJdh+ZWT0goUGMvVs0u2exQAB+CxxPwbekme+2brPEqcObgxEBY6A1DdubiEvvEU1ZTBCAp4BPUvQdTn33+nanA4zrI0Sg3YEdOyDLzgQeH4y/xQQB2IhyMgVPcerrG1OWtOsoeL277Q40pyDPvoTHH2evO4sNAvAkyqfwPbBacJM7HVmmJAnsaEKWnYWRR+a+cS1GCMATwGqKHmTOd2/u6NCc2kTWPRfh4QXda+3D9XeUU/FkC1bPIctXAg/u6WVePiz/ePb/AQClLldTn/AqjAAAAABJRU5ErkJggg=='), auto;\n}\n.colores{\n        width: 100px;\n        height: 370px;\n        position: fixed;\n        border-radius: 15px 0px 0px 15px;\n        right: -2px;\n        top: 23%;\n        background-color: #fff;\n        box-shadow: 0 10px 40px 0 rgb(109 109 109 / 28%), 0 2px 9px 0 rgb(107 107 107 / 32%);\n        transition: right .5s linear;\n        display: flex;\n        flex-direction: column;\n        justify-content: center;\n        align-items: center;\n}\n#coloresesconder {\n        cursor: pointer;\n        content: \"\";\n        position: absolute;\n        left: -20px;\n        top: 37%;\n        width: 20px;\n        height: 56px;\n        background-color: #fff;\n        border-radius: 5px 0px 0px 5px;\n        box-shadow: -6px 0px 10px rgb(109 109 109 / 28%);       \n        display: flex;\n        justify-content: center;\n        align-items: center;\n}\n.color {\n        width: 40px;\n        height: 40px;\n        border-radius: 50%;\n        margin: 12px;\n        cursor: pointer;\n}\n#color1{\n        background-color: #ffdd21;\n        border: 3px solid #5e5d5d;\n}\n#color2{\n        background-color: #59ddfb;\n        border: none;\n}\n#color3{\n        background-color: #fe5196;\n        border: none;\n}\n#color4{\n        background-color: #bcf220;\n        border: none;\n}\n#color5{\n        background-image: url('/img/borrador_logo.png');\n        border: none;\n        background-repeat: no-repeat;\n        background-size: 80% 80%;\n        background-position: center;\n}\n.highlight1 {\n        background-color: #ffdd21;\n}\n.highlight2 {\n        background-color: #59ddfb;\n}\n.highlight3 {\n        background-color: #fe5196;\n        color: #fff;\n}\n.highlight4 {\n        background-color: #bcf220;\n}\n.highlight5 {\n        background-color: #ffff;\n        color: #404e67;\n}\n#guardar_seleccion{\n        display: none;\n        transition: opacity 1.3s linear;\n}\n.imagen_flecha {\n        position: absolute;\n        height: 73px;\n        right: -40px;\n        top: 83px;\n        animation: animacion-img 1.5s infinite alternate;\n}\n@keyframes animacion-img {\n0% {\n            transform: scale(1);\n}\n100% {\n            transform: scale(1.1);\n}\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.list-inline li {\r\n        margin-left: 5px;\r\n        margin-right: 5px;\n}\n#content{\r\n        cursor: url('data:image/png;base64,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'), auto;\n}\n.colores{\r\n        width: 100px;\r\n        height: 370px;\r\n        position: fixed;\r\n        border-radius: 15px 0px 0px 15px;\r\n        right: -2px;\r\n        top: 23%;\r\n        background-color: #fff;\r\n        box-shadow: 0 10px 40px 0 rgb(109 109 109 / 28%), 0 2px 9px 0 rgb(107 107 107 / 32%);\r\n        transition: right .5s linear;\r\n        display: flex;\r\n        flex-direction: column;\r\n        justify-content: center;\r\n        align-items: center;\n}\n#coloresesconder {\r\n        cursor: pointer;\r\n        content: \"\";\r\n        position: absolute;\r\n        left: -20px;\r\n        top: 37%;\r\n        width: 20px;\r\n        height: 56px;\r\n        background-color: #fff;\r\n        border-radius: 5px 0px 0px 5px;\r\n        box-shadow: -6px 0px 10px rgb(109 109 109 / 28%);       \r\n        display: flex;\r\n        justify-content: center;\r\n        align-items: center;\n}\n.color {\r\n        width: 40px;\r\n        height: 40px;\r\n        border-radius: 50%;\r\n        margin: 12px;\r\n        cursor: pointer;\n}\n#color1{\r\n        background-color: #ffdd21;\r\n        border: 3px solid #5e5d5d;\n}\n#color2{\r\n        background-color: #59ddfb;\r\n        border: none;\n}\n#color3{\r\n        background-color: #fe5196;\r\n        border: none;\n}\n#color4{\r\n        background-color: #bcf220;\r\n        border: none;\n}\n#color5{\r\n        background-image: url('/img/borrador_logo.png');\r\n        border: none;\r\n        background-repeat: no-repeat;\r\n        background-size: 80% 80%;\r\n        background-position: center;\n}\n.highlight1 {\r\n        background-color: #ffdd21;\n}\n.highlight2 {\r\n        background-color: #59ddfb;\n}\n.highlight3 {\r\n        background-color: #fe5196;\r\n        color: #fff;\n}\n.highlight4 {\r\n        background-color: #bcf220;\n}\n.highlight5 {\r\n        background-color: #ffff;\r\n        color: #404e67;\n}\n#guardar_seleccion{\r\n        display: none;\r\n        transition: opacity 1.3s linear;\n}\n.imagen_flecha {\r\n        position: absolute;\r\n        height: 73px;\r\n        right: -40px;\r\n        top: 83px;\r\n        animation: animacion-img 1.5s infinite alternate;\n}\n@keyframes animacion-img {\n0% {\r\n            transform: scale(1);\n}\n100% {\r\n            transform: scale(1.1);\n}\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -150999,7 +151001,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.todo-new-task-sidebar {\n    height: calc(var(--vh, 1vh) * 100 - 6.5rem);\n    width: 400px;\n    border-radius: 0.25rem;\n    border-top-left-radius: 0;\n    border-bottom-left-radius: 0;\n    background-color: #fff;\n    position: absolute;\n    transform: translateX(110%);\n    transition: all .6s ease-in-out;\n    z-index: 8;\n    right: 2.6rem;\n    top: 8%;\n}\n.todo-new-task-sidebar.show {\n    transform: translateX(8%) translateY(1px);\n}\n.todo-new-task-sidebar .close-icon {\n    position: absolute;\n    top: 13px;\n    right: 10px;\n    outline: none;\n}\n.todo-new-task-sidebar .close-icon i {\n    font-size: 1.75rem;\n    color: red;\n}\n.app-content-overlay-filtro {\n    top: 0;\n    left: 0;\n    right: 0;\n    bottom: 0;\n    position: absolute;\n    display: block;\n    z-index: 4;\n    visibility: hidden;\n    opacity: 0;\n    transition: all .3s ease;\n    width: 100%;\n    height: 100%;\n}\n.app-content-overlay-filtro.show {\n    visibility: visible;\n    transition: all .3s ease;\n    opacity: 1;\n    background-color: #0000009e;\n    border-radius: .25rem;\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.todo-new-task-sidebar {\r\n    height: calc(var(--vh, 1vh) * 100 - 6.5rem);\r\n    width: 400px;\r\n    border-radius: 0.25rem;\r\n    border-top-left-radius: 0;\r\n    border-bottom-left-radius: 0;\r\n    background-color: #fff;\r\n    position: absolute;\r\n    transform: translateX(110%);\r\n    transition: all .6s ease-in-out;\r\n    z-index: 8;\r\n    right: 2.6rem;\r\n    top: 8%;\n}\n.todo-new-task-sidebar.show {\r\n    transform: translateX(8%) translateY(1px);\n}\n.todo-new-task-sidebar .close-icon {\r\n    position: absolute;\r\n    top: 13px;\r\n    right: 10px;\r\n    outline: none;\n}\n.todo-new-task-sidebar .close-icon i {\r\n    font-size: 1.75rem;\r\n    color: red;\n}\n.app-content-overlay-filtro {\r\n    top: 0;\r\n    left: 0;\r\n    right: 0;\r\n    bottom: 0;\r\n    position: absolute;\r\n    display: block;\r\n    z-index: 4;\r\n    visibility: hidden;\r\n    opacity: 0;\r\n    transition: all .3s ease;\r\n    width: 100%;\r\n    height: 100%;\n}\n.app-content-overlay-filtro.show {\r\n    visibility: visible;\r\n    transition: all .3s ease;\r\n    opacity: 1;\r\n    background-color: #0000009e;\r\n    border-radius: .25rem;\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -151023,7 +151025,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.autor{\n        display: flex;\n        align-items: center;\n}\n.miDiv {\n        opacity: 0;\n        display: none; \n        padding: 10px;\n        transition: opacity 0.5s ease-in-out;\n}\n.cabeza::before {\n        position: absolute;\n        top: 17px;\n        right: 100%;\n        left: -22px;\n        display: block;\n        width: 23px;\n        height: 29px;\n        pointer-events: none;\n        content: \" \";\n        clip-path: polygon(0 50%, 100% 0, 100% 100%);\n        background-color: #fde1b5;\n}\n    \n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.autor{\r\n        display: flex;\r\n        align-items: center;\n}\n.miDiv {\r\n        opacity: 0;\r\n        display: none; \r\n        padding: 10px;\r\n        transition: opacity 0.5s ease-in-out;\n}\n.cabeza::before {\r\n        position: absolute;\r\n        top: 17px;\r\n        right: 100%;\r\n        left: -22px;\r\n        display: block;\r\n        width: 23px;\r\n        height: 29px;\r\n        pointer-events: none;\r\n        content: \" \";\r\n        clip-path: polygon(0 50%, 100% 0, 100% 100%);\r\n        background-color: #fde1b5;\n}\r\n    \r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -151047,7 +151049,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n#toast-container > .toast {\n        background-image: none !important;\n}\n.tooltip {\n        background-color: #333;\n        color: white;\n        padding: 5px;\n        border-radius: 4px;\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n#toast-container > .toast {\r\n        background-image: none !important;\n}\n.tooltip {\r\n        background-color: #333;\r\n        color: white;\r\n        padding: 5px;\r\n        border-radius: 4px;\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -151071,7 +151073,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.loader {\n    text-align: center;\n    margin: 20px 0;\n}\n#fondo_imagen{\n    background-image: url('/img/fondo_imagen.png') !important; \n    background-repeat: repeat;\n}\n.pagina_resultado {\n    max-width: 100%; \n    margin-top: 0.7rem !important;\n    padding-top: 20px;\n    padding-left: 5%;\n    padding-right: 5%;\n}\n\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.loader {\r\n    text-align: center;\r\n    margin: 20px 0;\n}\n#fondo_imagen{\r\n    background-image: url('/img/fondo_imagen.png') !important; \r\n    background-repeat: repeat;\n}\n.pagina_resultado {\r\n    max-width: 100%; \r\n    margin-top: 0.7rem !important;\r\n    padding-top: 20px;\r\n    padding-left: 5%;\r\n    padding-right: 5%;\n}\r\n\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -151095,7 +151097,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.pdf-embed {\n        width: 100%;\n        height: 80vh;\n}\n.titulo_card {\n        margin: 20px;\n        padding-bottom: 16px;\n        border-bottom: 2px solid rgb(219, 217, 217);\n        color: rgb(0, 156, 159);\n        font-weight: bold;\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.pdf-embed {\r\n        width: 100%;\r\n        height: 80vh;\n}\n.titulo_card {\r\n        margin: 20px;\r\n        padding-bottom: 16px;\r\n        border-bottom: 2px solid rgb(219, 217, 217);\r\n        color: rgb(0, 156, 159);\r\n        font-weight: bold;\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -151119,7 +151121,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.card_radio_active[data-v-b10bc348]{\n        border: 4px solid #21a129 !important;\n        background-color: #55F961;\n        padding: 20px;\n        width: 100%;\n        cursor: pointer;\n        border-radius: 30px;\n}\n.card_radio_active input[data-v-b10bc348]{\n        position: absolute;\n        right: 39px;\n        bottom: 27px;\n        scale: 2;\n}\n.card_radio_active label[data-v-b10bc348]{\n        cursor: pointer;\n        color: #ffff;\n}\n.card_radio input[data-v-b10bc348]{\n        position: absolute;\n        right: 39px;\n        bottom: 27px;\n        scale: 2;\n}\n.card_radio label[data-v-b10bc348]{\n        cursor: pointer;\n}\n.disabled_div[data-v-b10bc348] {\n        pointer-events: none;\n        opacity: 0.5;\n}\n.disabled_div img[data-v-b10bc348] {\n        filter: grayscale(100%);\n}\n.buscador_mentefactos[data-v-b10bc348] {\n        width: 400px;\n        font-size: 25px;\n        position: relative;\n        margin-top: 44px;\n        left: 70%;\n}\n.loader[data-v-b10bc348] {\n        text-align: center;\n        margin: 20px 0;\n}\n\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.card_radio_active[data-v-b10bc348]{\r\n        border: 4px solid #21a129 !important;\r\n        background-color: #55F961;\r\n        padding: 20px;\r\n        width: 100%;\r\n        cursor: pointer;\r\n        border-radius: 30px;\n}\n.card_radio_active input[data-v-b10bc348]{\r\n        position: absolute;\r\n        right: 39px;\r\n        bottom: 27px;\r\n        scale: 2;\n}\n.card_radio_active label[data-v-b10bc348]{\r\n        cursor: pointer;\r\n        color: #ffff;\n}\n.card_radio input[data-v-b10bc348]{\r\n        position: absolute;\r\n        right: 39px;\r\n        bottom: 27px;\r\n        scale: 2;\n}\n.card_radio label[data-v-b10bc348]{\r\n        cursor: pointer;\n}\n.disabled_div[data-v-b10bc348] {\r\n        pointer-events: none;\r\n        opacity: 0.5;\n}\n.disabled_div img[data-v-b10bc348] {\r\n        filter: grayscale(100%);\n}\n.buscador_mentefactos[data-v-b10bc348] {\r\n        width: 400px;\r\n        font-size: 25px;\r\n        position: relative;\r\n        margin-top: 44px;\r\n        left: 70%;\n}\n.loader[data-v-b10bc348] {\r\n        text-align: center;\r\n        margin: 20px 0;\n}\r\n\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -151143,7 +151145,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.profile-card-with-stats .btn-float {\n    padding: 8px 14px 4px 14px;\n}\n.iiz__img {\n    height: 100% !important;\n}\n.profile-card-with-cover .card-profile-image {\n    position: absolute;\n    top: 130px;\n    width: 100%;\n    text-align: center;\n}\n.profile-card-with-cover .card-profile-image img.img-border {\n    border: 5px solid #fff;\n    width: 122px;\n    height: 122px;\n}\n.profile-card-with-cover .profile-card-with-cover-content {\n    padding-top: 4rem;\n}\n#user-profile .profile-with-cover .profil-cover-details {\n    position: absolute;\n    margin-top: 210px;\n}\n#user-profile .profile-with-cover .profil-cover-details .profile-image img.img-border {\n    border: 5px solid #fff;\n}\n#user-profile .profile-with-cover .profil-cover-details .card-title {\n    color: #fff;\n    text-shadow: 1px 1px 4px #1b2942;\n}\n#user-profile .navbar-profile {\n    margin-left: 130px;\n}\n#users-contacts .delete i,\n#users-contacts .favorite i {\n    font-size: 1.25rem;\n    cursor: pointer;\n}\n#users-contacts .favorite.active {\n    color: #ffa87d;\n}\n.app-content .sidebar-toggle {\n    position: absolute;\n    cursor: pointer;\n    margin-top: 4px;\n}\n.app-content .content-overlay {\n    top: 0;\n    left: 0;\n    right: 0;\n    bottom: 0;\n    position: absolute;\n    display: block;\n    z-index: 2;\n    visibility: hidden;\n}\n.app-content .content-overlay.show {\n    visibility: visible;\n    background-color: rgba(0, 0, 0, 0.6);\n}\n@media only screen and (max-width: 992px) {\n.app-content .bug-list-search form {\n        margin-left: 3rem;\n}\n.app-content .sidebar-left {\n        transform: translateX(-100%);\n        transition: 300ms ease all;\n        display: none;\n}\n.app-content .sidebar-left.show {\n        display: block;\n        position: fixed;\n        top: 56px;\n        width: 300px;\n        z-index: 1036;\n        left: 0;\n        transform: translateX(0%);\n        height: calc(100% - 56px);\n        transition: 300ms ease all;\n        overflow-y: scroll;\n}\n.app-content .sidebar-left.show .card {\n        margin-bottom: 0;\n}\n}\n.timeline-item {\n    list-style: none;\n}\n.dropzone {\n    min-height: 350px;\n    border: 2px dashed #808080;\n    background: #F5F7FA;\n    border-radius: 19px;\n}\n.miembrosComunidad {\n    background-color: #dfdfdf;\n    border-radius: 20px;\n}\n.v3-footer {\n    display: none;\n}\n.comentar {\n    color: white;\n    background-color: #009199;\n    position: absolute;\n    right: 0px;\n    top: 0px;\n    font-size: 1.6em;\n    cursor: pointer;\n    padding: 9px;\n    border-radius: 0px 4px 4px 0px;\n}\n.burbuja {\n    border-radius: 14px;\n    padding: 10px;\n    background-color: #efefefeb;\n    width: 92%;\n}\n.burbuja2 {\n    border-radius: 14px;\n    padding: 10px;\n    background-color: #efefefeb;\n    width: 80%;\n}\n.eliminarcomemntario {\n    position: absolute;\n    top: 20px;\n    right: -10px;\n    font-size: 15px;\n    color: gray;\n    cursor: pointer;\n}\n.eliminarcomemntario:hover {\n    color: rgb(85, 84, 84);\n}\n.btn_cerar_modal {\n    position: absolute;\n    right: 21px;\n    top: 22px;\n    background-color: #e75252 !important;\n    opacity: 1;\n    color: white;\n    border-radius: 50%;\n    width: 50px;\n    height: 50px;\n    border: 6px solid white !important;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n.btn_cerar_modal:hover {\n    background-color: #d81515 !important;\n    color: white !important;\n    opacity: 1 !important;\n}\n.modal-body::-webkit-scrollbar {\n    width: 8px !important;\n}\n.modal-body::-webkit-scrollbar-thumb {\n    border-radius: 200px !important;\n    background: #a6a3b6 !important;\n    border: none !important;\n    border-left: 0 !important;\n    border-right: 0 !important;\n}\n.modal-body::-webkit-scrollbar-track {\n    background-color: #ffff;\n    border-radius: 100px;\n}\n.insignia {\n    position: absolute;\n    width: 40px;\n    height: 46px;\n    top: -10px;\n    right: 1px;\n    z-index: 1;\n}\n.opciones_comentario {\n    font-size: 28px;\n    position: absolute;\n    top: 20px;\n    z-index: 20;\n    right: -122px;\n    cursor: pointer;\n}\n.menu_editar_eliminar::after {\n    font-family: \"FontAwesome\";\n    content: \"\" !important;\n    border: none !important;\n    position: relative;\n    top: 1px;\n    right: 0px;\n    padding: 0 2px 0 6px;\n    margin: 0 0.3em 0 0;\n    vertical-align: 0;\n}\n.miDivMegusta {\n    display: none;\n    padding: 10px;\n    background-color: rgb(238, 237, 237);\n    border: 1px solid rgb(168, 168, 168);\n    position: absolute;\n    width: 200px;\n    height: auto;\n    z-index: 999999999;\n    border-radius: 10px;\n    color: #404e67;\n}\n@media (max-width: 450px) {\n#user-profile .profile-with-cover .profil-cover-details {\n        position: absolute !important;\n        margin-top: 124px !important;\n}\n.titulo_principal {\n        text-transform: uppercase;\n        font-weight: 500;\n        letter-spacing: 0.05rem;\n        font-size: 1.12rem;\n        color: white !important;\n        text-shadow: 2px 0 #000, -1px 0 #000, 0 2px #000, 0 -2px #000, 1px 1px #000, -1px -1px #000, 1px -1px #000, -1px 1px #000 !important;\n}\n.pt-4, .py-4 {\n        padding-top: 0.5rem !important;\n        padding-left: 21px !important;\n        font-size: 15px !important;\n}\n#navbarSupportedContent {\n        display: flex;\n}\n#user-profile .navbar-profile {\n        margin-left: 10px !important;\n}\n.nav-item button {\n        width: 100%;\n        margin-bottom: 10px;\n}\n.nav-item {\n        margin: 0px !important;\n}\n.timeline {\n        padding: 0px !important;\n}\n.miembrosComunidad {\n        position: initial !important;\n        text-align: center;\n        height: 738px !important;\n        width: 100% !important;\n        margin-bottom: 29px;\n        background-size: cover;\n        background-image: url(/img/podio.png);\n}\n.miembro_box {\n        width: 50% !important;\n}\n.letra_publicacion {\n        font-size: 13px !important;\n        font-weight: bold !important;\n        color: rgb(89, 87, 87) !important;\n        line-height: 23px !important;\n}\n.media_box_movil {\n        padding-left: 0px !important;\n}\n.pr-1 strong {\n        font-size: 10px !important;\n}\n.pr-1 {\n        font-size: 13px !important;\n}\n.eliminarcomemntario {\n        position: absolute !important;\n        top: 12px !important;\n        right: 26px !important;\n        font-size: 12px !important;\n        color: gray !important;\n        cursor: pointer !important;\n}\n.encabezado_movil {\n        font-size: 13px !important;\n}\n.menu_mobil {\n        display: block !important;\n}\n.opciones_comentario {\n        font-size: 28px;\n        position: absolute;\n        top: -2px !important;\n        z-index: 20;\n        right: -122px;\n        cursor: pointer;\n}\n}\n@media (max-width: 1024px) {\n#cuerpo_pagina {\n        padding-left: 40px !important;\n        padding-right: 40px !important;\n}\n}\n\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.profile-card-with-stats .btn-float {\r\n    padding: 8px 14px 4px 14px;\n}\n.iiz__img {\r\n    height: 100% !important;\n}\n.profile-card-with-cover .card-profile-image {\r\n    position: absolute;\r\n    top: 130px;\r\n    width: 100%;\r\n    text-align: center;\n}\n.profile-card-with-cover .card-profile-image img.img-border {\r\n    border: 5px solid #fff;\r\n    width: 122px;\r\n    height: 122px;\n}\n.profile-card-with-cover .profile-card-with-cover-content {\r\n    padding-top: 4rem;\n}\n#user-profile .profile-with-cover .profil-cover-details {\r\n    position: absolute;\r\n    margin-top: 210px;\n}\n#user-profile .profile-with-cover .profil-cover-details .profile-image img.img-border {\r\n    border: 5px solid #fff;\n}\n#user-profile .profile-with-cover .profil-cover-details .card-title {\r\n    color: #fff;\r\n    text-shadow: 1px 1px 4px #1b2942;\n}\n#user-profile .navbar-profile {\r\n    margin-left: 130px;\n}\n#users-contacts .delete i,\r\n#users-contacts .favorite i {\r\n    font-size: 1.25rem;\r\n    cursor: pointer;\n}\n#users-contacts .favorite.active {\r\n    color: #ffa87d;\n}\n.app-content .sidebar-toggle {\r\n    position: absolute;\r\n    cursor: pointer;\r\n    margin-top: 4px;\n}\n.app-content .content-overlay {\r\n    top: 0;\r\n    left: 0;\r\n    right: 0;\r\n    bottom: 0;\r\n    position: absolute;\r\n    display: block;\r\n    z-index: 2;\r\n    visibility: hidden;\n}\n.app-content .content-overlay.show {\r\n    visibility: visible;\r\n    background-color: rgba(0, 0, 0, 0.6);\n}\n@media only screen and (max-width: 992px) {\n.app-content .bug-list-search form {\r\n        margin-left: 3rem;\n}\n.app-content .sidebar-left {\r\n        transform: translateX(-100%);\r\n        transition: 300ms ease all;\r\n        display: none;\n}\n.app-content .sidebar-left.show {\r\n        display: block;\r\n        position: fixed;\r\n        top: 56px;\r\n        width: 300px;\r\n        z-index: 1036;\r\n        left: 0;\r\n        transform: translateX(0%);\r\n        height: calc(100% - 56px);\r\n        transition: 300ms ease all;\r\n        overflow-y: scroll;\n}\n.app-content .sidebar-left.show .card {\r\n        margin-bottom: 0;\n}\n}\n.timeline-item {\r\n    list-style: none;\n}\n.dropzone {\r\n    min-height: 350px;\r\n    border: 2px dashed #808080;\r\n    background: #F5F7FA;\r\n    border-radius: 19px;\n}\n.miembrosComunidad {\r\n    background-color: #dfdfdf;\r\n    border-radius: 20px;\n}\n.v3-footer {\r\n    display: none;\n}\n.comentar {\r\n    color: white;\r\n    background-color: #009199;\r\n    position: absolute;\r\n    right: 0px;\r\n    top: 0px;\r\n    font-size: 1.6em;\r\n    cursor: pointer;\r\n    padding: 9px;\r\n    border-radius: 0px 4px 4px 0px;\n}\n.burbuja {\r\n    border-radius: 14px;\r\n    padding: 10px;\r\n    background-color: #efefefeb;\r\n    width: 92%;\n}\n.burbuja2 {\r\n    border-radius: 14px;\r\n    padding: 10px;\r\n    background-color: #efefefeb;\r\n    width: 80%;\n}\n.eliminarcomemntario {\r\n    position: absolute;\r\n    top: 20px;\r\n    right: -10px;\r\n    font-size: 15px;\r\n    color: gray;\r\n    cursor: pointer;\n}\n.eliminarcomemntario:hover {\r\n    color: rgb(85, 84, 84);\n}\n.btn_cerar_modal {\r\n    position: absolute;\r\n    right: 21px;\r\n    top: 22px;\r\n    background-color: #e75252 !important;\r\n    opacity: 1;\r\n    color: white;\r\n    border-radius: 50%;\r\n    width: 50px;\r\n    height: 50px;\r\n    border: 6px solid white !important;\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\n}\n.btn_cerar_modal:hover {\r\n    background-color: #d81515 !important;\r\n    color: white !important;\r\n    opacity: 1 !important;\n}\n.modal-body::-webkit-scrollbar {\r\n    width: 8px !important;\n}\n.modal-body::-webkit-scrollbar-thumb {\r\n    border-radius: 200px !important;\r\n    background: #a6a3b6 !important;\r\n    border: none !important;\r\n    border-left: 0 !important;\r\n    border-right: 0 !important;\n}\n.modal-body::-webkit-scrollbar-track {\r\n    background-color: #ffff;\r\n    border-radius: 100px;\n}\n.insignia {\r\n    position: absolute;\r\n    width: 40px;\r\n    height: 46px;\r\n    top: -10px;\r\n    right: 1px;\r\n    z-index: 1;\n}\n.opciones_comentario {\r\n    font-size: 28px;\r\n    position: absolute;\r\n    top: 20px;\r\n    z-index: 20;\r\n    right: -122px;\r\n    cursor: pointer;\n}\n.menu_editar_eliminar::after {\r\n    font-family: \"FontAwesome\";\r\n    content: \"\" !important;\r\n    border: none !important;\r\n    position: relative;\r\n    top: 1px;\r\n    right: 0px;\r\n    padding: 0 2px 0 6px;\r\n    margin: 0 0.3em 0 0;\r\n    vertical-align: 0;\n}\n.miDivMegusta {\r\n    display: none;\r\n    padding: 10px;\r\n    background-color: rgb(238, 237, 237);\r\n    border: 1px solid rgb(168, 168, 168);\r\n    position: absolute;\r\n    width: 200px;\r\n    height: auto;\r\n    z-index: 999999999;\r\n    border-radius: 10px;\r\n    color: #404e67;\n}\n@media (max-width: 450px) {\n#user-profile .profile-with-cover .profil-cover-details {\r\n        position: absolute !important;\r\n        margin-top: 124px !important;\n}\n.titulo_principal {\r\n        text-transform: uppercase;\r\n        font-weight: 500;\r\n        letter-spacing: 0.05rem;\r\n        font-size: 1.12rem;\r\n        color: white !important;\r\n        text-shadow: 2px 0 #000, -1px 0 #000, 0 2px #000, 0 -2px #000, 1px 1px #000, -1px -1px #000, 1px -1px #000, -1px 1px #000 !important;\n}\n.pt-4, .py-4 {\r\n        padding-top: 0.5rem !important;\r\n        padding-left: 21px !important;\r\n        font-size: 15px !important;\n}\n#navbarSupportedContent {\r\n        display: flex;\n}\n#user-profile .navbar-profile {\r\n        margin-left: 10px !important;\n}\n.nav-item button {\r\n        width: 100%;\r\n        margin-bottom: 10px;\n}\n.nav-item {\r\n        margin: 0px !important;\n}\n.timeline {\r\n        padding: 0px !important;\n}\n.miembrosComunidad {\r\n        position: initial !important;\r\n        text-align: center;\r\n        height: 738px !important;\r\n        width: 100% !important;\r\n        margin-bottom: 29px;\r\n        background-size: cover;\r\n        background-image: url(/img/podio.png);\n}\n.miembro_box {\r\n        width: 50% !important;\n}\n.letra_publicacion {\r\n        font-size: 13px !important;\r\n        font-weight: bold !important;\r\n        color: rgb(89, 87, 87) !important;\r\n        line-height: 23px !important;\n}\n.media_box_movil {\r\n        padding-left: 0px !important;\n}\n.pr-1 strong {\r\n        font-size: 10px !important;\n}\n.pr-1 {\r\n        font-size: 13px !important;\n}\n.eliminarcomemntario {\r\n        position: absolute !important;\r\n        top: 12px !important;\r\n        right: 26px !important;\r\n        font-size: 12px !important;\r\n        color: gray !important;\r\n        cursor: pointer !important;\n}\n.encabezado_movil {\r\n        font-size: 13px !important;\n}\n.menu_mobil {\r\n        display: block !important;\n}\n.opciones_comentario {\r\n        font-size: 28px;\r\n        position: absolute;\r\n        top: -2px !important;\r\n        z-index: 20;\r\n        right: -122px;\r\n        cursor: pointer;\n}\n}\n@media (max-width: 1024px) {\n#cuerpo_pagina {\r\n        padding-left: 40px !important;\r\n        padding-right: 40px !important;\n}\n}\r\n\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -151167,7 +151169,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.profile-card-with-stats .btn-float {\n    padding: 8px 14px 4px 14px;\n}\n.profile-card-with-cover .card-profile-image {\n    position: absolute;\n    top: 130px;\n    width: 100%;\n    text-align: center;\n}\n.profile-card-with-cover .card-profile-image img.img-border {\n    border: 5px solid #fff;\n    width: 122px;\n    height: 122px;\n}\n.profile-card-with-cover .profile-card-with-cover-content {\n    padding-top: 4rem;\n}\n#user-profile .profile-with-cover .profil-cover-details {\n    position: absolute;\n    margin-top: 210px;\n}\n#user-profile .profile-with-cover .profil-cover-details .profile-image img.img-border {\n    border: 5px solid #fff;\n}\n#user-profile .profile-with-cover .profil-cover-details .card-title {\n    color: #fff;\n    text-shadow: 1px 1px 4px #1b2942;\n}\n#user-profile .navbar-profile {\n    margin-left: 130px;\n}\n#users-contacts .delete i,\n#users-contacts .favorite i {\n    font-size: 1.25rem;\n    cursor: pointer;\n}\n#users-contacts .favorite.active {\n    color: #ffa87d;\n}\n.app-content .sidebar-toggle {\n    position: absolute;\n    cursor: pointer;\n    margin-top: 4px;\n}\n.app-content .content-overlay {\n    top: 0;\n    left: 0;\n    right: 0;\n    bottom: 0;\n    position: absolute;\n    display: block;\n    z-index: 2;\n    visibility: hidden;\n}\n.app-content .content-overlay.show {\n    visibility: visible;\n    background-color: rgba(0, 0, 0, 0.6);\n}\n@media only screen and (max-width: 992px) {\n.app-content .bug-list-search form {\n        margin-left: 3rem;\n}\n.app-content .sidebar-left {\n        transform: translateX(-100%);\n        transition: 300ms ease all;\n        display: none;\n}\n.app-content .sidebar-left.show {\n        display: block;\n        position: fixed;\n        top: 56px;\n        width: 300px;\n        z-index: 1036;\n        left: 0;\n        transform: translateX(0%);\n        height: calc(100% - 56px);\n        transition: 300ms ease all;\n        overflow-y: scroll;\n}\n.app-content .sidebar-left.show .card {\n        margin-bottom: 0;\n}\n}\n.timeline-item {\n    list-style: none;\n}\n.dropzone {\n    min-height: 350px;\n    border: 2px dashed #808080;\n    background: #F5F7FA;\n    border-radius: 19px;\n}\n.miembrosComunidad {\n    background-color: #dfdfdf;\n    border-radius: 20px;\n}\n.v3-footer {\n    display: none;\n}\n.comentar {\n    color: white;\n    background-color: #009199;\n    position: absolute;\n    right: 0px;\n    top: 0px;\n    font-size: 1.6em;\n    cursor: pointer;\n    padding: 9px;\n    border-radius: 0px 4px 4px 0px;\n}\n.burbuja {\n    border-radius: 14px;\n    padding: 10px;\n    background-color: #efefefeb;\n    width: 92%;\n}\n.eliminarcomemntario:hover {\n    color: rgb(85, 84, 84);\n}\n.btn_cerar_modal {\n    position: absolute;\n    right: 21px;\n    top: 22px;\n    background-color: #e75252 !important;\n    opacity: 1;\n    color: white;\n    border-radius: 50%;\n    width: 50px;\n    height: 50px;\n    border: 6px solid white !important;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n.btn_cerar_modal:hover {\n    background-color: #d81515 !important;\n    color: white !important;\n    opacity: 1 !important;\n}\n.modal-body::-webkit-scrollbar {\n    width: 8px !important;\n}\n.modal-body::-webkit-scrollbar-thumb {\n    border-radius: 200px !important;\n    background: #a6a3b6 !important;\n    border: none !important;\n    border-left: 0 !important;\n    border-right: 0 !important;\n}\n.modal-body::-webkit-scrollbar-track {\n    background-color: #ffff;\n    border-radius: 100px;\n}\n.insignia {\n    position: absolute;\n    width: 40px;\n    height: 46px;\n    top: -10px;\n    right: 1px;\n    z-index: 1;\n}\n.opciones_comentario {\n    font-size: 28px;\n    position: absolute;\n    top: 20px;\n    z-index: 20;\n    right: -122px;\n    cursor: pointer;\n}\n.menu_editar_eliminar::after {\n    font-family: \"FontAwesome\";\n    content: \"\" !important;\n    border: none !important;\n    position: relative;\n    top: 1px;\n    right: 0px;\n    padding: 0 2px 0 6px;\n    margin: 0 0.3em 0 0;\n    vertical-align: 0;\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.profile-card-with-stats .btn-float {\r\n    padding: 8px 14px 4px 14px;\n}\n.profile-card-with-cover .card-profile-image {\r\n    position: absolute;\r\n    top: 130px;\r\n    width: 100%;\r\n    text-align: center;\n}\n.profile-card-with-cover .card-profile-image img.img-border {\r\n    border: 5px solid #fff;\r\n    width: 122px;\r\n    height: 122px;\n}\n.profile-card-with-cover .profile-card-with-cover-content {\r\n    padding-top: 4rem;\n}\n#user-profile .profile-with-cover .profil-cover-details {\r\n    position: absolute;\r\n    margin-top: 210px;\n}\n#user-profile .profile-with-cover .profil-cover-details .profile-image img.img-border {\r\n    border: 5px solid #fff;\n}\n#user-profile .profile-with-cover .profil-cover-details .card-title {\r\n    color: #fff;\r\n    text-shadow: 1px 1px 4px #1b2942;\n}\n#user-profile .navbar-profile {\r\n    margin-left: 130px;\n}\n#users-contacts .delete i,\r\n#users-contacts .favorite i {\r\n    font-size: 1.25rem;\r\n    cursor: pointer;\n}\n#users-contacts .favorite.active {\r\n    color: #ffa87d;\n}\n.app-content .sidebar-toggle {\r\n    position: absolute;\r\n    cursor: pointer;\r\n    margin-top: 4px;\n}\n.app-content .content-overlay {\r\n    top: 0;\r\n    left: 0;\r\n    right: 0;\r\n    bottom: 0;\r\n    position: absolute;\r\n    display: block;\r\n    z-index: 2;\r\n    visibility: hidden;\n}\n.app-content .content-overlay.show {\r\n    visibility: visible;\r\n    background-color: rgba(0, 0, 0, 0.6);\n}\n@media only screen and (max-width: 992px) {\n.app-content .bug-list-search form {\r\n        margin-left: 3rem;\n}\n.app-content .sidebar-left {\r\n        transform: translateX(-100%);\r\n        transition: 300ms ease all;\r\n        display: none;\n}\n.app-content .sidebar-left.show {\r\n        display: block;\r\n        position: fixed;\r\n        top: 56px;\r\n        width: 300px;\r\n        z-index: 1036;\r\n        left: 0;\r\n        transform: translateX(0%);\r\n        height: calc(100% - 56px);\r\n        transition: 300ms ease all;\r\n        overflow-y: scroll;\n}\n.app-content .sidebar-left.show .card {\r\n        margin-bottom: 0;\n}\n}\n.timeline-item {\r\n    list-style: none;\n}\n.dropzone {\r\n    min-height: 350px;\r\n    border: 2px dashed #808080;\r\n    background: #F5F7FA;\r\n    border-radius: 19px;\n}\n.miembrosComunidad {\r\n    background-color: #dfdfdf;\r\n    border-radius: 20px;\n}\n.v3-footer {\r\n    display: none;\n}\n.comentar {\r\n    color: white;\r\n    background-color: #009199;\r\n    position: absolute;\r\n    right: 0px;\r\n    top: 0px;\r\n    font-size: 1.6em;\r\n    cursor: pointer;\r\n    padding: 9px;\r\n    border-radius: 0px 4px 4px 0px;\n}\n.burbuja {\r\n    border-radius: 14px;\r\n    padding: 10px;\r\n    background-color: #efefefeb;\r\n    width: 92%;\n}\n.eliminarcomemntario:hover {\r\n    color: rgb(85, 84, 84);\n}\n.btn_cerar_modal {\r\n    position: absolute;\r\n    right: 21px;\r\n    top: 22px;\r\n    background-color: #e75252 !important;\r\n    opacity: 1;\r\n    color: white;\r\n    border-radius: 50%;\r\n    width: 50px;\r\n    height: 50px;\r\n    border: 6px solid white !important;\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\n}\n.btn_cerar_modal:hover {\r\n    background-color: #d81515 !important;\r\n    color: white !important;\r\n    opacity: 1 !important;\n}\n.modal-body::-webkit-scrollbar {\r\n    width: 8px !important;\n}\n.modal-body::-webkit-scrollbar-thumb {\r\n    border-radius: 200px !important;\r\n    background: #a6a3b6 !important;\r\n    border: none !important;\r\n    border-left: 0 !important;\r\n    border-right: 0 !important;\n}\n.modal-body::-webkit-scrollbar-track {\r\n    background-color: #ffff;\r\n    border-radius: 100px;\n}\n.insignia {\r\n    position: absolute;\r\n    width: 40px;\r\n    height: 46px;\r\n    top: -10px;\r\n    right: 1px;\r\n    z-index: 1;\n}\n.opciones_comentario {\r\n    font-size: 28px;\r\n    position: absolute;\r\n    top: 20px;\r\n    z-index: 20;\r\n    right: -122px;\r\n    cursor: pointer;\n}\n.menu_editar_eliminar::after {\r\n    font-family: \"FontAwesome\";\r\n    content: \"\" !important;\r\n    border: none !important;\r\n    position: relative;\r\n    top: 1px;\r\n    right: 0px;\r\n    padding: 0 2px 0 6px;\r\n    margin: 0 0.3em 0 0;\r\n    vertical-align: 0;\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -151191,7 +151193,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.container[data-v-1fe92f0e] {\n        position: absolute;\n        top: 9vh;\n        left: 0;\n        max-width: 100vw;\n        width: 100vw;\n        height: 87vh;\n        margin: 0;\n        padding: 0;\n}\niframe[data-v-1fe92f0e] {\n        width: 100%;\n        height: 100%;\n        border: none;\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.container[data-v-1fe92f0e] {\r\n        position: absolute;\r\n        top: 9vh;\r\n        left: 0;\r\n        max-width: 100vw;\r\n        width: 100vw;\r\n        height: 87vh;\r\n        margin: 0;\r\n        padding: 0;\n}\niframe[data-v-1fe92f0e] {\r\n        width: 100%;\r\n        height: 100%;\r\n        border: none;\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -151215,7 +151217,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n#fondo{\n        background-image: url('/img/fondo_inicio.png') !important; \n        background-size: 100% 100%;\n}\n#pagina_busqueda {\n        max-width: 100%; \n        height: 90vh; \n        margin-top: 0.5rem !important;\n        backdrop-filter: blur(4px);\n}\n.pt-4, .py-4 {\n        padding-top: 4.5rem !important;\n}\n.pb-3, .py-3 {\n        padding-bottom: 1rem !important;\n}\n#img_logo_biblioped {\n        position: relative; \n        left: -2%;\n        width: 740px !important;\n}\n@media (max-width: 1370px) {\n#img_logo_biblioped {\n           width: 100% !important;\n}\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n#fondo{\r\n        background-image: url('/img/fondo_inicio.png') !important; \r\n        background-size: 100% 100%;\n}\n#pagina_busqueda {\r\n        max-width: 100%; \r\n        height: 90vh; \r\n        margin-top: 0.5rem !important;\r\n        backdrop-filter: blur(4px);\n}\n.pt-4, .py-4 {\r\n        padding-top: 4.5rem !important;\n}\n.pb-3, .py-3 {\r\n        padding-bottom: 1rem !important;\n}\n#img_logo_biblioped {\r\n        position: relative; \r\n        left: -2%;\r\n        width: 740px !important;\n}\n@media (max-width: 1370px) {\n#img_logo_biblioped {\r\n           width: 100% !important;\n}\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -151239,7 +151241,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n#fondo_busqueda{\n        background-image: url('/img/fondo_resultados.png') !important; \n        background-repeat: repeat;\n}\n.pagina_resultado {\n        max-width: 100%; \n        margin-top: 0.7rem !important;\n        padding-top: 20px;\n        padding-left: 5%;\n        padding-right: 5%;\n}\n#boton_filtro {\n        position: absolute;\n        right: 53px;\n        top: -19px;\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n#fondo_busqueda{\r\n        background-image: url('/img/fondo_resultados.png') !important; \r\n        background-repeat: repeat;\n}\n.pagina_resultado {\r\n        max-width: 100%; \r\n        margin-top: 0.7rem !important;\r\n        padding-top: 20px;\r\n        padding-left: 5%;\r\n        padding-right: 5%;\n}\n#boton_filtro {\r\n        position: absolute;\r\n        right: 53px;\r\n        top: -19px;\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -151263,7 +151265,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.loader {\n    text-align: center;\n    margin: 20px 0;\n}\n#fondo_metafacto{\n    background-image: url('/img/fondo_imagen.png') !important; \n    background-repeat: repeat;\n}\n.pagina_resultado {\n    max-width: 100%; \n    margin-top: 0.7rem !important;\n    padding-top: 20px;\n    padding-left: 5%;\n    padding-right: 5%;\n}\n.texto_metafacto{\n    width: 90%;\n    overflow: hidden;\n    font-size: 12px !important;\n    margin-top: 7px;\n    text-decoration: underline;\n    font-weight: bold;\n    color: #009c9f;\n}\n.espacio{\n    margin-bottom: 30px;\n}\n.iiz__img{\n    height: 650px !important;\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.loader {\r\n    text-align: center;\r\n    margin: 20px 0;\n}\n#fondo_metafacto{\r\n    background-image: url('/img/fondo_imagen.png') !important; \r\n    background-repeat: repeat;\n}\n.pagina_resultado {\r\n    max-width: 100%; \r\n    margin-top: 0.7rem !important;\r\n    padding-top: 20px;\r\n    padding-left: 5%;\r\n    padding-right: 5%;\n}\n.texto_metafacto{\r\n    width: 90%;\r\n    overflow: hidden;\r\n    font-size: 12px !important;\r\n    margin-top: 7px;\r\n    text-decoration: underline;\r\n    font-weight: bold;\r\n    color: #009c9f;\n}\n.espacio{\r\n    margin-bottom: 30px;\n}\n.iiz__img{\r\n    height: 650px !important;\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -151287,7 +151289,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.item_lista:hover{\n        background-color: aliceblue;\n}\n#fondo_video{\n        background-image: url('/img/fondo_video.png') !important; \n        background-repeat: repeat;\n}\n.pagina_resultado {\n        max-width: 100%; \n        margin-top: 0.7rem !important;\n        padding-top: 20px;\n        padding-left: 5%;\n        padding-right: 5%;\n}\n#boton_filtro_video {\n        position: absolute;\n        right: -82px;\n        top: -17px;\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.item_lista:hover{\r\n        background-color: aliceblue;\n}\n#fondo_video{\r\n        background-image: url('/img/fondo_video.png') !important; \r\n        background-repeat: repeat;\n}\n.pagina_resultado {\r\n        max-width: 100%; \r\n        margin-top: 0.7rem !important;\r\n        padding-top: 20px;\r\n        padding-left: 5%;\r\n        padding-right: 5%;\n}\n#boton_filtro_video {\r\n        position: absolute;\r\n        right: -82px;\r\n        top: -17px;\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -151311,7 +151313,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.skeleton-box {\n    display: inline-block;\n    height: 1em;\n    position: relative;\n    overflow: hidden;\n    background-color: #DDDBDD;\n}\n.skeleton-box::after {\n    position: absolute;\n    top: 0;\n    right: 0;\n    bottom: 0;\n    left: 0;\n    transform: translateX(-100%);\n    background-image: linear-gradient(\n      90deg,\n      rgba(255, 255, 255, 0) 0,\n      rgba(255, 255, 255, 0.2) 20%,\n      rgba(255, 255, 255, 0.5) 60%,\n      rgba(255, 255, 255, 0)\n    );\n    animation: shimmer 1s infinite;\n    content: '';\n}\n@keyframes shimmer {\n100% {\n      transform: translateX(100%);\n}\n}\n.blog-post__headline {\n    font-size: 1.25em;\n    font-weight: bold;\n}\n.blog-post__meta {\n    font-size: 0.85em;\n    color: #6b6b6b;\n}\n.o-media {\n    display: flex;\n}\n.o-media__body {\n    flex-grow: 1;\n    margin-left: 1em;\n}\n.o-vertical-spacing > * + * {\n    margin-top: 0.75em;\n}\n.o-vertical-spacing--l > * + * {\n    margin-top: 2em;\n}\n* {\n    box-sizing: border-box;\n}\nheader {\n    max-width: 42em;\n    margin: 0 auto;\n    text-align: center;\n    font-size: 1.2em;\n}\nmain {\n    margin-top: 3em;\n}\nheader h1 {\n    font-family: 'Rubik', sans-serif;\n    font-weight: 500;\n    line-height: 1.2;\n    font-size: 2em;\n}\nheader p:not(:first-child) {\n    margin-top: 1em;\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.skeleton-box {\r\n    display: inline-block;\r\n    height: 1em;\r\n    position: relative;\r\n    overflow: hidden;\r\n    background-color: #DDDBDD;\n}\n.skeleton-box::after {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0;\r\n    bottom: 0;\r\n    left: 0;\r\n    transform: translateX(-100%);\r\n    background-image: linear-gradient(\r\n      90deg,\r\n      rgba(255, 255, 255, 0) 0,\r\n      rgba(255, 255, 255, 0.2) 20%,\r\n      rgba(255, 255, 255, 0.5) 60%,\r\n      rgba(255, 255, 255, 0)\r\n    );\r\n    animation: shimmer 1s infinite;\r\n    content: '';\n}\n@keyframes shimmer {\n100% {\r\n      transform: translateX(100%);\n}\n}\n.blog-post__headline {\r\n    font-size: 1.25em;\r\n    font-weight: bold;\n}\n.blog-post__meta {\r\n    font-size: 0.85em;\r\n    color: #6b6b6b;\n}\n.o-media {\r\n    display: flex;\n}\n.o-media__body {\r\n    flex-grow: 1;\r\n    margin-left: 1em;\n}\n.o-vertical-spacing > * + * {\r\n    margin-top: 0.75em;\n}\n.o-vertical-spacing--l > * + * {\r\n    margin-top: 2em;\n}\n* {\r\n    box-sizing: border-box;\n}\nheader {\r\n    max-width: 42em;\r\n    margin: 0 auto;\r\n    text-align: center;\r\n    font-size: 1.2em;\n}\nmain {\r\n    margin-top: 3em;\n}\nheader h1 {\r\n    font-family: 'Rubik', sans-serif;\r\n    font-weight: 500;\r\n    line-height: 1.2;\r\n    font-size: 2em;\n}\nheader p:not(:first-child) {\r\n    margin-top: 1em;\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -151335,7 +151337,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.image-container {\n    position: relative;\n    width: 100%;\n    height: 200px; /* Ajusta la altura según tus necesidades */\n    overflow: hidden;\n    margin-bottom: 20px;\n}\n.skeleton {\n    display: flex;\n    justify-content: space-between;\n    height: 100%;\n}\n.skeleton-image {\n    width: 30%;\n    height: 100%;\n    background-color: #cacaca;\n    animation: skeleton-animation 1s infinite alternate;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n}\n@keyframes skeleton-animation {\n0% {\n      opacity: 0.8;\n}\n100% {\n      opacity: 0.4;\n}\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.image-container {\r\n    position: relative;\r\n    width: 100%;\r\n    height: 200px; /* Ajusta la altura según tus necesidades */\r\n    overflow: hidden;\r\n    margin-bottom: 20px;\n}\n.skeleton {\r\n    display: flex;\r\n    justify-content: space-between;\r\n    height: 100%;\n}\n.skeleton-image {\r\n    width: 30%;\r\n    height: 100%;\r\n    background-color: #cacaca;\r\n    animation: skeleton-animation 1s infinite alternate;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n@keyframes skeleton-animation {\n0% {\r\n      opacity: 0.8;\n}\n100% {\r\n      opacity: 0.4;\n}\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -151359,7 +151361,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n/* Fondo que cubre toda la pantalla */\n.loading-overlay[data-v-d3120d46] {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    background: radial-gradient(circle at top, #fefefe5e, #ececec94);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    z-index: 99999909999999;\n    padding: 20px;\n}\n\n/* Tarjeta centrada */\n.loading-card[data-v-d3120d46] {\n    width: min(520px, 95%);\n    background: rgba(255, 255, 255, 0.06);\n    border: 1px solid rgba(255, 255, 255, 0.15);\n    border-radius: 18px;\n    padding: 35px 25px;\n    text-align: center;\n    backdrop-filter: blur(12px);\n    box-shadow: 0 10px 30px rgb(164 164 164 / 35%);\n    animation: fadeIn-d3120d46 0.35s ease;\n}\n\n/* Spinner */\n.spinner[data-v-d3120d46] {\n    width: 62px;\n    height: 62px;\n    margin: 0 auto 18px auto;\n    border-radius: 50%;\n    border: 6px solid rgba(255, 255, 255, 0.18);\n    border-top: 6px solid rgba(27, 27, 27, 0.9);\n    animation: spin-d3120d46 1s linear infinite;\n}\n\n/* Texto */\n.title[data-v-d3120d46] {\n    font-size: 22px;\n    font-weight: 700;\n    color: #1b1b1b;\n    margin: 0;\n}\n.subtitle[data-v-d3120d46] {\n    font-size: 14px;\n    color: rgba(41, 41, 41, 0.75);\n    margin-top: 10px;\n    line-height: 1.5;\n}\n\n/* Animaciones */\n@keyframes spin-d3120d46 {\nto {\n        transform: rotate(360deg);\n}\n}\n@keyframes fadeIn-d3120d46 {\nfrom {\n        opacity: 0;\n        transform: translateY(10px);\n}\nto {\n        opacity: 1;\n        transform: translateY(0px);\n}\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\r\n/* Fondo que cubre toda la pantalla */\n.loading-overlay[data-v-d3120d46] {\r\n    position: absolute;\r\n    inset: 0;\r\n    width: 100%;\r\n    height: 100%;\r\n    background: radial-gradient(circle at top, #fefefe5e, #ececec94);\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    z-index: 99999909999999;\r\n    padding: 20px;\n}\r\n\r\n/* Tarjeta centrada */\n.loading-card[data-v-d3120d46] {\r\n    width: min(520px, 95%);\r\n    background: rgba(255, 255, 255, 0.06);\r\n    border: 1px solid rgba(255, 255, 255, 0.15);\r\n    border-radius: 18px;\r\n    padding: 35px 25px;\r\n    text-align: center;\r\n    backdrop-filter: blur(12px);\r\n    box-shadow: 0 10px 30px rgb(164 164 164 / 35%);\r\n    animation: fadeIn-d3120d46 0.35s ease;\n}\r\n\r\n/* Spinner */\n.spinner[data-v-d3120d46] {\r\n    width: 62px;\r\n    height: 62px;\r\n    margin: 0 auto 18px auto;\r\n    border-radius: 50%;\r\n    border: 6px solid rgba(255, 255, 255, 0.18);\r\n    border-top: 6px solid rgba(27, 27, 27, 0.9);\r\n    animation: spin-d3120d46 1s linear infinite;\n}\r\n\r\n/* Texto */\n.title[data-v-d3120d46] {\r\n    font-size: 22px;\r\n    font-weight: 700;\r\n    color: #1b1b1b;\r\n    margin: 0;\n}\n.subtitle[data-v-d3120d46] {\r\n    font-size: 14px;\r\n    color: rgba(41, 41, 41, 0.75);\r\n    margin-top: 10px;\r\n    line-height: 1.5;\n}\r\n\r\n/* Animaciones */\n@keyframes spin-d3120d46 {\nto {\r\n        transform: rotate(360deg);\n}\n}\n@keyframes fadeIn-d3120d46 {\nfrom {\r\n        opacity: 0;\r\n        transform: translateY(10px);\n}\nto {\r\n        opacity: 1;\r\n        transform: translateY(0px);\n}\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -151383,7 +151385,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.skeleton-box {\n    display: inline-block;\n    height: 1em;\n    position: relative;\n    overflow: hidden;\n    background-color: #DDDBDD;\n}\n.skeleton-box::after {\n    position: absolute;\n    top: 0;\n    right: 0;\n    bottom: 0;\n    left: 0;\n    transform: translateX(-100%);\n    background-image: linear-gradient(\n      90deg,\n      rgba(255, 255, 255, 0) 0,\n      rgba(255, 255, 255, 0.2) 20%,\n      rgba(255, 255, 255, 0.5) 60%,\n      rgba(255, 255, 255, 0)\n    );\n    animation: shimmer 1s infinite;\n    content: '';\n}\n@keyframes shimmer {\n100% {\n      transform: translateX(100%);\n}\n}\n.blog-post__headline {\n    font-size: 1.25em;\n    font-weight: bold;\n}\n.blog-post__meta {\n    font-size: 0.85em;\n    color: #6b6b6b;\n}\n.o-media {\n    display: flex;\n}\n.o-media__body {\n    flex-grow: 1;\n    margin-left: 1em;\n}\n.o-vertical-spacing > * + * {\n    margin-top: 0.75em;\n}\n.o-vertical-spacing--l > * + * {\n    margin-top: 2em;\n}\n* {\n    box-sizing: border-box;\n}\nheader {\n    max-width: 42em;\n    margin: 0 auto;\n    text-align: center;\n    font-size: 1.2em;\n}\nmain {\n    margin-top: 3em;\n}\nheader h1 {\n    font-family: 'Rubik', sans-serif;\n    font-weight: 500;\n    line-height: 1.2;\n    font-size: 2em;\n}\nheader p:not(:first-child) {\n    margin-top: 1em;\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.skeleton-box {\r\n    display: inline-block;\r\n    height: 1em;\r\n    position: relative;\r\n    overflow: hidden;\r\n    background-color: #DDDBDD;\n}\n.skeleton-box::after {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0;\r\n    bottom: 0;\r\n    left: 0;\r\n    transform: translateX(-100%);\r\n    background-image: linear-gradient(\r\n      90deg,\r\n      rgba(255, 255, 255, 0) 0,\r\n      rgba(255, 255, 255, 0.2) 20%,\r\n      rgba(255, 255, 255, 0.5) 60%,\r\n      rgba(255, 255, 255, 0)\r\n    );\r\n    animation: shimmer 1s infinite;\r\n    content: '';\n}\n@keyframes shimmer {\n100% {\r\n      transform: translateX(100%);\n}\n}\n.blog-post__headline {\r\n    font-size: 1.25em;\r\n    font-weight: bold;\n}\n.blog-post__meta {\r\n    font-size: 0.85em;\r\n    color: #6b6b6b;\n}\n.o-media {\r\n    display: flex;\n}\n.o-media__body {\r\n    flex-grow: 1;\r\n    margin-left: 1em;\n}\n.o-vertical-spacing > * + * {\r\n    margin-top: 0.75em;\n}\n.o-vertical-spacing--l > * + * {\r\n    margin-top: 2em;\n}\n* {\r\n    box-sizing: border-box;\n}\nheader {\r\n    max-width: 42em;\r\n    margin: 0 auto;\r\n    text-align: center;\r\n    font-size: 1.2em;\n}\nmain {\r\n    margin-top: 3em;\n}\nheader h1 {\r\n    font-family: 'Rubik', sans-serif;\r\n    font-weight: 500;\r\n    line-height: 1.2;\r\n    font-size: 2em;\n}\nheader p:not(:first-child) {\r\n    margin-top: 1em;\n}\r\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -194637,12 +194639,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 /* harmony import */ var _App_vue_vue_type_template_id_332fccf4__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./App.vue?vue&type=template&id=332fccf4 */ "./resources/js/components/App.vue?vue&type=template&id=332fccf4");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 const script = {}
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_1__["default"])(script, [['render',_App_vue_vue_type_template_id_332fccf4__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/App.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_1__["default"])(script, [['render',_App_vue_vue_type_template_id_332fccf4__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/App.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -194665,13 +194667,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _admin_vue_vue_type_template_id_5c321c94_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./admin.vue?vue&type=template&id=5c321c94&lang=true */ "./resources/js/components/admin.vue?vue&type=template&id=5c321c94&lang=true");
 /* harmony import */ var _admin_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./admin.vue?vue&type=script&lang=js */ "./resources/js/components/admin.vue?vue&type=script&lang=js");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_admin_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_admin_vue_vue_type_template_id_5c321c94_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/admin.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_admin_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_admin_vue_vue_type_template_id_5c321c94_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/admin.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -194695,7 +194697,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _estadistica_vue_vue_type_template_id_4cf03eab__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./estadistica.vue?vue&type=template&id=4cf03eab */ "./resources/js/components/admin/estadistica.vue?vue&type=template&id=4cf03eab");
 /* harmony import */ var _estadistica_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./estadistica.vue?vue&type=script&lang=js */ "./resources/js/components/admin/estadistica.vue?vue&type=script&lang=js");
 /* harmony import */ var _estadistica_vue_vue_type_style_index_0_id_4cf03eab_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./estadistica.vue?vue&type=style&index=0&id=4cf03eab&lang=css */ "./resources/js/components/admin/estadistica.vue?vue&type=style&index=0&id=4cf03eab&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -194703,7 +194705,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_estadistica_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_estadistica_vue_vue_type_template_id_4cf03eab__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/admin/estadistica.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_estadistica_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_estadistica_vue_vue_type_template_id_4cf03eab__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/admin/estadistica.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -194726,13 +194728,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _gestionDocente_vue_vue_type_template_id_5ed6f618_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./gestionDocente.vue?vue&type=template&id=5ed6f618&lang=true */ "./resources/js/components/admin/gestionDocente.vue?vue&type=template&id=5ed6f618&lang=true");
 /* harmony import */ var _gestionDocente_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./gestionDocente.vue?vue&type=script&lang=js */ "./resources/js/components/admin/gestionDocente.vue?vue&type=script&lang=js");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_gestionDocente_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_gestionDocente_vue_vue_type_template_id_5ed6f618_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/admin/gestionDocente.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_gestionDocente_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_gestionDocente_vue_vue_type_template_id_5ed6f618_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/admin/gestionDocente.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -194755,13 +194757,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _gestionEstudiante_vue_vue_type_template_id_67950440_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./gestionEstudiante.vue?vue&type=template&id=67950440&lang=true */ "./resources/js/components/admin/gestionEstudiante.vue?vue&type=template&id=67950440&lang=true");
 /* harmony import */ var _gestionEstudiante_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./gestionEstudiante.vue?vue&type=script&lang=js */ "./resources/js/components/admin/gestionEstudiante.vue?vue&type=script&lang=js");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_gestionEstudiante_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_gestionEstudiante_vue_vue_type_template_id_67950440_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/admin/gestionEstudiante.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_gestionEstudiante_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_gestionEstudiante_vue_vue_type_template_id_67950440_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/admin/gestionEstudiante.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -194785,7 +194787,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _gestionInstitucion_vue_vue_type_template_id_173a79cb_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./gestionInstitucion.vue?vue&type=template&id=173a79cb&lang=true */ "./resources/js/components/admin/gestionInstitucion.vue?vue&type=template&id=173a79cb&lang=true");
 /* harmony import */ var _gestionInstitucion_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./gestionInstitucion.vue?vue&type=script&lang=js */ "./resources/js/components/admin/gestionInstitucion.vue?vue&type=script&lang=js");
 /* harmony import */ var _gestionInstitucion_vue_vue_type_style_index_0_id_173a79cb_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./gestionInstitucion.vue?vue&type=style&index=0&id=173a79cb&lang=css */ "./resources/js/components/admin/gestionInstitucion.vue?vue&type=style&index=0&id=173a79cb&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -194793,7 +194795,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_gestionInstitucion_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_gestionInstitucion_vue_vue_type_template_id_173a79cb_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/admin/gestionInstitucion.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_gestionInstitucion_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_gestionInstitucion_vue_vue_type_template_id_173a79cb_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/admin/gestionInstitucion.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -194816,13 +194818,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _inicio_vue_vue_type_template_id_f846cb20_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./inicio.vue?vue&type=template&id=f846cb20&lang=true */ "./resources/js/components/admin/inicio.vue?vue&type=template&id=f846cb20&lang=true");
 /* harmony import */ var _inicio_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./inicio.vue?vue&type=script&lang=js */ "./resources/js/components/admin/inicio.vue?vue&type=script&lang=js");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_inicio_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_inicio_vue_vue_type_template_id_f846cb20_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/admin/inicio.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_inicio_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_inicio_vue_vue_type_template_id_f846cb20_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/admin/inicio.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -194845,13 +194847,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _sitioProhibido_vue_vue_type_template_id_4a71a3e7_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./sitioProhibido.vue?vue&type=template&id=4a71a3e7&lang=true */ "./resources/js/components/admin/sitioProhibido.vue?vue&type=template&id=4a71a3e7&lang=true");
 /* harmony import */ var _sitioProhibido_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./sitioProhibido.vue?vue&type=script&lang=js */ "./resources/js/components/admin/sitioProhibido.vue?vue&type=script&lang=js");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_sitioProhibido_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_sitioProhibido_vue_vue_type_template_id_4a71a3e7_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/admin/sitioProhibido.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_sitioProhibido_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_sitioProhibido_vue_vue_type_template_id_4a71a3e7_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/admin/sitioProhibido.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -194875,7 +194877,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _apuntes_vue_vue_type_template_id_5fe4c6c2_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./apuntes.vue?vue&type=template&id=5fe4c6c2&lang=true */ "./resources/js/components/apuntes.vue?vue&type=template&id=5fe4c6c2&lang=true");
 /* harmony import */ var _apuntes_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./apuntes.vue?vue&type=script&lang=js */ "./resources/js/components/apuntes.vue?vue&type=script&lang=js");
 /* harmony import */ var _apuntes_vue_vue_type_style_index_0_id_5fe4c6c2_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./apuntes.vue?vue&type=style&index=0&id=5fe4c6c2&lang=css */ "./resources/js/components/apuntes.vue?vue&type=style&index=0&id=5fe4c6c2&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -194883,7 +194885,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_apuntes_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_apuntes_vue_vue_type_template_id_5fe4c6c2_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/apuntes.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_apuntes_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_apuntes_vue_vue_type_template_id_5fe4c6c2_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/apuntes.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -194907,7 +194909,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _contenido_vue_vue_type_template_id_7d1c1984_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./contenido.vue?vue&type=template&id=7d1c1984&lang=true */ "./resources/js/components/contenido.vue?vue&type=template&id=7d1c1984&lang=true");
 /* harmony import */ var _contenido_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./contenido.vue?vue&type=script&lang=js */ "./resources/js/components/contenido.vue?vue&type=script&lang=js");
 /* harmony import */ var _contenido_vue_vue_type_style_index_0_id_7d1c1984_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./contenido.vue?vue&type=style&index=0&id=7d1c1984&lang=css */ "./resources/js/components/contenido.vue?vue&type=style&index=0&id=7d1c1984&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -194915,7 +194917,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_contenido_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_contenido_vue_vue_type_template_id_7d1c1984_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/contenido.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_contenido_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_contenido_vue_vue_type_template_id_7d1c1984_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/contenido.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -194939,7 +194941,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _agregarContenido_vue_vue_type_template_id_3490f53b_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./agregarContenido.vue?vue&type=template&id=3490f53b&lang=true */ "./resources/js/components/contenido/agregarContenido.vue?vue&type=template&id=3490f53b&lang=true");
 /* harmony import */ var _agregarContenido_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./agregarContenido.vue?vue&type=script&lang=js */ "./resources/js/components/contenido/agregarContenido.vue?vue&type=script&lang=js");
 /* harmony import */ var _agregarContenido_vue_vue_type_style_index_0_id_3490f53b_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./agregarContenido.vue?vue&type=style&index=0&id=3490f53b&lang=css */ "./resources/js/components/contenido/agregarContenido.vue?vue&type=style&index=0&id=3490f53b&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -194947,7 +194949,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_agregarContenido_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_agregarContenido_vue_vue_type_template_id_3490f53b_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/contenido/agregarContenido.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_agregarContenido_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_agregarContenido_vue_vue_type_template_id_3490f53b_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/contenido/agregarContenido.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -194971,7 +194973,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _editarContenido_vue_vue_type_template_id_770718a6_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./editarContenido.vue?vue&type=template&id=770718a6&lang=true */ "./resources/js/components/contenido/editarContenido.vue?vue&type=template&id=770718a6&lang=true");
 /* harmony import */ var _editarContenido_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./editarContenido.vue?vue&type=script&lang=js */ "./resources/js/components/contenido/editarContenido.vue?vue&type=script&lang=js");
 /* harmony import */ var _editarContenido_vue_vue_type_style_index_0_id_770718a6_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./editarContenido.vue?vue&type=style&index=0&id=770718a6&lang=css */ "./resources/js/components/contenido/editarContenido.vue?vue&type=style&index=0&id=770718a6&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -194979,7 +194981,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_editarContenido_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_editarContenido_vue_vue_type_template_id_770718a6_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/contenido/editarContenido.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_editarContenido_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_editarContenido_vue_vue_type_template_id_770718a6_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/contenido/editarContenido.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195002,13 +195004,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _listaContenido_vue_vue_type_template_id_12b295d7_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./listaContenido.vue?vue&type=template&id=12b295d7&lang=true */ "./resources/js/components/contenido/listaContenido.vue?vue&type=template&id=12b295d7&lang=true");
 /* harmony import */ var _listaContenido_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./listaContenido.vue?vue&type=script&lang=js */ "./resources/js/components/contenido/listaContenido.vue?vue&type=script&lang=js");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_listaContenido_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_listaContenido_vue_vue_type_template_id_12b295d7_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/contenido/listaContenido.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_listaContenido_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_listaContenido_vue_vue_type_template_id_12b295d7_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/contenido/listaContenido.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195032,7 +195034,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _contenido_video_vue_vue_type_template_id_384e8f8c_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./contenido_video.vue?vue&type=template&id=384e8f8c&lang=true */ "./resources/js/components/contenido_video.vue?vue&type=template&id=384e8f8c&lang=true");
 /* harmony import */ var _contenido_video_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./contenido_video.vue?vue&type=script&lang=js */ "./resources/js/components/contenido_video.vue?vue&type=script&lang=js");
 /* harmony import */ var _contenido_video_vue_vue_type_style_index_0_id_384e8f8c_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./contenido_video.vue?vue&type=style&index=0&id=384e8f8c&lang=css */ "./resources/js/components/contenido_video.vue?vue&type=style&index=0&id=384e8f8c&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -195040,7 +195042,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_contenido_video_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_contenido_video_vue_vue_type_template_id_384e8f8c_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/contenido_video.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_contenido_video_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_contenido_video_vue_vue_type_template_id_384e8f8c_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/contenido_video.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195064,7 +195066,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _filtro_vue_vue_type_template_id_e9701798_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./filtro.vue?vue&type=template&id=e9701798&lang=true */ "./resources/js/components/filtro/filtro.vue?vue&type=template&id=e9701798&lang=true");
 /* harmony import */ var _filtro_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./filtro.vue?vue&type=script&lang=js */ "./resources/js/components/filtro/filtro.vue?vue&type=script&lang=js");
 /* harmony import */ var _filtro_vue_vue_type_style_index_0_id_e9701798_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./filtro.vue?vue&type=style&index=0&id=e9701798&lang=css */ "./resources/js/components/filtro/filtro.vue?vue&type=style&index=0&id=e9701798&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -195072,7 +195074,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_filtro_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_filtro_vue_vue_type_template_id_e9701798_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/filtro/filtro.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_filtro_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_filtro_vue_vue_type_template_id_e9701798_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/filtro/filtro.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195096,7 +195098,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _foro_vue_vue_type_template_id_3eb499b3__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./foro.vue?vue&type=template&id=3eb499b3 */ "./resources/js/components/foros/foro.vue?vue&type=template&id=3eb499b3");
 /* harmony import */ var _foro_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./foro.vue?vue&type=script&lang=js */ "./resources/js/components/foros/foro.vue?vue&type=script&lang=js");
 /* harmony import */ var _foro_vue_vue_type_style_index_0_id_3eb499b3_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./foro.vue?vue&type=style&index=0&id=3eb499b3&lang=css */ "./resources/js/components/foros/foro.vue?vue&type=style&index=0&id=3eb499b3&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -195104,7 +195106,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_foro_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_foro_vue_vue_type_template_id_3eb499b3__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/foros/foro.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_foro_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_foro_vue_vue_type_template_id_3eb499b3__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/foros/foro.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195127,13 +195129,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _listaForos_vue_vue_type_template_id_f7224c52_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./listaForos.vue?vue&type=template&id=f7224c52&lang=true */ "./resources/js/components/foros/listaForos.vue?vue&type=template&id=f7224c52&lang=true");
 /* harmony import */ var _listaForos_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./listaForos.vue?vue&type=script&lang=js */ "./resources/js/components/foros/listaForos.vue?vue&type=script&lang=js");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_listaForos_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_listaForos_vue_vue_type_template_id_f7224c52_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/foros/listaForos.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_listaForos_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_listaForos_vue_vue_type_template_id_f7224c52_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/foros/listaForos.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195157,7 +195159,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _listaForosProfesor_vue_vue_type_template_id_64cb203e_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./listaForosProfesor.vue?vue&type=template&id=64cb203e&lang=true */ "./resources/js/components/foros/listaForosProfesor.vue?vue&type=template&id=64cb203e&lang=true");
 /* harmony import */ var _listaForosProfesor_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./listaForosProfesor.vue?vue&type=script&lang=js */ "./resources/js/components/foros/listaForosProfesor.vue?vue&type=script&lang=js");
 /* harmony import */ var _listaForosProfesor_vue_vue_type_style_index_0_id_64cb203e_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./listaForosProfesor.vue?vue&type=style&index=0&id=64cb203e&lang=css */ "./resources/js/components/foros/listaForosProfesor.vue?vue&type=style&index=0&id=64cb203e&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -195165,7 +195167,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_listaForosProfesor_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_listaForosProfesor_vue_vue_type_template_id_64cb203e_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/foros/listaForosProfesor.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_listaForosProfesor_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_listaForosProfesor_vue_vue_type_template_id_64cb203e_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/foros/listaForosProfesor.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195188,13 +195190,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _header_vue_vue_type_template_id_62e37494_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./header.vue?vue&type=template&id=62e37494&lang=true */ "./resources/js/components/header/header.vue?vue&type=template&id=62e37494&lang=true");
 /* harmony import */ var _header_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./header.vue?vue&type=script&lang=js */ "./resources/js/components/header/header.vue?vue&type=script&lang=js");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_header_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_header_vue_vue_type_template_id_62e37494_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/header/header.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_header_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_header_vue_vue_type_template_id_62e37494_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/header/header.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195217,13 +195219,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _historial_vue_vue_type_template_id_ed922b18_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./historial.vue?vue&type=template&id=ed922b18&lang=true */ "./resources/js/components/historial.vue?vue&type=template&id=ed922b18&lang=true");
 /* harmony import */ var _historial_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./historial.vue?vue&type=script&lang=js */ "./resources/js/components/historial.vue?vue&type=script&lang=js");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_historial_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_historial_vue_vue_type_template_id_ed922b18_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/historial.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_historial_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_historial_vue_vue_type_template_id_ed922b18_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/historial.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195247,7 +195249,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _imagenes_vue_vue_type_template_id_3e97672c__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./imagenes.vue?vue&type=template&id=3e97672c */ "./resources/js/components/imagenes.vue?vue&type=template&id=3e97672c");
 /* harmony import */ var _imagenes_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./imagenes.vue?vue&type=script&lang=js */ "./resources/js/components/imagenes.vue?vue&type=script&lang=js");
 /* harmony import */ var _imagenes_vue_vue_type_style_index_0_id_3e97672c_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./imagenes.vue?vue&type=style&index=0&id=3e97672c&lang=css */ "./resources/js/components/imagenes.vue?vue&type=style&index=0&id=3e97672c&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -195255,7 +195257,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_imagenes_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_imagenes_vue_vue_type_template_id_3e97672c__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/imagenes.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_imagenes_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_imagenes_vue_vue_type_template_id_3e97672c__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/imagenes.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195279,7 +195281,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _listaApuntes_vue_vue_type_template_id_5579613c_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./listaApuntes.vue?vue&type=template&id=5579613c&lang=true */ "./resources/js/components/listaApuntes.vue?vue&type=template&id=5579613c&lang=true");
 /* harmony import */ var _listaApuntes_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./listaApuntes.vue?vue&type=script&lang=js */ "./resources/js/components/listaApuntes.vue?vue&type=script&lang=js");
 /* harmony import */ var _listaApuntes_vue_vue_type_style_index_0_id_5579613c_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./listaApuntes.vue?vue&type=style&index=0&id=5579613c&lang=css */ "./resources/js/components/listaApuntes.vue?vue&type=style&index=0&id=5579613c&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -195287,7 +195289,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_listaApuntes_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_listaApuntes_vue_vue_type_template_id_5579613c_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/listaApuntes.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_listaApuntes_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_listaApuntes_vue_vue_type_template_id_5579613c_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/listaApuntes.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195310,13 +195312,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _manuales_vue_vue_type_template_id_46657b82_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./manuales.vue?vue&type=template&id=46657b82&lang=true */ "./resources/js/components/manuales.vue?vue&type=template&id=46657b82&lang=true");
 /* harmony import */ var _manuales_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./manuales.vue?vue&type=script&lang=js */ "./resources/js/components/manuales.vue?vue&type=script&lang=js");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_manuales_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_manuales_vue_vue_type_template_id_46657b82_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/manuales.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_manuales_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_manuales_vue_vue_type_template_id_46657b82_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/manuales.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195340,7 +195342,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _mentefactos_vue_vue_type_template_id_b10bc348_scoped_true_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./mentefactos.vue?vue&type=template&id=b10bc348&scoped=true&lang=true */ "./resources/js/components/mentefactos.vue?vue&type=template&id=b10bc348&scoped=true&lang=true");
 /* harmony import */ var _mentefactos_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./mentefactos.vue?vue&type=script&lang=js */ "./resources/js/components/mentefactos.vue?vue&type=script&lang=js");
 /* harmony import */ var _mentefactos_vue_vue_type_style_index_0_id_b10bc348_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./mentefactos.vue?vue&type=style&index=0&id=b10bc348&scoped=true&lang=css */ "./resources/js/components/mentefactos.vue?vue&type=style&index=0&id=b10bc348&scoped=true&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -195348,7 +195350,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_mentefactos_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_mentefactos_vue_vue_type_template_id_b10bc348_scoped_true_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__scopeId',"data-v-b10bc348"],['__file',"resources/js/components/mentefactos.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_mentefactos_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_mentefactos_vue_vue_type_template_id_b10bc348_scoped_true_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__scopeId',"data-v-b10bc348"],['__file',"resources/js/components/mentefactos.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195372,7 +195374,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _miComunidad_vue_vue_type_template_id_b46f68a4_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./miComunidad.vue?vue&type=template&id=b46f68a4&lang=true */ "./resources/js/components/miComunidad/miComunidad.vue?vue&type=template&id=b46f68a4&lang=true");
 /* harmony import */ var _miComunidad_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./miComunidad.vue?vue&type=script&lang=js */ "./resources/js/components/miComunidad/miComunidad.vue?vue&type=script&lang=js");
 /* harmony import */ var _miComunidad_vue_vue_type_style_index_0_id_b46f68a4_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./miComunidad.vue?vue&type=style&index=0&id=b46f68a4&lang=css */ "./resources/js/components/miComunidad/miComunidad.vue?vue&type=style&index=0&id=b46f68a4&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -195380,7 +195382,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_miComunidad_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_miComunidad_vue_vue_type_template_id_b46f68a4_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/miComunidad/miComunidad.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_miComunidad_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_miComunidad_vue_vue_type_template_id_b46f68a4_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/miComunidad/miComunidad.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195404,7 +195406,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _publicacion_vue_vue_type_template_id_84095822_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./publicacion.vue?vue&type=template&id=84095822&lang=true */ "./resources/js/components/miComunidad/publicacion.vue?vue&type=template&id=84095822&lang=true");
 /* harmony import */ var _publicacion_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./publicacion.vue?vue&type=script&lang=js */ "./resources/js/components/miComunidad/publicacion.vue?vue&type=script&lang=js");
 /* harmony import */ var _publicacion_vue_vue_type_style_index_0_id_84095822_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./publicacion.vue?vue&type=style&index=0&id=84095822&lang=css */ "./resources/js/components/miComunidad/publicacion.vue?vue&type=style&index=0&id=84095822&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -195412,7 +195414,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_publicacion_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_publicacion_vue_vue_type_template_id_84095822_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/miComunidad/publicacion.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_publicacion_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_publicacion_vue_vue_type_template_id_84095822_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/miComunidad/publicacion.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195435,13 +195437,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _miPerfil_vue_vue_type_template_id_4e0ffbd3_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./miPerfil.vue?vue&type=template&id=4e0ffbd3&lang=true */ "./resources/js/components/miPerfil.vue?vue&type=template&id=4e0ffbd3&lang=true");
 /* harmony import */ var _miPerfil_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./miPerfil.vue?vue&type=script&lang=js */ "./resources/js/components/miPerfil.vue?vue&type=script&lang=js");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_miPerfil_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_miPerfil_vue_vue_type_template_id_4e0ffbd3_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/miPerfil.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_miPerfil_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_miPerfil_vue_vue_type_template_id_4e0ffbd3_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/miPerfil.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195464,13 +195466,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _misFavoritos_vue_vue_type_template_id_0736dbc1_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./misFavoritos.vue?vue&type=template&id=0736dbc1&lang=true */ "./resources/js/components/misFavoritos.vue?vue&type=template&id=0736dbc1&lang=true");
 /* harmony import */ var _misFavoritos_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./misFavoritos.vue?vue&type=script&lang=js */ "./resources/js/components/misFavoritos.vue?vue&type=script&lang=js");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_misFavoritos_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_misFavoritos_vue_vue_type_template_id_0736dbc1_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/misFavoritos.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_misFavoritos_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_misFavoritos_vue_vue_type_template_id_0736dbc1_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/misFavoritos.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195494,7 +195496,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _adminModulo3d_vue_vue_type_template_id_1fe92f0e_scoped_true_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./adminModulo3d.vue?vue&type=template&id=1fe92f0e&scoped=true&lang=true */ "./resources/js/components/modulo3d/adminModulo3d.vue?vue&type=template&id=1fe92f0e&scoped=true&lang=true");
 /* harmony import */ var _adminModulo3d_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./adminModulo3d.vue?vue&type=script&lang=js */ "./resources/js/components/modulo3d/adminModulo3d.vue?vue&type=script&lang=js");
 /* harmony import */ var _adminModulo3d_vue_vue_type_style_index_0_id_1fe92f0e_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./adminModulo3d.vue?vue&type=style&index=0&id=1fe92f0e&scoped=true&lang=css */ "./resources/js/components/modulo3d/adminModulo3d.vue?vue&type=style&index=0&id=1fe92f0e&scoped=true&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -195502,7 +195504,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_adminModulo3d_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_adminModulo3d_vue_vue_type_template_id_1fe92f0e_scoped_true_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__scopeId',"data-v-1fe92f0e"],['__file',"resources/js/components/modulo3d/adminModulo3d.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_adminModulo3d_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_adminModulo3d_vue_vue_type_template_id_1fe92f0e_scoped_true_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__scopeId',"data-v-1fe92f0e"],['__file',"resources/js/components/modulo3d/adminModulo3d.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195526,7 +195528,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _paginaBusqueda_vue_vue_type_template_id_d9d589a2_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./paginaBusqueda.vue?vue&type=template&id=d9d589a2&lang=true */ "./resources/js/components/paginaBusqueda.vue?vue&type=template&id=d9d589a2&lang=true");
 /* harmony import */ var _paginaBusqueda_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./paginaBusqueda.vue?vue&type=script&lang=js */ "./resources/js/components/paginaBusqueda.vue?vue&type=script&lang=js");
 /* harmony import */ var _paginaBusqueda_vue_vue_type_style_index_0_id_d9d589a2_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./paginaBusqueda.vue?vue&type=style&index=0&id=d9d589a2&lang=css */ "./resources/js/components/paginaBusqueda.vue?vue&type=style&index=0&id=d9d589a2&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -195534,7 +195536,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_paginaBusqueda_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_paginaBusqueda_vue_vue_type_template_id_d9d589a2_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/paginaBusqueda.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_paginaBusqueda_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_paginaBusqueda_vue_vue_type_template_id_d9d589a2_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/paginaBusqueda.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195557,13 +195559,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _recomendacionesDocente_vue_vue_type_template_id_40676716_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./recomendacionesDocente.vue?vue&type=template&id=40676716&lang=true */ "./resources/js/components/recomendacionesDocente.vue?vue&type=template&id=40676716&lang=true");
 /* harmony import */ var _recomendacionesDocente_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./recomendacionesDocente.vue?vue&type=script&lang=js */ "./resources/js/components/recomendacionesDocente.vue?vue&type=script&lang=js");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_recomendacionesDocente_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_recomendacionesDocente_vue_vue_type_template_id_40676716_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/recomendacionesDocente.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_recomendacionesDocente_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_recomendacionesDocente_vue_vue_type_template_id_40676716_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/recomendacionesDocente.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195586,13 +195588,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _recomendacionesEstudiante_vue_vue_type_template_id_4c225f04_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./recomendacionesEstudiante.vue?vue&type=template&id=4c225f04&lang=true */ "./resources/js/components/recomendacionesEstudiante.vue?vue&type=template&id=4c225f04&lang=true");
 /* harmony import */ var _recomendacionesEstudiante_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./recomendacionesEstudiante.vue?vue&type=script&lang=js */ "./resources/js/components/recomendacionesEstudiante.vue?vue&type=script&lang=js");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_recomendacionesEstudiante_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_recomendacionesEstudiante_vue_vue_type_template_id_4c225f04_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/recomendacionesEstudiante.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_recomendacionesEstudiante_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_recomendacionesEstudiante_vue_vue_type_template_id_4c225f04_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/recomendacionesEstudiante.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195616,7 +195618,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _resultadoBusqueda_vue_vue_type_template_id_40df885c__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./resultadoBusqueda.vue?vue&type=template&id=40df885c */ "./resources/js/components/resultadoBusqueda.vue?vue&type=template&id=40df885c");
 /* harmony import */ var _resultadoBusqueda_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./resultadoBusqueda.vue?vue&type=script&lang=js */ "./resources/js/components/resultadoBusqueda.vue?vue&type=script&lang=js");
 /* harmony import */ var _resultadoBusqueda_vue_vue_type_style_index_0_id_40df885c_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./resultadoBusqueda.vue?vue&type=style&index=0&id=40df885c&lang=css */ "./resources/js/components/resultadoBusqueda.vue?vue&type=style&index=0&id=40df885c&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -195624,7 +195626,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_resultadoBusqueda_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_resultadoBusqueda_vue_vue_type_template_id_40df885c__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/resultadoBusqueda.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_resultadoBusqueda_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_resultadoBusqueda_vue_vue_type_template_id_40df885c__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/resultadoBusqueda.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195648,7 +195650,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _resultadoMetafactos_vue_vue_type_template_id_14a4e869__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./resultadoMetafactos.vue?vue&type=template&id=14a4e869 */ "./resources/js/components/resultadoMetafactos.vue?vue&type=template&id=14a4e869");
 /* harmony import */ var _resultadoMetafactos_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./resultadoMetafactos.vue?vue&type=script&lang=js */ "./resources/js/components/resultadoMetafactos.vue?vue&type=script&lang=js");
 /* harmony import */ var _resultadoMetafactos_vue_vue_type_style_index_0_id_14a4e869_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./resultadoMetafactos.vue?vue&type=style&index=0&id=14a4e869&lang=css */ "./resources/js/components/resultadoMetafactos.vue?vue&type=style&index=0&id=14a4e869&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -195656,7 +195658,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_resultadoMetafactos_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_resultadoMetafactos_vue_vue_type_template_id_14a4e869__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/resultadoMetafactos.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_resultadoMetafactos_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_resultadoMetafactos_vue_vue_type_template_id_14a4e869__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/resultadoMetafactos.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195680,7 +195682,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _resultadoVideos_vue_vue_type_template_id_24d9d0ac__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./resultadoVideos.vue?vue&type=template&id=24d9d0ac */ "./resources/js/components/resultadoVideos.vue?vue&type=template&id=24d9d0ac");
 /* harmony import */ var _resultadoVideos_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./resultadoVideos.vue?vue&type=script&lang=js */ "./resources/js/components/resultadoVideos.vue?vue&type=script&lang=js");
 /* harmony import */ var _resultadoVideos_vue_vue_type_style_index_0_id_24d9d0ac_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./resultadoVideos.vue?vue&type=style&index=0&id=24d9d0ac&lang=css */ "./resources/js/components/resultadoVideos.vue?vue&type=style&index=0&id=24d9d0ac&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -195688,7 +195690,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_resultadoVideos_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_resultadoVideos_vue_vue_type_template_id_24d9d0ac__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/resultadoVideos.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_resultadoVideos_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_resultadoVideos_vue_vue_type_template_id_24d9d0ac__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/resultadoVideos.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195711,14 +195713,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _skeleton_vue_vue_type_template_id_2e636594__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./skeleton.vue?vue&type=template&id=2e636594 */ "./resources/js/components/skeleton/skeleton.vue?vue&type=template&id=2e636594");
 /* harmony import */ var _skeleton_vue_vue_type_style_index_0_id_2e636594_lang_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./skeleton.vue?vue&type=style&index=0&id=2e636594&lang=css */ "./resources/js/components/skeleton/skeleton.vue?vue&type=style&index=0&id=2e636594&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 const script = {}
 
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(script, [['render',_skeleton_vue_vue_type_template_id_2e636594__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/skeleton/skeleton.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(script, [['render',_skeleton_vue_vue_type_template_id_2e636594__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/skeleton/skeleton.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195741,14 +195743,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _skeletonImagen_vue_vue_type_template_id_e2afb4b2__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./skeletonImagen.vue?vue&type=template&id=e2afb4b2 */ "./resources/js/components/skeleton/skeletonImagen.vue?vue&type=template&id=e2afb4b2");
 /* harmony import */ var _skeletonImagen_vue_vue_type_style_index_0_id_e2afb4b2_lang_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./skeletonImagen.vue?vue&type=style&index=0&id=e2afb4b2&lang=css */ "./resources/js/components/skeleton/skeletonImagen.vue?vue&type=style&index=0&id=e2afb4b2&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 const script = {}
 
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(script, [['render',_skeletonImagen_vue_vue_type_template_id_e2afb4b2__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/skeleton/skeletonImagen.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(script, [['render',_skeletonImagen_vue_vue_type_template_id_e2afb4b2__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/skeleton/skeletonImagen.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195772,7 +195774,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _skeletonResumen_vue_vue_type_template_id_d3120d46_scoped_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./skeletonResumen.vue?vue&type=template&id=d3120d46&scoped=true */ "./resources/js/components/skeleton/skeletonResumen.vue?vue&type=template&id=d3120d46&scoped=true");
 /* harmony import */ var _skeletonResumen_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./skeletonResumen.vue?vue&type=script&lang=js */ "./resources/js/components/skeleton/skeletonResumen.vue?vue&type=script&lang=js");
 /* harmony import */ var _skeletonResumen_vue_vue_type_style_index_0_id_d3120d46_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./skeletonResumen.vue?vue&type=style&index=0&id=d3120d46&scoped=true&lang=css */ "./resources/js/components/skeleton/skeletonResumen.vue?vue&type=style&index=0&id=d3120d46&scoped=true&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
@@ -195780,7 +195782,7 @@ __webpack_require__.r(__webpack_exports__);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_skeletonResumen_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_skeletonResumen_vue_vue_type_template_id_d3120d46_scoped_true__WEBPACK_IMPORTED_MODULE_0__.render],['__scopeId',"data-v-d3120d46"],['__file',"resources/js/components/skeleton/skeletonResumen.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_skeletonResumen_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_skeletonResumen_vue_vue_type_template_id_d3120d46_scoped_true__WEBPACK_IMPORTED_MODULE_0__.render],['__scopeId',"data-v-d3120d46"],['__file',"resources/js/components/skeleton/skeletonResumen.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195803,14 +195805,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _skeletonSmall_vue_vue_type_template_id_64785683__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./skeletonSmall.vue?vue&type=template&id=64785683 */ "./resources/js/components/skeleton/skeletonSmall.vue?vue&type=template&id=64785683");
 /* harmony import */ var _skeletonSmall_vue_vue_type_style_index_0_id_64785683_lang_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./skeletonSmall.vue?vue&type=style&index=0&id=64785683&lang=css */ "./resources/js/components/skeleton/skeletonSmall.vue?vue&type=style&index=0&id=64785683&lang=css");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 const script = {}
 
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(script, [['render',_skeletonSmall_vue_vue_type_template_id_64785683__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/skeleton/skeletonSmall.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(script, [['render',_skeletonSmall_vue_vue_type_template_id_64785683__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/skeleton/skeletonSmall.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195833,13 +195835,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _skeletonTabla_vue_vue_type_template_id_4e79e3c6_lang_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./skeletonTabla.vue?vue&type=template&id=4e79e3c6&lang=true */ "./resources/js/components/skeleton/skeletonTabla.vue?vue&type=template&id=4e79e3c6&lang=true");
 /* harmony import */ var _skeletonTabla_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./skeletonTabla.vue?vue&type=script&lang=js */ "./resources/js/components/skeleton/skeletonTabla.vue?vue&type=script&lang=js");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_skeletonTabla_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_skeletonTabla_vue_vue_type_template_id_4e79e3c6_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/skeleton/skeletonTabla.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_skeletonTabla_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_skeletonTabla_vue_vue_type_template_id_4e79e3c6_lang_true__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/skeleton/skeletonTabla.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}
@@ -195862,13 +195864,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _tipoBusqueda_vue_vue_type_template_id_2a5de29d__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./tipoBusqueda.vue?vue&type=template&id=2a5de29d */ "./resources/js/components/tipoBusqueda.vue?vue&type=template&id=2a5de29d");
 /* harmony import */ var _tipoBusqueda_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./tipoBusqueda.vue?vue&type=script&lang=js */ "./resources/js/components/tipoBusqueda.vue?vue&type=script&lang=js");
-/* harmony import */ var _Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_Users_angelpenaloza_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_tipoBusqueda_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_tipoBusqueda_vue_vue_type_template_id_2a5de29d__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/tipoBusqueda.vue"]])
+const __exports__ = /*#__PURE__*/(0,C_Users_Usuario_Documents_GitHub_biblioteca_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_tipoBusqueda_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_tipoBusqueda_vue_vue_type_template_id_2a5de29d__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/components/tipoBusqueda.vue"]])
 /* hot reload */
 if (false) // removed by dead control flow
 {}

@@ -36,9 +36,18 @@ php artisan serve    # http://127.0.0.1:8000
 |---|---|---|
 | `MONGO_URI` | Servidor MongoDB | `mongodb://localhost:27017` |
 | `MONGO_DATABASE` | Base de la aplicación | `ped_biblioteca` |
+| `CORS_ALLOWED_ORIGINS` | Orígenes que pueden llamar a la API desde otro dominio (separados por comas) | `APP_URL` |
+| `MIX_API_URL` | Host de la API para el frontend; vacío = mismo origen que la página | vacío |
+| `MIX_IA_URL` | Servicio de IA local (Ollama) | `http://localhost:11434` |
+| `MIX_CORRECTOR_URL` | Servicio corrector de texto | `http://192.168.1.80:9000` |
 
-El `.env` no se versiona. La URL de la API del frontend está en `resources/js/services/http_services.js`
-(pasará a variables de entorno en la Fase 4).
+El `.env` no se versiona. Las variables `MIX_*` se aplican al **reconstruir el frontend** (`npm run dev`, o
+`npm run prod` para producción); el resultado es `public/js/app.js`.
+
+**CSRF:** todas las peticiones `POST` exigen token. La SPA (axios) lo envía sola desde la cookie `XSRF-TOKEN`
+siempre que `MIX_API_URL` esté vacío o sea del mismo origen; las llamadas de jQuery de `vue.blade.php` usan la
+etiqueta `csrf-token`. Las acciones que borran o cambian estado van por `POST` (nunca `GET`), incluido
+`cerrar-sesion`.
 
 ## Pruebas
 

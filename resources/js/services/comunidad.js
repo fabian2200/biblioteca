@@ -29,7 +29,7 @@ export function registrarComentarioPost($data) {
 }
 
 export function eliminarRespuestaComentario(id_publicacion, id_comentario) {
-    return http().get('/api/eliminar-comentario-post?id_publicacion='+id_publicacion+'&id_comentario='+id_comentario);
+    return http().post('/api/eliminar-comentario-post?id_publicacion='+id_publicacion+'&id_comentario='+id_comentario);
 }
 
 export function listarUsuariosComunidad() {
@@ -49,7 +49,7 @@ export function editarPublicacion($data) {
 }
 
 export function EliminarPost(id_publicacion) {
-    return http().get('/api/eliminar-post?id_publicacion='+id_publicacion);
+    return http().post('/api/eliminar-post?id_publicacion='+id_publicacion);
 }
 
 export function meGustaPost($data) {
@@ -102,7 +102,7 @@ export function registrarRespuestaComentarioPost($data){
 }
 
 export function eliminarRespuesta(id_comentario) {
-    return http().get('/api/eliminar-respuesta-comentario?id_comentario='+id_comentario);
+    return http().post('/api/eliminar-respuesta-comentario?id_comentario='+id_comentario);
 }
 
 

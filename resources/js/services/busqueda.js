@@ -30,7 +30,7 @@ export async function corregirCadena(textoOriginal) {
     //return http().get('/api/corregir-cadena?cadena=' + textoOriginal);
 
     try {
-        const respuesta = await axios.post('http://192.168.1.80:9000/corregir', {
+        const respuesta = await axios.post((process.env.MIX_CORRECTOR_URL || 'http://192.168.1.80:9000') + '/corregir', {
             texto: textoOriginal
         }, { timeout: 3000 });
 

@@ -5,7 +5,7 @@ export function historial(texto) {
 }
 
 export function eliminar_historial(tipo) {
-    return http().get('/api/eliminar-historial?tipo='+tipo);
+    return http().post('/api/eliminar-historial?tipo='+tipo);
 }
 
 export function agregar_favorito($data) {
@@ -25,7 +25,7 @@ export function verificar_favorito(id) {
 }
 
 export function eliminar_favorito(id) {
-    return http().get('/api/eliminar-favorito?id='+id);
+    return http().post('/api/eliminar-favorito?id='+id);
 }
 
 export function buscarFavoritos(texto) {
@@ -86,7 +86,7 @@ export function recomendacionesDocente(texto) {
 }
 
 export function eliminarRecomendaciones(tipo) {
-    return http().get('/api/eliminar-recomendacion?tipo='+tipo);
+    return http().post('/api/eliminar-recomendacion?tipo='+tipo);
 }
 
 export function recomendacionesEstudiante(texto) {
@@ -127,7 +127,7 @@ export function listarApuntes() {
 }
 
 export function eliminarApunte(id) {
-    return http().get('/api/eliminar-apunte?id='+id);
+    return http().post('/api/eliminar-apunte?id='+id);
 }
 
 export function exportarApuntesPDF($data) {

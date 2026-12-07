@@ -11,6 +11,7 @@
         content="admin template, stack admin template, dashboard template, flat admin template, responsive admin template, web app">
     <meta name="author" content="PIXINVENT">
     <title>Inicio - BiblioPED</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="shortcut icon" type="image/png" href="{{ asset('/img/isotipo.png') }}">
 
     <!-- BEGIN: Vendor CSS-->
@@ -898,6 +899,9 @@
         });
     </script>
     <script>
+        // Todas las peticiones de jQuery envían el token CSRF (la SPA con axios usa la cookie XSRF-TOKEN).
+        $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') } });
+
         getBrowserInfo();
 
         toastr.options = {
@@ -984,7 +988,7 @@
                 e.preventDefault();
                 $.ajax({
                     url: '/api/cerrar-sesion',
-                    type: 'GET',
+                    type: 'POST',
                     success: function(response) {
                         setTimeout(() => {
                             location.href = "/";
@@ -1522,7 +1526,7 @@
             var id = elemento;
             $.ajax({
                 url: '/api/cambiarestadoNotificacion?id=' + id,
-                type: 'GET',
+                type: 'POST',
                 success: function(response) {
                     verNotificaciones();
                     location.href = "/" + ruta;
