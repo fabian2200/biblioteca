@@ -847,6 +847,38 @@ paths:
       responses:
         "200": { description: "`paginas_consulta`, `pagina_actual` y `numero_registros`." }
         "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /asistente:
+    post:
+      operationId: asistenteDeLectura
+      summary: Pregunta a la IA sobre un contenido (flujo NDJSON)
+      description: Solo existe con `ASISTENTE_SERVIDOR=true`; apagado responde 404 y el cliente usa Ollama directo. El servidor toma el texto del contenido de la base y lo entrega al modelo como dato delimitado. Máximo 20 peticiones por minuto por usuario. La respuesta es `application/x-ndjson`, una línea por evento, `{"texto"}` repetido y al final `{"fin":true}` o `{"error"}`. El texto es HTML que el cliente debe sanear.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tipo, id, mensaje]
+              properties:
+                tipo: { type: string, enum: [N, T] }
+                id: { type: integer, minimum: 1 }
+                mensaje: { type: string, maxLength: 1000 }
+                historial:
+                  type: array
+                  maxItems: 10
+                  items:
+                    type: object
+                    required: [role, content]
+                    properties:
+                      role: { type: string, enum: [user, assistant] }
+                      content: { type: string, maxLength: 4000 }
+      responses:
+        "200": { description: "Flujo NDJSON de eventos." }
+        "401": { description: "Sin sesión." }
+        "404": { description: "Asistente desactivado o contenido inexistente." }
+        "422": { $ref: "#/components/responses/DatosNoValidos" }
+        "429": { description: "Demasiadas peticiones (cabecera Retry-After)." }
+        "503": { description: "El modelo no está disponible (application/problem+json, sin datos internos)." }
   /corregir:
     post:
       operationId: corregirTexto

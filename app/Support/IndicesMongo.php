@@ -23,6 +23,10 @@ class IndicesMongo
             'texto' => [['titulo' => 'text', 'contenido_texto' => 'text'], ['weights' => ['titulo' => 10, 'contenido_texto' => 1], 'default_language' => 'spanish']],
             'id' => [['id' => 1]],
         ],
+        // Vectores de significado (N4), llenados con `busqueda:vectorizar`.
+        'busqueda_vectores' => [
+            'id' => [['id' => 1]],
+        ],
         'usuarios' => [
             'correo' => [['correo' => 1]],
         ],

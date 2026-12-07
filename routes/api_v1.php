@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\ApuntesController;
+use App\Http\Controllers\Api\V1\AsistenteController;
 use App\Http\Controllers\Api\V1\BusquedaController;
 use App\Http\Controllers\Api\V1\ColegioController;
 use App\Http\Controllers\Api\V1\ComentarioForoController;
@@ -144,6 +145,9 @@ Route::controller(BusquedaController::class)->group(function () {
     Route::get('/mentefactos', 'mentefactos')->name('mentefactos.listar');
     Route::get('/contenido/{tipo}/{id}', 'documento')->name('contenido.ver');
 });
+
+// Asistente de IA sobre un contenido (con sesión; apagado con ASISTENTE_SERVIDOR=false: responde 404)
+Route::post('/asistente', AsistenteController::class)->middleware(['autenticado', 'throttle:asistente'])->name('asistente');
 
 // Corrector ortográfico integrado (apagado con CORRECTOR_INTERNO=false: responde 404)
 Route::post('/corregir', CorrectorController::class)->middleware('throttle:60,1')->name('corregir');

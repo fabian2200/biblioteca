@@ -229,3 +229,29 @@ Plan: `docs/superpowers/plans/2026-12-07-fase-9b1-busqueda-y-corrector.md`. Info
 - Ni el índice de texto ni `corrector:construir` se ejecutaron sobre la base real (se midió en una copia que se eliminó al cerrar).
 - No hay prueba E2E de la búsqueda con la bandera encendida (la base `_dev` no tiene contenido); se verificó a mano en el navegador sobre la copia.
 - Siguen pendientes la 9B-2 (asistente de IA y búsqueda semántica, con Ollama local) y el lote 9C.
+
+## Fase 9B-2 — Asistente de IA en el servidor y búsqueda semántica (cerrada)
+
+Plan: `docs/superpowers/plans/2026-12-07-fase-9b2-asistente-y-busqueda-semantica.md`. Informe con cifras: `INFORME_ASISTENTE_Y_SEMANTICA_FASE_9B2.md`. Todo con bandera en `.env`; apagadas, la app responde como al cierre de la 9B-1.
+
+| Tema | Cambio |
+|---|---|
+| Proveedor (T1) | Interfaz `ProveedorIa` con `OllamaProveedor` (y `ProveedorFalso` para pruebas); `config/ia.php`. Cualquier fallo del proveedor es un 503 sin filtrar la URL. |
+| Asistente (N3) | `ASISTENTE_SERVIDOR`: `POST /api/v1/asistente` (sesión, 20/min por usuario, texto del contenido tomado de la base y delimitado como dato, historial acotado, respuesta NDJSON). El botón de la página de contenido aparece solo si `GET /api/v1/sesion` trae `asistente: true`. Se retiró el camino directo navegador → Ollama. |
+| Búsqueda semántica (N4) | `BUSQUEDA_SEMANTICA`: `busqueda:vectorizar` (modelo `IA_MODELO_EMBEDDINGS`, p. ej. `bge-m3`) guarda un vector por contenido; la búsqueda mezcla por rangos las palabras y el significado. Con modelo caído, sin vectores o sin modelo responde como apagada. |
+| Medición | `scripts/bench_semantica_real.php`, `scripts/bench_asistente_real.php` (solo bases `_test` / `_copia_test`). |
+
+### Verificación
+- `vendor/bin/phpunit`: 422 pruebas OK. `npm run test:js`: 15 OK. `npm run build && npx playwright test`: 23 OK. `composer lint` y `composer analyse`: sin errores.
+
+### Decisiones
+- La regla del plan («la semántica solo completa si hay menos de 10 literales») no funcionó con datos reales y se cambió por mezcla por rangos (ver el informe).
+- El camino directo a Ollama desde el navegador era código muerto (el botón estaba comentado) y se eliminó en vez de conservarlo como respaldo.
+- No se implementó el proveedor de API externa ni el RAG entre contenidos (el asistente responde sobre un solo contenido).
+
+### No verificado / abierto tras la 9B-2
+- La meta de p95 < 400 ms con consulta nueva no se cumplió (466 ms, por la llamada a Ollama).
+- La calidad se midió con 8 preguntas al asistente y 40 consultas por significado escritas a mano, no con uso real.
+- El asistente a veces responde en Markdown en vez de HTML.
+- Ni `busqueda:vectorizar` ni el asistente se ejecutaron sobre la base real (se midió en una copia que se eliminó al cerrar).
+- Siguen pendientes el lote 9C y la decisión de cuándo retirar el corrector Python (ver 9B-1).

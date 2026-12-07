@@ -41,3 +41,34 @@ test('docente: lista, edita (history.state), busca y elimina contenido', async (
     expect(fallos).toEqual([]);
     await docente.dispose();
 });
+
+test('asistente IA: el botón aparece si el servidor lo ofrece, la respuesta llega en flujo y el HTML peligroso no se ejecuta', async ({ page }) => {
+    // El servidor de pruebas no tiene Ollama: se simulan el contenido, el aviso de /sesion y el flujo NDJSON.
+    await page.route('**/api/v1/sesion', async route => {
+        if (route.request().method() !== 'GET') return route.continue();
+        const real = await route.fetch();
+        await route.fulfill({ response: real, json: { ...(await real.json()), asistente: true } });
+    });
+    await page.route('**/api/v1/contenido/N/5', route => route.fulfill({
+        json: { datos: [{ titulo: 'La mitosis', cont_documento: '<p>La mitosis divide la célula.</p>', asignatura: 'BIOLOGÍA', grado: '6' }] },
+    }));
+    let enviado = null;
+    await page.route('**/api/v1/asistente', route => {
+        enviado = route.request().postDataJSON();
+        route.fulfill({
+            status: 200,
+            contentType: 'application/x-ndjson',
+            body: '{"texto":"<p>Es la división de la célula.</p>"}\n{"texto":"<img src=x onerror=\\"window.__xss=1\\">"}\n{"fin":true}\n',
+        });
+    });
+
+    await entrar(page, 'estudiante');
+    await page.goto('/contenido/5/N');
+    await page.locator('#boton-asistente a').click();
+    await page.locator('#miInput').fill('¿Qué es la mitosis?');
+    await page.locator('#chat_lateral button.btn-primary').click();
+
+    await expect(page.locator('.caja_chat_respuesta')).toContainText('Es la división de la célula.');
+    expect(enviado).toMatchObject({ tipo: 'N', id: 5, mensaje: '¿Qué es la mitosis?', historial: [] });
+    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+});

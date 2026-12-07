@@ -109,6 +109,38 @@ class ContenidoRepositorio extends Repositorio
         return $resultados;
     }
 
+    /**
+     * Contenidos por id (con los filtros de asignatura y grado), en el orden pedido y envueltos en `contenido_busqueda`.
+     *
+     * @param  array<int, int>  $ids
+     * @return array<int, object>
+     */
+    public function porIds(array $ids, string $asignatura, string $grado): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $condicion = ['id' => ['$in' => array_values($ids)]];
+        if ($y = $this->filtros($asignatura, $grado)) {
+            $condicion['$and'] = $y;
+        }
+
+        $porId = [];
+        foreach ($this->col()->find($condicion, ['projection' => ['_id' => 0]]) as $doc) {
+            $porId[$doc->id] = $doc;
+        }
+
+        $resultados = [];
+        foreach ($ids as $id) {
+            if (isset($porId[$id])) {
+                $resultados[] = (object) ['contenido_busqueda' => $porId[$id]];
+            }
+        }
+
+        return $resultados;
+    }
+
     public function contarPorRelevancia(string $texto, string $asignatura, string $grado): int
     {
         return $this->busquedaTexto()->countDocuments($this->condicionRelevancia($texto, $asignatura, $grado));
@@ -250,6 +282,12 @@ class ContenidoRepositorio extends Repositorio
         return $n;
     }
 
+    /** @return iterable<object> id, título y texto de cada contenido del índice (sin la imagen) */
+    public function paraVectorizar(): iterable
+    {
+        return $this->col()->find([], ['projection' => ['_id' => 0, 'id' => 1, 'titulo' => 1, 'contenido_texto' => 1], 'sort' => ['id' => 1]]);
+    }
+
     public function siguienteIdIndice(): int
     {
         $ultimo = $this->col()->findOne([], ['sort' => ['id' => -1], 'projection' => ['id' => 1]]);
@@ -277,8 +315,21 @@ class ContenidoRepositorio extends Repositorio
         $doc = $this->col()->findOne($filtro, ['projection' => ['id' => 1]]);
         if ($doc !== null) {
             $this->busquedaTexto()->deleteMany(['id' => $doc->id]);
+            $this->conexion->coleccion('busqueda_vectores')->deleteMany(['id' => $doc->id]);
         }
         $this->col()->deleteOne($filtro);
+    }
+
+    /**
+     * Título y texto plano de un contenido del índice (sin la imagen, que pesa mucho).
+     *
+     * @return array{titulo: string, texto: string}|null
+     */
+    public function textoDeContenido(string $tipo, int $idContenido): ?array
+    {
+        $doc = $this->col()->findOne(['id_contenido' => $idContenido, 'tipo_contenido' => $tipo], ['projection' => ['titulo' => 1, 'contenido_texto' => 1]]);
+
+        return $doc === null ? null : ['titulo' => (string) ($doc->titulo ?? ''), 'texto' => (string) ($doc->contenido_texto ?? '')];
     }
 
     // ---- Documentos de contenido ----

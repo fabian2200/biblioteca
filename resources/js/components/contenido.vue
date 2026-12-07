@@ -26,7 +26,7 @@
                                     <li data-toggle="tooltip" data-placement="top" title="Compartir"  v-if="sessionData.tipo_registro == 'docente'"><a type="button"  data-toggle="modal" data-target="#modalCompartir"><i class="fa-2x fas fa-share-alt"></i></a></li>
                                     <li data-toggle="tooltip" data-placement="top" title="Crear Foro" v-if="sessionData.tipo_registro == 'docente'"><a type="button"  data-toggle="modal" data-target="#modalForo"><i class="fa-2x fas fa-comments"></i></a></li>
                                     <li data-toggle="tooltip" data-placement="top" title="Marcar como favorito"><a @click="agregarFavorito"><i :class="favorito == true ? 'fas fa-star fa-2x' : 'fa-2x far fa-star'" :style="favorito ? 'color: #009c9f' : 'color: #404e67'"></i></a></li>
-                                    <!-- <li data-toggle="tooltip" data-placement="top" title="Resumir"><a type="button" @click="mostrarChatLateral()"><i class="fa-2x fas fa-file-alt"></i></a></li> -->   
+                                    <li data-toggle="tooltip" data-placement="top" title="Preguntar a la IA" v-if="sessionData.asistente" id="boton-asistente"><a type="button" @click="mostrarChatLateral()"><i class="fa-2x fas fa-robot"></i></a></li>
                                     <li data-toggle="tooltip" data-placement="top" title="Maximizar"><a data-action="expand"><i class="fa-2x fas fa-compress"></i></a></li>
                                 </ul>
                             </div>
@@ -333,7 +333,6 @@
                                 <button type="button" @click="realizarResumenIA" class="btn btn-primary boton_circular"><i class="fas fa-paper-plane"></i></button>
                             </div>
                         </div>
-                        <SkeletonResumen v-if="loading_contenido" />
                     </div>
                 </div>
             </div>

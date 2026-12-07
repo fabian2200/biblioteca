@@ -38,14 +38,11 @@ export default {
             apunteContenido: null,
             contenido_html: "",
             titulo_contenido: "",
-            contenido_para_resumen: "",
             instrucciones_usuario: "",
             loading_resumen: false,
             resultado_resumen: "",
-            historialChat: [],
             lista_mensajes: [],
             esperando_primer_mensaje: false,
-            loading_contenido: false,
         };
     },
     mounted() {
@@ -147,11 +144,6 @@ export default {
                     this.contenido_html = this.datos.cont_documento;
                     this.loading = false;
                     this.verificarFavorito();
-                    /*
-                    setTimeout(()=>{
-                        this.cargarContextoTexto();
-                    }, 1000);
-                    */
                 });
             } catch (error) {
                 this.loading = false; // el aviso del error lo muestra http_services.js
@@ -264,89 +256,41 @@ export default {
         onInputEditable(event){
             this.instrucciones_usuario = event.target.innerText;
         },
-        async cargarContextoTexto(){
-            this.loading_contenido = true;
-            // 1. Configuramos el historial inicial
-            this.contenido_para_resumen = $("#content").text().replace(/\s+/g, " ");
-            var promptInicial = this.contenido_para_resumen;
-                
-            this.historialChat = [
-                { 
-                    role: "system", 
-                    content: `Eres un asistente experto y chatbot (SOLO TOMARAS EN CUENTA EL ULTIMO MENSAJE DEL USUARIO PARA RESPONDER).
-                        REGLA IMPORTANTE: SOLO TOMARAS EN CUENTA EL ULTIMO MENSAJE DEL USUARIO PARA RESPONDER.
-
-                        ETAPA 0 (SALUDO):
-                        - Si el usuario te saluda, saludalo y preguntale en que lo puedes ayudar.
-                        - Si el usuario te agradece, responde con <p>De nada, ¡es un placer ayudarte! ¿En qué más puedo apoyarte?</p>
-
-                        ETAPA 1 (CARGA DE TEXTO):
-                        - Vas a recibir un TEXTO BASE.
-                        - Debes analizarlo internamente para usarlo después.
-                        - No hagas nada en esta etapa solo responde <p>Ok</p> cuando termines de analizar el texto.
-
-                        REGLAS IMPORTANTES:
-                        - No inventes información que no esté en el texto.
-                        - Mantén nombres, fechas, cifras y lugares EXACTOS.
-                        - No des opiniones personales.
-                        - Si el usuario pregunta algo que no tiene que ver con el texto: responde "No se puede realizar la tarea, ya que no pertenecen al texto analizado"
-                        - SIEMPRE responde en HTML válido.
-                        - Usa <p> para párrafos.
-                        - Usa <ul><li> para listas.
-                        - No uses Markdown.
-                        - No uses \`\`\`.
-                        - No uses texto fuera de etiquetas HTML.
-                    `
-                },
-                { 
-                    role: "user", 
-                    content: `TEXTO BASE: ${promptInicial}`
-                }
-            ];
-
-            var respuesta = await iaService.cargarContextoTexto(this.historialChat);
-            if(respuesta.success){
-                this.historialChat.push({ role: "assistant", content: respuesta.data.message.content });
-                this.loading_contenido = false;
-            }else{
-                this.loading_contenido = false;
-                toastr.error('<i class="fas fa-exclamation-triangle"></i> '+respuesta.message);
-            }
-        },
         async realizarResumenIA(){
+            const mensaje = (this.instrucciones_usuario || '').trim();
+            if (mensaje === '') {
+                toastr.warning('Escribe tu pregunta sobre el contenido.');
+                return;
+            }
+            if (mensaje.length > 1000) {
+                toastr.warning('La pregunta es muy larga (máximo 1000 caracteres).');
+                return;
+            }
+
+            // Las respuestas del asistente son HTML: al reenviarlas como historial se acotan a lo que admite el servidor.
+            const historial = this.lista_mensajes.slice(-10).map(m => ({ role: m.role, content: String(m.content).slice(0, 4000) }));
             this.loading_resumen = true;
             this.esperando_primer_mensaje = true;
-            this.resultado_resumen = ""; 
-            this.lista_mensajes.push({ role: "user", content: this.instrucciones_usuario });
+            this.resultado_resumen = "";
+            this.lista_mensajes.push({ role: "user", content: mensaje });
+            document.getElementById("miInput").innerHTML = "";
+            document.getElementById("miInput").focus();
+            this.instrucciones_usuario = '';
 
             try {
-                var prompt = `INSTRUCCIÓN DEL USUARIO: ${this.instrucciones_usuario}`;
-
-                this.historialChat.push({ role: "user", content: prompt });
-                //limpiar div miInput
-                document.getElementById("miInput").innerHTML = "";
-                document.getElementById("miInput").focus();
-                this.instrucciones_usuario = '';
-
-                await iaService.realizarResumenStreaming(
-                    this.historialChat,
-                    (chunk, terminado) => {
-                        if(this.esperando_primer_mensaje){
-                            this.esperando_primer_mensaje = false;
-                        }
-                        if(terminado){
-                            this.loading_resumen = false;
-                        }else{
-                            this.resultado_resumen += chunk; 
-                        }
-                    },
-                    this.lista_mensajes
-                );
-
-                //eliminar el ultimo mensaje del historial
-                this.historialChat.pop();
+                await iaService.consultarAsistente({ tipo: this.tipo, id: Number(this.id), mensaje, historial }, (trozo) => {
+                    this.esperando_primer_mensaje = false;
+                    this.resultado_resumen += trozo;
+                });
+                this.lista_mensajes.push({ role: "assistant", content: this.resultado_resumen });
             } catch (error) {
-                this.loading = false; // el aviso del error lo muestra http_services.js
+                toastr.error('<i class="fas fa-exclamation-triangle"></i> ' + (error.mensaje || 'El asistente no está disponible en este momento.'));
+                // Se quita la pregunta que no obtuvo respuesta para no reenviarla en el historial.
+                this.lista_mensajes.pop();
+            } finally {
+                this.resultado_resumen = '';
+                this.loading_resumen = false;
+                this.esperando_primer_mensaje = false;
             }
         },
         cerrarModalResumen(){
@@ -357,7 +301,6 @@ export default {
             }, 500);
             this.resultado_resumen = '';
             this.instrucciones_usuario = '';
-            this.contenido_para_resumen = '';
             this.loading_resumen = false;
         }
     }

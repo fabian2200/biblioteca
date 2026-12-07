@@ -43,6 +43,9 @@ php artisan serve    # http://127.0.0.1:8000
 | `VITE_CORRECTOR_URL` | Servicio corrector de texto | `http://192.168.1.80:9000` |
 | `BUSQUEDA_MODERNA` | Búsqueda por relevancia con índice de texto (ver «Búsqueda y corrector») | `false` |
 | `CORRECTOR_INTERNO` | Corrector ortográfico integrado `POST /api/v1/corregir` | `false` |
+| `ASISTENTE_SERVIDOR` | Asistente de IA en el servidor `POST /api/v1/asistente` (ver «Asistente de IA y búsqueda por significado») | `false` |
+| `BUSQUEDA_SEMANTICA` | Mezcla la búsqueda por palabras con la de significado | `false` |
+| `IA_URL`, `IA_MODELO_CHAT`, `IA_MODELO_EMBEDDINGS`, `IA_TIMEOUT`, `IA_SEMANTICA_UMBRAL` | Ollama en el servidor, modelos (`qwen3.5:4b`, `bge-m3`), tiempo de espera (s) y similitud mínima (0,5) | ver `.env.example` |
 
 El `.env` no se versiona. Las variables `VITE_*` se aplican al **reconstruir el frontend** (`npm run dev` o
 `npm run build`); el resultado de producción es `public/build/` (no se versiona).
@@ -86,6 +89,15 @@ Las pruebas **nunca** tocan la base real: `phpunit.xml` fuerza `MONGO_DATABASE=p
 - **`BUSQUEDA_MODERNA=true`**: ordena por relevancia con un índice de texto en español (ignora tildes, encuentra plurales), devuelve un fragmento con `<mark>` y sirve la imagen por `/api/v1/busqueda/imagen/{id}`. Antes, en cada base: `php artisan mongo:indices` (crea el índice de texto; **en la base real puede tardar: ejecútalo tras un respaldo**) y `php artisan busqueda:reconstruir` (llena la copia liviana `busqueda_texto`; repetirlo si se cargó contenido sin pasar por la aplicación). Si el índice falta o no hay resultados, responde como siempre.
 - **`CORRECTOR_INTERNO=true`**: habilita `POST /api/v1/corregir`. Antes: `php artisan corrector:construir` (lee `palabras` y el catálogo y escribe `storage/app/corrector/indice.sqlite`, ~1 min y ~60 MB; **reconstruir tras cargar contenido o palabras nuevas**). Sin el archivo responde `503`; apagado, `404`; en ambos casos el cliente usa el servicio externo de `VITE_CORRECTOR_URL`.
 - Mediciones: `scripts/bench_busqueda_real.php` y `scripts/bench_corrector_real.php` (solo sobre bases `_test` o `_copia_test`). Cifras en `DOCUMENTACION_MEJORAMIENTO/INFORME_BUSQUEDA_FASE_9B1.md`.
+
+## Asistente de IA y búsqueda por significado
+
+Requieren **Ollama en el servidor** (el navegador ya no habla con él). Modelos: `ollama pull qwen3.5:4b` (chat) y `ollama pull bge-m3` (significado, ~1,2 GB); `IA_URL` apunta a Ollama.
+
+- **`ASISTENTE_SERVIDOR=true`**: los usuarios con sesión ven el botón del asistente en la página de un contenido. Límite de 20 preguntas por minuto por usuario. El texto sale de la base (no del navegador) y la respuesta se sanea en el cliente. Con Ollama caído responde 503.
+- **`BUSQUEDA_SEMANTICA=true`** (con `IA_MODELO_EMBEDDINGS=bge-m3`): antes, `php artisan busqueda:vectorizar` (solo calcula lo nuevo o cambiado; ~2,5 min para 2.600 contenidos; **repetir tras cargar contenido**; en la base real ejecútalo tras un respaldo). Sin modelo, sin vectores o con Ollama caído la búsqueda responde como siempre.
+- `php -S` (un solo hilo) bloquea otras peticiones mientras responde el asistente: en producción usa PHP-FPM o Apache.
+- Mediciones: `scripts/bench_semantica_real.php` y `scripts/bench_asistente_real.php` (solo bases `_test` o `_copia_test`). Cifras en `DOCUMENTACION_MEJORAMIENTO/INFORME_ASISTENTE_Y_SEMANTICA_FASE_9B2.md`.
 
 ## Operación y monitoreo
 

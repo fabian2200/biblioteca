@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Mongo\Conexion;
+use App\Support\Ia\OllamaProveedor;
+use App\Support\Ia\ProveedorIa;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -13,6 +15,12 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(Conexion::class);
+        $this->app->bind(ProveedorIa::class, fn () => new OllamaProveedor(
+            (string) config('ia.url'),
+            (string) config('ia.modelo_chat'),
+            (string) config('ia.modelo_embeddings'),
+            (int) config('ia.timeout'),
+        ));
     }
 
     public function boot(): void
@@ -30,6 +38,11 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($clave)->response(function (Request $request, array $cabeceras) {
                 return response()->json(['mensaje' => 'Demasiados intentos. Espera un minuto.'], 429, $cabeceras);
             });
+        });
+
+        // Asistente de IA: 20 preguntas por minuto por usuario (cada una ocupa el modelo varios segundos).
+        RateLimiter::for('asistente', function (Request $request) {
+            return Limit::perMinute(20)->by((string) ($request->session()->get('id') ?: $request->ip()));
         });
 
         RateLimiter::for('api', function (Request $request) {

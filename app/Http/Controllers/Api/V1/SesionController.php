@@ -9,6 +9,7 @@ use App\Services\DosFactoresService;
 use App\Services\SesionService;
 use App\Support\SesionActual;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Session;
 
 class SesionController extends Controller
 {
@@ -33,7 +34,13 @@ class SesionController extends Controller
 
     public function ver(): JsonResponse
     {
-        return response()->json(SesionActual::datos());
+        $datos = SesionActual::datos();
+        // Con el asistente del servidor encendido y sesión abierta, la interfaz muestra su botón.
+        if (config('ia.asistente') && Session::get('logueado') === 'ok') {
+            $datos['asistente'] = true;
+        }
+
+        return response()->json($datos);
     }
 
     public function cerrar(): JsonResponse

@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Exceptions\ErrorDeNegocio;
 use App\Repositories\BusquedaRepositorio;
 use App\Repositories\ContenidoRepositorio;
 use App\Repositories\MultimediaRepositorio;
 use App\Support\Fragmento;
 use Carbon\Carbon;
 use finfo;
+use Illuminate\Support\Facades\Log;
 use MongoDB\Driver\Exception\Exception;
 
 /** Consulta pública del catálogo: búsqueda por tipo, totales para paginar y lectura de un contenido. */
@@ -17,10 +19,20 @@ class CatalogoService
 
     private const POR_PAGINA = 10;
 
+    // Fusión por rangos (RRF) de la búsqueda semántica: cuántos literales y vecinos entran y cuánto pesa el significado.
+    private const LITERALES_EN_FUSION = 50;
+
+    private const SEMANTICOS_EN_FUSION = 20;
+
+    private const PESO_SEMANTICO = 1;
+
+    private const K_FUSION = 60;
+
     public function __construct(
         private ContenidoRepositorio $contenido,
         private MultimediaRepositorio $multimedia,
         private BusquedaRepositorio $busquedas,
+        private BuscadorSemantico $semantico,
     ) {}
 
     /**
@@ -144,7 +156,118 @@ class CatalogoService
         return $resultados === [] ? null : $resultados;
     }
 
+    /**
+     * Con BUSQUEDA_SEMANTICA se mezclan los literales y los vecinos por significado (fusión por rangos, con el mismo peso):
+     * en las pruebas reales el 80 % de las consultas por significado acertaba solo con el modelo y apenas el 32 % con las palabras.
+     * La lista mezclada va primero; después siguen los literales que no entraron en ella.
+     */
     private function buscarContenido(string $texto, int $pagina, string $asignatura, string $grado): array
+    {
+        if (! config('ia.semantica') || ($f = $this->fusion($texto, $asignatura, $grado)) === null) {
+            return $this->buscarContenidoLexico($texto, $pagina, $asignatura, $grado);
+        }
+
+        $desde = ($pagina - 1) * self::POR_PAGINA;
+        $resultados = array_slice($f['lista'], $desde, self::POR_PAGINA);
+
+        if (count($resultados) < self::POR_PAGINA) {
+            $saltar = $f['literales'] + max(0, $desde - count($f['lista']));
+            $mas = $this->literalesDesde($texto, $asignatura, $grado, $saltar, self::POR_PAGINA - count($resultados));
+            $resultados = array_merge($resultados, array_values(array_filter($mas, fn ($r) => ! in_array((int) $r->contenido_busqueda->id, $f['ids'], true))));
+        }
+
+        return $resultados;
+    }
+
+    /**
+     * Lista mezclada de los primeros literales y los vecinos por significado, o null si no aplica (modelo caído, sin modelo ni
+     * vectores, o ningún vecino sobre el umbral): entonces la búsqueda responde como con la bandera apagada.
+     *
+     * @return array{lista: array<int, object>, ids: array<int, int>, literales: int}|null
+     */
+    private function fusion(string $texto, string $asignatura, string $grado): ?array
+    {
+        try {
+            $vecinos = $this->semantico->buscar($texto, self::SEMANTICOS_EN_FUSION, (float) config('ia.semantica_umbral'));
+            $literales = $this->literalesDesde($texto, $asignatura, $grado, 0, self::LITERALES_EN_FUSION);
+            $idsLiterales = $this->idsDe($literales);
+            $extras = $vecinos === [] ? [] : $this->contenido->porIds(array_values(array_diff(array_column($vecinos, 'id'), $idsLiterales)), $asignatura, $grado);
+        } catch (ErrorDeNegocio|Exception $e) {
+            Log::notice('Búsqueda semántica no disponible: '.$e->getMessage());
+
+            return null;
+        }
+
+        if ($vecinos === [] || ($literales === [] && $extras === [])) {
+            return null;
+        }
+
+        $porId = [];
+        $puntaje = [];
+        foreach ($literales as $i => $r) {
+            $id = (int) $r->contenido_busqueda->id;
+            $porId[$id] = $r;
+            $puntaje[$id] = 1 / (self::K_FUSION + $i + 1);
+        }
+        foreach ($extras as $r) {
+            $porId[(int) $r->contenido_busqueda->id] = $r;
+        }
+        foreach ($vecinos as $i => $v) {
+            if (isset($porId[$v['id']])) {
+                $puntaje[$v['id']] = ($puntaje[$v['id']] ?? 0) + self::PESO_SEMANTICO / (self::K_FUSION + $i + 1);
+            }
+        }
+
+        $ids = array_keys($puntaje);
+        usort($ids, fn (int $a, int $b) => [$puntaje[$b], $a] <=> [$puntaje[$a], $b]);
+
+        return ['lista' => array_map(fn (int $id) => $porId[$id], $ids), 'ids' => $ids, 'literales' => count($literales)];
+    }
+
+    /**
+     * Resultados literales desde una posición cualquiera (las páginas del camino de siempre son de 10 en 10).
+     *
+     * @return array<int, object>
+     */
+    private function literalesDesde(string $texto, string $asignatura, string $grado, int $saltar, int $limite): array
+    {
+        // Con la búsqueda moderna se pide todo el tramo de una vez (cinco páginas seguidas cuestan el triple).
+        if (config('busqueda.moderna')) {
+            try {
+                $moderno = $this->contenido->porRelevancia($texto, $asignatura, $grado, $saltar, $limite);
+                if ($moderno !== []) {
+                    return $moderno;
+                }
+            } catch (Exception) {
+                // sin índice de texto: camino anterior
+            }
+        }
+
+        $primera = intdiv($saltar, self::POR_PAGINA) + 1;
+        $ultima = intdiv($saltar + $limite - 1, self::POR_PAGINA) + 1;
+        $todos = [];
+
+        for ($p = $primera; $p <= $ultima; $p++) {
+            $pagina = $this->buscarContenidoLexico($texto, $p, $asignatura, $grado);
+            array_push($todos, ...$pagina);
+            if (count($pagina) < self::POR_PAGINA) {
+                break;
+            }
+        }
+
+        return array_slice($todos, $saltar - ($primera - 1) * self::POR_PAGINA, $limite);
+    }
+
+    /**
+     * @param  array<int, object>  $resultados
+     * @return array<int, int>
+     */
+    private function idsDe(array $resultados): array
+    {
+        return array_map(fn ($r) => (int) $r->contenido_busqueda->id, $resultados);
+    }
+
+    private function buscarContenidoLexico(string $texto, int $pagina, string $asignatura, string $grado): array
     {
         $desde = ($pagina - 1) * self::POR_PAGINA;
 
@@ -239,6 +362,17 @@ class CatalogoService
     }
 
     private function totalContenido(string $texto, string $asignatura, string $grado): int
+    {
+        $lexico = $this->totalContenidoLexico($texto, $asignatura, $grado);
+        if (! config('ia.semantica') || ($f = $this->fusion($texto, $asignatura, $grado)) === null) {
+            return $lexico;
+        }
+
+        // Los literales más los vecinos por significado que no eran literales.
+        return $lexico + count($f['lista']) - $f['literales'];
+    }
+
+    private function totalContenidoLexico(string $texto, string $asignatura, string $grado): int
     {
         if (config('busqueda.moderna')) {
             try {
