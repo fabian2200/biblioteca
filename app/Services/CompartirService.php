@@ -14,8 +14,7 @@ class CompartirService
         private RecomendacionRepositorio $recomendaciones,
         private NotificacionRepositorio $notificaciones,
         private UsuarioRepositorio $usuarios
-    ) {
-    }
+    ) {}
 
     public function estudiantes(string $grado, string $grupo, string $jornada): array
     {

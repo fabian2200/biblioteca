@@ -2,6 +2,8 @@
 
 namespace App\Repositories;
 
+use MongoDB\BSON\ObjectId;
+
 class NotificacionRepositorio extends Repositorio
 {
     protected string $coleccion = 'notificaciones';
@@ -27,7 +29,7 @@ class NotificacionRepositorio extends Repositorio
     public function avisarEstudiante(string $idDocente, string $idEstudiante, string $ruta, string $tema, int $tipo, ?string $rutaForo = null): void
     {
         $this->insertar([
-            'id_profesor' => new \MongoDB\BSON\ObjectId($idDocente),
+            'id_profesor' => new ObjectId($idDocente),
             'id_estudiante' => $idEstudiante,
             'ruta' => $ruta,
             'tema' => $tema,

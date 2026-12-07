@@ -18,8 +18,7 @@ class CatalogoService
         private ContenidoRepositorio $contenido,
         private MultimediaRepositorio $multimedia,
         private BusquedaRepositorio $busquedas,
-    ) {
-    }
+    ) {}
 
     /**
      * Resultados de la página pedida. Un texto vacío no busca nada. Si hay sesión, la búsqueda queda en su historial.
@@ -227,7 +226,7 @@ class CatalogoService
             return 'No se encontró ningún párrafo largo.';
         }
 
-        $dom = new \DOMDocument();
+        $dom = new \DOMDocument;
         libxml_use_internal_errors(true);
         $dom->loadHTML('<?xml encoding="UTF-8">'.$html);
         libxml_clear_errors();

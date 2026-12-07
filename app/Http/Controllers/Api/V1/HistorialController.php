@@ -11,9 +11,7 @@ use Illuminate\Http\Request;
 
 class HistorialController extends Controller
 {
-    public function __construct(private HistorialService $historial)
-    {
-    }
+    public function __construct(private HistorialService $historial) {}
 
     public function listar(Request $request): JsonResponse
     {

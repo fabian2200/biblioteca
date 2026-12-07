@@ -154,3 +154,29 @@ necesarias. Reducirlo exige empaquetar el CSS/JS del tema (orden y rutas relativ
 - Los componentes siguen en Options API; los estilos no son `scoped` (como antes). `listaForosProfesor` (367 líneas de script) y `miComunidad` (412) siguen siendo grandes, aunque bajo el límite.
 - Heredado, sin cambios: el contenido (docente/admin) se purifica en servidor con HTMLPurifier; los iframes del editor solo se permiten con https en cliente.
 - La credencial de Atlas sigue en el historial de Git.
+
+## Fase 7 — Dependencias, rendimiento y calidad (cerrada)
+
+Detalle de mediciones en [INFORME_RENDIMIENTO_FASE_7.md](INFORME_RENDIMIENTO_FASE_7.md).
+
+| Tema | Cambio |
+|---|---|
+| Dependencias | `composer update` y `npm audit fix` dentro de la serie actual (Laravel 12.75): 0 avisos en `composer audit` y `npm audit`. |
+| Portada | CSS/JS del tema empaquetados en `public/tema/tema.<hash>.css|js` (`npm run build` ejecuta `scripts/empaquetar-tema.mjs`; mantiene el orden y reescribe `url()`); tsparticles se carga solo si hace falta. 52 → 20 peticiones. |
+| Índices MongoDB | `php artisan mongo:indices [--base=]` (idempotente; lista en `app/Support/IndicesMongo.php`). Aplicado en `ped_biblioteca_dev`; en la real, ejecutarlo tras un respaldo. |
+| Numeración | Contador atómico en `contadores` (`$max` + `$inc`); ya no se reutilizan números. |
+| Panel | Cifras con caché de 5 minutos y consultas más baratas. `/api/check-connection` con timeout 2 s y caché 60 s. |
+| Comunidad | Autores memorizados (`Concerns/MemorizaAutores`) y respuestas por lote. |
+| Borrados | Sin huérfanos: publicaciones y comentarios borran sus respuestas y avisos; contenido borrado limpia favoritos, recomendaciones y avisos por su `ruta`. |
+| Contenido HTML | `HtmlSeguro::contenido()` se aplica en `ContenidoService::registrar` (único punto de alta/edición); `contenido:sanear` cubre también `cont_documento` y `cont_documento_modulos`. **Corrección:** el informe de la Fase 6 decía que el contenido ya se purificaba en servidor; solo se purificaba el texto del índice. |
+| PDF | `html2pdf` con `scale: 2` y calidad 0,92; se libera el objectURL y un fallo ya no deja el spinner. No medido en navegador. |
+| Calidad | Laravel Pint (`composer lint`, `composer lint:fix`) y Larastan nivel 5 sobre `app/` con `phpstan-baseline.neon` (15 entradas; `composer analyse`). Un pase de formato tocó también los controladores heredados. |
+| Respaldo | `mongo:respaldar` + `mongo:restaurar` probados de extremo a extremo hacia otra base (15 colecciones, 173 documentos idénticos); rotación documentada en el README. |
+
+### Verificación
+- `vendor/bin/phpunit`: 315 pruebas OK. `npm run test:js`: 4 OK. `npm run build && npm run e2e` (contra `ped_biblioteca_dev`): 21 OK.
+
+### Abierto tras la Fase 7
+- La baseline de PHPStan incluye un `Undefined variable $collection` real en `DatosController` (ruta de mantenimiento).
+- `app-email.css` (0,9 MB) en todas las páginas; búsqueda por palabras sueltas recorre en PHP; componentes en Options API.
+- Rutas de mantenimiento heredadas en `routes/web.php` y la credencial de Atlas en el historial de Git: decisión pendiente.

@@ -5,9 +5,7 @@ namespace App\Support;
 /** Quién hace la petición (sale de la sesión). Los servicios lo reciben en vez de leer la sesión. */
 final class Actor
 {
-    public function __construct(public readonly string $id, public readonly string $rol, public readonly string $nombre = '')
-    {
-    }
+    public function __construct(public readonly string $id, public readonly string $rol, public readonly string $nombre = '') {}
 
     public function esAdministrador(): bool
     {

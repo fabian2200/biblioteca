@@ -12,9 +12,7 @@ use Illuminate\Support\Facades\Session;
 /** Consulta pública del catálogo (no exige sesión; si la hay, la búsqueda queda en el historial). */
 class BusquedaController extends Controller
 {
-    public function __construct(private CatalogoService $catalogo)
-    {
-    }
+    public function __construct(private CatalogoService $catalogo) {}
 
     public function buscar(Request $request): JsonResponse
     {

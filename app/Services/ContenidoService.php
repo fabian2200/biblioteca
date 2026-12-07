@@ -4,14 +4,17 @@ namespace App\Services;
 
 use App\Exceptions\ErrorDeNegocio;
 use App\Repositories\ContenidoRepositorio;
+use App\Repositories\FavoritoRepositorio;
 use App\Repositories\MultimediaRepositorio;
+use App\Repositories\NotificacionRepositorio;
+use App\Repositories\RecomendacionRepositorio;
 use App\Support\Actor;
+use App\Support\HtmlSeguro;
 use App\Support\Propiedad;
 use App\Support\SubidaSegura;
 use HTMLPurifier;
 use HTMLPurifier_Config;
 use Illuminate\Http\UploadedFile;
-use MongoDB\BSON\ObjectId;
 
 /**
  * Contenido que registran docentes y administradores: texto (asignatura o módulo), videos y mentefactos.
@@ -19,9 +22,13 @@ use MongoDB\BSON\ObjectId;
  */
 class ContenidoService
 {
-    public function __construct(private ContenidoRepositorio $contenido, private MultimediaRepositorio $multimedia)
-    {
-    }
+    public function __construct(
+        private ContenidoRepositorio $contenido,
+        private MultimediaRepositorio $multimedia,
+        private FavoritoRepositorio $favoritos,
+        private RecomendacionRepositorio $recomendaciones,
+        private NotificacionRepositorio $notificaciones,
+    ) {}
 
     /** @return array<int, object> lo que registró el usuario, con `tipo_contenido_registrado` (Multimedia o Normal). */
     public function registrados(Actor $actor): array
@@ -72,6 +79,21 @@ class ContenidoService
         [$tipo, $doc] = $this->localizar($oid);
         $this->exigirAutoria($actor, $doc);
         $this->borrar($tipo, $doc);
+        if ($tipo !== 'multimedia') {
+            $this->limpiarReferencias((int) $doc->id, $tipo === 'asignatura' ? 'N' : 'T');
+        }
+    }
+
+    /**
+     * Favoritos, recomendaciones y avisos que apuntaban al contenido borrado (se reconocen por su ruta contenido/{id}/{N|T}).
+     * Al EDITAR no se limpian: la edición recrea el contenido y esas referencias son del usuario.
+     */
+    private function limpiarReferencias(int $id, string $tipo): void
+    {
+        $ruta = "contenido/$id/$tipo";
+        $this->favoritos->borrarPorRuta($ruta);
+        $this->recomendaciones->borrarPorRuta($ruta);
+        $this->notificaciones->borrarPorRuta($ruta);
     }
 
     // ---- Interno ----
@@ -118,6 +140,8 @@ class ContenidoService
 
     private function registrar(Actor $actor, array $datos, ?UploadedFile $archivo): void
     {
+        // Único punto de entrada de altas y ediciones: el HTML se sanea aquí, antes de guardarlo o indexarlo.
+        $datos['contenido'] = HtmlSeguro::contenido($datos['contenido'] ?? '');
         $subida = $datos['tipo_subida'] === 'asignatura' ? 'asignatura' : 'modulo';
         $base = [
             'tipo_contenido' => $datos['tipo_subida'],
@@ -209,7 +233,7 @@ class ContenidoService
             return '';
         }
 
-        $dom = new \DOMDocument();
+        $dom = new \DOMDocument;
         libxml_use_internal_errors(true);
         $dom->loadHTML('<?xml encoding="UTF-8">'.$html);
         libxml_clear_errors();

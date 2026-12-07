@@ -1,14 +1,13 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ImagenController;
 use App\Http\Controllers\DatosController;
 use App\Http\Controllers\DiccionarioController;
+use App\Http\Controllers\ImagenController;
 use App\Http\Controllers\PalabrasBDController;
-
-
-use Illuminate\Http\Request;
-
+use App\Http\Middleware\OcultarCredenciales;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,15 +22,10 @@ use Illuminate\Http\Request;
 
 // routes/web.php
 // Rutas de la API
-Route::prefix('api')->middleware(\App\Http\Middleware\OcultarCredenciales::class)->group(function () {
+Route::prefix('api')->middleware(OcultarCredenciales::class)->group(function () {
     Route::get('/check-connection', function () {
-        if (checkInternetConnection()) {
-            return true;
-        } else {
-            return false;
-        }
+        return response()->json(checkInternetConnection());
     });
-    
 
     // Solo administrador (incluye mantenimiento)
     Route::middleware('rol:administrador')->group(function () {
@@ -57,14 +51,18 @@ Route::get('/{any}', function () {
     return view('vue', compact('url_juegos'));
 })->where('any', '^(?!api/).*'); // /api/* desconocido responde 404, no la página de la SPA
 
-
 if (! function_exists('checkInternetConnection')) {
     function checkInternetConnection()
     {
         try {
-            $response = \Illuminate\Support\Facades\Http::get('https://www.google.com');
-
-            return $response->successful();
+            // Se consulta como mucho una vez por minuto y con tiempo máximo corto: antes cada visita esperaba hasta 30 s.
+            return Cache::remember('conexion.internet', 60, function () {
+                try {
+                    return Http::timeout(2)->connectTimeout(2)->get('https://www.google.com')->successful();
+                } catch (Exception $e) {
+                    return false;
+                }
+            });
         } catch (Exception $e) {
             return false;
         }

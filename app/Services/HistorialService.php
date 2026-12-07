@@ -7,9 +7,7 @@ use App\Support\Propiedad;
 
 class HistorialService
 {
-    public function __construct(private BusquedaRepositorio $busquedas)
-    {
-    }
+    public function __construct(private BusquedaRepositorio $busquedas) {}
 
     public function listar(string $idUsuario, string $texto): array
     {

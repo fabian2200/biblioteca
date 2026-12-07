@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Support\Entrada;
+use MongoDB\BSON\ObjectId;
 
 class BusquedaRepositorio extends Repositorio
 {
@@ -47,7 +48,7 @@ class BusquedaRepositorio extends Repositorio
         return $this->col()->deleteMany($filtro)->getDeletedCount();
     }
 
-    /** @param array<int, \MongoDB\BSON\ObjectId> $ids */
+    /** @param array<int, ObjectId> $ids */
     public function borrarSeleccion(string $idUsuario, array $ids): int
     {
         return $this->col()->deleteMany(['_id' => ['$in' => $ids], 'id_usuario' => $this->dueno($idUsuario)])->getDeletedCount();

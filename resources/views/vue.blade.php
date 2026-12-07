@@ -15,57 +15,31 @@
     <meta name="asset-base" content="{{ asset('') }}">
     <link rel="shortcut icon" type="image/png" href="{{ asset('/img/isotipo.png') }}">
 
+    @php $tema = json_decode((string) @file_get_contents(public_path('tema/manifest.json')), true) ?: []; @endphp
+    <!-- CSS del tema empaquetado por scripts/empaquetar-tema.mjs (el orden original está en ese script) -->
+    <link rel="stylesheet" type="text/css" href="{{ asset('tema/'.($tema['css'] ?? 'tema.css')) }}">
     <!-- BEGIN: Vendor CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/vendors.min.css') }}">
     <!-- END: Vendor CSS-->
 
     <!-- BEGIN: Theme CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/bootstrap.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/bootstrap-extended.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/colors.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/components.css') }}">
     <!-- END: Theme CSS-->
 
     <!-- BEGIN: Page CSS-->
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('app-assets/css/core/menu/menu-types/horizontal-menu.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/core/colors/palette-gradient.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/pages/search.css') }}">
     <!-- END: Page CSS-->
 
     <!-- BEGIN: Custom CSS-->
 
 
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/font.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/5.14/css/all.css') }}" />
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/plugins/extensions/toastr.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/extensions/toastr.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/pages/app-email.css') }}">
-
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('app-assets/fonts/font-awesome/css/font-awesome.min.css') }}">
-
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/core/colors/palette-tooltip.css') }}">
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('app-assets/vendors/css/tables/datatable/datatables.min.css') }}">
-
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('app-assets/vendors/css/file-uploaders/dropzone.min.css') }}">
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('app-assets/css-rtl/plugins/file-uploaders/dropzone.css') }}">
 
 
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/style.css') }}">
 
-    <link rel="stylesheet" type="text/css" href="{{ asset('css/navegador.css') }}">
 
-    <script type="text/javascript" src="{{ asset('js/tsparticles.bundle.min.js') }}"></script>
 
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/fonts/simple-line-icons/style.css') }}">
 
-    <link rel="stylesheet" type="text/css" href="{{ asset('css/form_login_multi.css') }}">
 
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/pages/users.css') }}">
+
+
+
 
     <style>
         body {
@@ -859,28 +833,19 @@
 
     @vite('resources/js/app.js')
 
+    <script src="{{ asset('tema/'.($tema['js'] ?? 'tema.js')) }}"></script>
     <!-- BEGIN: Vendor JS-->
-    <script src="{{ asset('app-assets/vendors/js/vendors.min.js') }}"></script>
     <!-- BEGIN Vendor JS-->
 
     <!-- BEGIN: Page Vendor JS-->
-    <script src="{{ asset('app-assets/vendors/js/ui/jquery.sticky.js') }}"></script>
-    <script src="{{ asset('app-assets/vendors/js/charts/jquery.sparkline.min.js') }}"></script>
     <!-- END: Page Vendor JS-->
 
     <!-- BEGIN: Theme JS-->
-    <script src="{{ asset('app-assets/js/core/app-menu.js') }}"></script>
-    <script src="{{ asset('app-assets/js/core/app.js') }}"></script>
     <!-- END: Theme JS-->
 
     <!-- BEGIN: Page JS-->
-    <script src="{{ asset('app-assets/js/scripts/ui/breadcrumbs-with-stats.js') }}"></script>
-    <script src="{{ asset('app-assets/vendors/js/extensions/toastr.min.js') }}"></script>
-    <script src="{{ asset('app-assets/js/scripts/extensions/toastr.js') }}"></script>
-    <script src="{{ asset('app-assets/js/scripts/tooltip/tooltip.js') }}"></script>
     <!-- END: Page JS-->
 
-    <script src="{{ asset('app-assets/vendors/js/tables/datatable/datatables.min.js') }}"></script>
 
 </body>
 

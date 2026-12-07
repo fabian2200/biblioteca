@@ -9,9 +9,7 @@ use Illuminate\Http\JsonResponse;
 
 class ColegioController extends Controller
 {
-    public function __construct(private AdministracionService $admin)
-    {
-    }
+    public function __construct(private AdministracionService $admin) {}
 
     /** Pública: la usan la portada y el encabezado. */
     public function ver(): JsonResponse

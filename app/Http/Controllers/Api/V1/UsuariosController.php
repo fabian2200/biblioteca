@@ -10,9 +10,7 @@ use Illuminate\Http\JsonResponse;
 /** Docentes y estudiantes (solo administrador). El perfil sale de la ruta, no del cuerpo. */
 class UsuariosController extends Controller
 {
-    public function __construct(private AdministracionService $admin)
-    {
-    }
+    public function __construct(private AdministracionService $admin) {}
 
     public function docentes(): JsonResponse
     {

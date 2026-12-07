@@ -2,6 +2,8 @@
 
 namespace App\Repositories;
 
+use MongoDB\BSON\ObjectId;
+
 class ApunteRepositorio extends Repositorio
 {
     protected string $coleccion = 'apuntes';
@@ -40,7 +42,7 @@ class ApunteRepositorio extends Repositorio
         }
 
         $this->insertar($campos + [
-            'id_usuario' => new \MongoDB\BSON\ObjectId($idUsuario),
+            'id_usuario' => new ObjectId($idUsuario),
             'id_contenido' => $idContenido,
             'tipo_contenido' => $tipo,
         ]);

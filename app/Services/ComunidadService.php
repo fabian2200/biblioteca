@@ -7,6 +7,7 @@ use App\Repositories\NotificacionRepositorio;
 use App\Repositories\PublicacionRepositorio;
 use App\Repositories\RespuestaPublicacionRepositorio;
 use App\Repositories\UsuarioRepositorio;
+use App\Services\Concerns\MemorizaAutores;
 use App\Support\Actor;
 use App\Support\Cronologia;
 use App\Support\HtmlSeguro;
@@ -21,7 +22,10 @@ use MongoDB\BSON\ObjectId;
  */
 class ComunidadService
 {
+    use MemorizaAutores;
+
     public const POR_PAGINA = 5;
+
     private const EXTENSIONES_IMAGEN = ['png', 'jpg', 'jpeg', 'gif', 'webp'];
 
     public function __construct(
@@ -29,8 +33,7 @@ class ComunidadService
         private RespuestaPublicacionRepositorio $respuestas,
         private NotificacionRepositorio $notificaciones,
         private UsuarioRepositorio $usuarios
-    ) {
-    }
+    ) {}
 
     // ---- Búsqueda y autorización ----
 
@@ -66,11 +69,15 @@ class ComunidadService
     /** @return array<int, object> */
     public function listar(Actor $actor, int $pagina): array
     {
+        $this->autores = [];
+
         return array_map(fn ($p) => $this->vista($p, $actor), $this->publicaciones->pagina($pagina, self::POR_PAGINA));
     }
 
     public function ver(Actor $actor, string $id): object
     {
+        $this->autores = [];
+
         return $this->vista($this->cargar($id), $actor);
     }
 
@@ -100,6 +107,9 @@ class ComunidadService
         $publicacion = $this->cargar($id);
         $this->exigirAutorOAdmin($actor, $publicacion->id_usuario);
         $this->publicaciones->eliminar($id);
+        // Sin la publicación, sus respuestas y los avisos que llevaban a ella no tienen a dónde apuntar.
+        $this->respuestas->borrarDePublicacion($id);
+        $this->notificaciones->borrarPorRuta('publicacion/'.$id);
     }
 
     public function meGusta(Actor $actor, string $id): void
@@ -119,7 +129,7 @@ class ComunidadService
 
         $ahora = new \DateTime('now', new \DateTimeZone('America/Bogota'));
         $this->publicaciones->agregarComentario($id, [
-            '_id' => new ObjectId(),
+            '_id' => new ObjectId,
             'id_usuario' => new ObjectId($actor->id),
             'comentarioTexto' => HtmlSeguro::texto($texto),
             'likes' => [],
@@ -150,6 +160,7 @@ class ComunidadService
 
         if ($this->publicaciones->quitarComentario($id, $comentario['_id']) > 0) {
             $this->usuarios->sumarComentarios($comentario['id_usuario'] ?? '', -1);
+            $this->respuestas->borrarDeComentario((string) $comentario['_id']);
         }
     }
 
@@ -211,21 +222,23 @@ class ComunidadService
     {
         $likes = array_map('strval', iterator_to_array($publicacion->likes ?? []));
         $publicacion->like = in_array($actor->id, $likes, true);
-        $publicacion->usuario = $this->usuarios->publico($publicacion->id_usuario);
+        $publicacion->usuario = $this->autor($publicacion->id_usuario);
         $publicacion->fecha_formateada = self::fecha($publicacion->fecha ?? '', $publicacion->horas ?? '');
         if (isset($publicacion->editado)) {
             $publicacion->fecha_formateada_edicion = self::fecha($publicacion->fecha_edicion ?? '', $publicacion->horas_edicion ?? '');
         }
 
         $comentarios = Cronologia::masRecientesPrimero(iterator_to_array($publicacion->comentarios ?? []));
+        // Una sola consulta con todas las respuestas de la publicación (antes, una por comentario).
+        $respuestasPorComentario = $this->respuestas->deComentarios(array_map(fn ($c) => (string) $c->_id, $comentarios));
         foreach ($comentarios as $comentario) {
-            $comentario->usuario = $this->usuarios->publico($comentario->id_usuario);
+            $comentario->usuario = $this->autor($comentario->id_usuario);
             $comentario->fechaFormateada = self::haceCuanto($comentario['fecha'] ?? '', $comentario['horas'] ?? '');
             $comentario->like_usuario = in_array($actor->id, array_map('strval', iterator_to_array($comentario->likes ?? [])), true) ? 1 : 0;
 
-            $respuestas = Cronologia::masRecientesPrimero($this->respuestas->deComentario((string) $comentario->_id));
+            $respuestas = Cronologia::masRecientesPrimero($respuestasPorComentario[(string) $comentario->_id] ?? []);
             foreach ($respuestas as $respuesta) {
-                $respuesta->usuario = $this->usuarios->publico($respuesta->id_usuario);
+                $respuesta->usuario = $this->autor($respuesta->id_usuario);
             }
             $comentario->respuestas_comentario = $respuestas;
         }
@@ -233,7 +246,7 @@ class ComunidadService
 
         $publicacion->usuarios_likes = '';
         foreach ($likes as $idLike) {
-            $quien = $this->usuarios->publico($idLike);
+            $quien = $this->autor($idLike);
             $publicacion->usuarios_likes .= '<i style="font-size: 8px" class="fas fa-dot-circle"></i> '.e($quien->nombre ?? '').'<br>';
         }
 

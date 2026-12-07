@@ -48,7 +48,7 @@ class RespaldoMongoTest extends TestCase
 
     public function test_ida_y_vuelta_conserva_tipos_y_utf8(): void
     {
-        $id = new ObjectId();
+        $id = new ObjectId;
         $fecha = new UTCDateTime(1700000000000);
         MongoPrueba::base()->selectCollection('muestra')->insertOne([
             '_id' => $id,
@@ -59,8 +59,8 @@ class RespaldoMongoTest extends TestCase
         ]);
         $destino = $this->carpetaTemporal();
 
-        (new RespaldoMongo())->respaldar(MongoPrueba::base(), $destino);
-        $conteos = (new RespaldoMongo())->restaurar($destino, $this->baseRestaurada());
+        (new RespaldoMongo)->respaldar(MongoPrueba::base(), $destino);
+        $conteos = (new RespaldoMongo)->restaurar($destino, $this->baseRestaurada());
 
         $this->assertSame(['muestra' => 1], $conteos);
         $doc = $this->baseRestaurada()->selectCollection('muestra')->findOne([]);
@@ -76,7 +76,7 @@ class RespaldoMongoTest extends TestCase
     {
         MongoPrueba::base()->createCollection('vacia');
 
-        $conteos = (new RespaldoMongo())->respaldar(MongoPrueba::base(), $this->carpetaTemporal());
+        $conteos = (new RespaldoMongo)->respaldar(MongoPrueba::base(), $this->carpetaTemporal());
 
         $this->assertSame(0, $conteos['vacia']);
     }
@@ -86,7 +86,7 @@ class RespaldoMongoTest extends TestCase
         $destino = $this->carpetaTemporal();
 
         try {
-            (new RespaldoMongo())->respaldar(MongoPrueba::base(), $destino);
+            (new RespaldoMongo)->respaldar(MongoPrueba::base(), $destino);
             $this->fail('Debió lanzar RuntimeException');
         } catch (\RuntimeException $e) {
             $this->assertDirectoryDoesNotExist($destino);
@@ -97,12 +97,12 @@ class RespaldoMongoTest extends TestCase
     {
         MongoPrueba::base()->selectCollection('muestra')->insertOne(['a' => 1]);
         $destino = $this->carpetaTemporal();
-        (new RespaldoMongo())->respaldar(MongoPrueba::base(), $destino);
+        (new RespaldoMongo)->respaldar(MongoPrueba::base(), $destino);
         // La base destino ya tiene un documento DIFERENTE (otro _id) en esa colección.
         $this->baseRestaurada()->selectCollection('muestra')->insertOne(['a' => 99]);
 
         try {
-            (new RespaldoMongo())->restaurar($destino, $this->baseRestaurada());
+            (new RespaldoMongo)->restaurar($destino, $this->baseRestaurada());
             $this->fail('Debió lanzar RuntimeException');
         } catch (\RuntimeException $e) {
             $this->assertStringContainsString('muestra', $e->getMessage());

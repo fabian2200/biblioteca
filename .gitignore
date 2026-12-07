@@ -22,3 +22,5 @@ Caracterizacion.zip
 /playwright-report
 /tests/E2E/.sesiones
 /public/build
+/public/tema
+/storage/framework/phpstan

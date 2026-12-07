@@ -11,9 +11,7 @@ use Illuminate\Http\JsonResponse;
 
 class ComentarioPublicacionController extends Controller
 {
-    public function __construct(private ComunidadService $comunidad)
-    {
-    }
+    public function __construct(private ComunidadService $comunidad) {}
 
     public function comentar(ComentarioPostRequest $request, string $id): JsonResponse
     {

@@ -11,9 +11,7 @@ use Illuminate\Http\JsonResponse;
 
 class PerfilController extends Controller
 {
-    public function __construct(private PerfilService $perfil)
-    {
-    }
+    public function __construct(private PerfilService $perfil) {}
 
     public function ver(): JsonResponse
     {

@@ -10,9 +10,7 @@ use Illuminate\Http\JsonResponse;
 
 class NotificacionesController extends Controller
 {
-    public function __construct(private NotificacionesService $notificaciones)
-    {
-    }
+    public function __construct(private NotificacionesService $notificaciones) {}
 
     public function listar(): JsonResponse
     {

@@ -13,9 +13,11 @@ class HtmlSeguro
 {
     private static ?HTMLPurifier $purificador = null;
 
+    private static ?HTMLPurifier $purificadorContenido = null;
+
     public static function texto(mixed $valor): string
     {
-        if (!is_string($valor)) {
+        if (! is_string($valor)) {
             return '';
         }
 
@@ -28,18 +30,50 @@ class HtmlSeguro
 
     public static function enriquecido(mixed $valor): string
     {
-        if (!is_string($valor) || $valor === '') {
+        if (! is_string($valor) || $valor === '') {
             return '';
         }
 
         return trim(self::purificador()->purify($valor));
     }
 
+    /**
+     * HTML del contenido didáctico (editor completo): títulos, listas, tablas, imágenes (incluidas las incrustadas en
+     * base64) y videos por iframe https. Sin scripts, manejadores de eventos ni enlaces javascript:.
+     */
+    public static function contenido(mixed $valor): string
+    {
+        if (! is_string($valor) || $valor === '') {
+            return '';
+        }
+
+        if (self::$purificadorContenido === null) {
+            $carpeta = storage_path('app/purifier');
+            if (! is_dir($carpeta)) {
+                @mkdir($carpeta, 0775, true);
+            }
+
+            $config = HTMLPurifier_Config::createDefault();
+            $config->set('Cache.SerializerPath', $carpeta);
+            $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true, 'data' => true]);
+            $config->set('HTML.SafeIframe', true);
+            $config->set('URI.SafeIframeRegexp', '%^https://%');
+            $config->set('HTML.TargetBlank', true);
+            $config->set('Attr.AllowedFrameTargets', ['_blank']);
+            $config->set('Attr.AllowedRel', ['noopener', 'noreferrer', 'nofollow']);
+            $config->set('AutoFormat.RemoveEmpty', false);
+
+            self::$purificadorContenido = new HTMLPurifier($config);
+        }
+
+        return trim(self::$purificadorContenido->purify($valor));
+    }
+
     private static function purificador(): HTMLPurifier
     {
         if (self::$purificador === null) {
             $carpeta = storage_path('app/purifier');
-            if (!is_dir($carpeta)) {
+            if (! is_dir($carpeta)) {
                 @mkdir($carpeta, 0775, true);
             }
 

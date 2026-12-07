@@ -12,9 +12,7 @@ use Illuminate\Http\Request;
 
 class FavoritosController extends Controller
 {
-    public function __construct(private FavoritosService $favoritos)
-    {
-    }
+    public function __construct(private FavoritosService $favoritos) {}
 
     public function listar(Request $request): JsonResponse
     {

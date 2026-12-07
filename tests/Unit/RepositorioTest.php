@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Mongo\Conexion;
 use App\Repositories\Repositorio;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use MongoDB\BSON\ObjectId;
 use Tests\Concerns\UsaMongoDePrueba;
 use Tests\TestCase;
 
@@ -14,7 +15,8 @@ class RepositorioTest extends TestCase
 
     private function repo(): Repositorio
     {
-        return new class(app(Conexion::class)) extends Repositorio {
+        return new class(app(Conexion::class)) extends Repositorio
+        {
             protected string $coleccion = 'pruebas_repo';
         };
     }
@@ -65,8 +67,8 @@ class RepositorioTest extends TestCase
         }
     }
 
-    public function test_porId_inexistente_devuelve_null(): void
+    public function test_por_id_inexistente_devuelve_null(): void
     {
-        $this->assertNull($this->repo()->porId((string) new \MongoDB\BSON\ObjectId()));
+        $this->assertNull($this->repo()->porId((string) new ObjectId));
     }
 }

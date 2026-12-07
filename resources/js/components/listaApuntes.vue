@@ -162,11 +162,11 @@ export default {
                     filename: item.titulo+'.pdf',
                     image: {
                         type: 'jpeg',
-                        quality: 0.98
+                        quality: 0.92
                     },
                     pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
                     html2canvas: {
-                        scale: 3,
+                        scale: 2, // 3 triplicaba los píxeles sin ganancia visible en A4 (≈190 ppp con 2)
                         letterRendering: true,
                     },
                     jsPDF: {
@@ -178,6 +178,7 @@ export default {
                 .from($elementoParaConvertir)
                 .outputPdf('blob')
                 .then(function(pdfData) {
+                    if (self.pdfUrl) URL.revokeObjectURL(self.pdfUrl);
                     var pdfDataUrl = URL.createObjectURL(pdfData);
                     $('#modalPDF').modal('show');
                     setTimeout(function() {
@@ -187,8 +188,10 @@ export default {
                         self.isLoading = false;
                     }, 500);
                 })
-                .catch(() => {}
-            );
+                .catch(() => {
+                    self.isLoading = false;
+                    toastr.error('No se pudo generar el PDF.');
+                });
         },
         async verificarLogin(){
             var navigate = this.$router;

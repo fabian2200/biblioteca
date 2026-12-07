@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Support\Entrada;
 use MongoDB\BSON\ObjectId;
 use MongoDB\Collection;
+use MongoDB\Operation\FindOneAndUpdate;
 
 /**
  * Índice de búsqueda (`contenido_busqueda`) y documentos de contenido (`cont_documento` para asignaturas,
@@ -110,7 +111,7 @@ class ContenidoRepositorio extends Repositorio
      * Imagen de cada contenido indicado.
      *
      * @param  array<int, mixed>  $ids
-     * @return array<int|string, mixed>  id => imagen
+     * @return array<int|string, mixed> id => imagen
      */
     public function imagenesDe(array $ids): array
     {
@@ -145,7 +146,21 @@ class ContenidoRepositorio extends Repositorio
     {
         $ultimo = $this->col()->findOne([], ['sort' => ['id' => -1], 'projection' => ['id' => 1]]);
 
-        return ((int) ($ultimo->id ?? 0)) + 1;
+        return $this->siguienteNumero('contenido_busqueda.id', (int) ($ultimo->id ?? 0));
+    }
+
+    /**
+     * Número siguiente de un contador atómico (colección `contadores`). Primero se sube el contador hasta el mayor
+     * número ya existente ($max) y luego se incrementa con findOneAndUpdate: dos altas simultáneas nunca reciben el mismo
+     * número, y un número borrado no se reutiliza (favoritos y foros lo referencian).
+     */
+    private function siguienteNumero(string $clave, int $maximoExistente): int
+    {
+        $contadores = $this->conexion->coleccion('contadores');
+        $contadores->updateOne(['_id' => $clave], ['$max' => ['valor' => $maximoExistente]], ['upsert' => true]);
+        $nuevo = $contadores->findOneAndUpdate(['_id' => $clave], ['$inc' => ['valor' => 1]], ['returnDocument' => FindOneAndUpdate::RETURN_DOCUMENT_AFTER]);
+
+        return (int) $nuevo->valor;
     }
 
     public function quitarDelIndice(int $idContenido, string $tipo): void
@@ -179,7 +194,10 @@ class ContenidoRepositorio extends Repositorio
         $id = $col->findOne([], ['sort' => ['id' => -1], 'projection' => ['id' => 1]]);
         $contenido = $col->findOne([], ['sort' => ['contenido' => -1], 'projection' => ['contenido' => 1]]);
 
-        return [((int) ($id->id ?? 0)) + 1, ((int) ($contenido->contenido ?? 0)) + 1];
+        return [
+            $this->siguienteNumero($tipoSubida.'.id', (int) ($id->id ?? 0)),
+            $this->siguienteNumero($tipoSubida.'.contenido', (int) ($contenido->contenido ?? 0)),
+        ];
     }
 
     public function crearDocumento(string $tipoSubida, array $documento, string $idUsuario): void

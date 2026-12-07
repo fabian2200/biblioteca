@@ -29,7 +29,7 @@ class MongoRestaurar extends Command
         }
 
         try {
-            $conteos = (new RespaldoMongo())->restaurar(
+            $conteos = (new RespaldoMongo)->restaurar(
                 $this->argument('carpeta'),
                 (new Client(config('mongo.uri')))->selectDatabase($base)
             );

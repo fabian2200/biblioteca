@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Mongo\Conexion;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -11,7 +12,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton(\App\Mongo\Conexion::class);
+        $this->app->singleton(Conexion::class);
     }
 
     public function boot(): void

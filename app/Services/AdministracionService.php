@@ -14,9 +14,7 @@ use Illuminate\Http\UploadedFile;
 /** Gestión de docentes, estudiantes e información del colegio (administrador). El perfil lo fija el servidor, no el cliente. */
 class AdministracionService
 {
-    public function __construct(private UsuarioRepositorio $usuarios, private ColegioRepositorio $colegio)
-    {
-    }
+    public function __construct(private UsuarioRepositorio $usuarios, private ColegioRepositorio $colegio) {}
 
     /** @return array<int, object> */
     public function listar(string $perfil): array

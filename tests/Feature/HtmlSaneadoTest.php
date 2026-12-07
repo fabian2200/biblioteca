@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use MongoDB\BSON\ObjectId;
 use Tests\Concerns\UsaMongoDePrueba;
 use Tests\Support\MongoPrueba;
 use Tests\TestCase;
@@ -24,5 +23,4 @@ class HtmlSaneadoTest extends TestCase
 
         $this->assertSame('Luis', MongoPrueba::base()->selectCollection('usuarios')->findOne(['correo' => 'luis@prueba.test'])->nombre);
     }
-
 }

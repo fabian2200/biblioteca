@@ -8,9 +8,7 @@ use App\Repositories\UsuarioRepositorio;
 
 class NotificacionesService
 {
-    public function __construct(private NotificacionRepositorio $notificaciones, private UsuarioRepositorio $usuarios)
-    {
-    }
+    public function __construct(private NotificacionRepositorio $notificaciones, private UsuarioRepositorio $usuarios) {}
 
     public function recientes(string $idUsuario): array
     {

@@ -6,15 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ExportarApunteRequest;
 use App\Http\Requests\GuardarApunteRequest;
 use App\Services\ApuntesService;
+use App\Support\Entrada;
+use App\Support\Propiedad;
 use App\Support\SesionActual;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
 class ApuntesController extends Controller
 {
-    public function __construct(private ApuntesService $apuntes)
-    {
-    }
+    public function __construct(private ApuntesService $apuntes) {}
 
     public function listar(): JsonResponse
     {
@@ -25,10 +25,10 @@ class ApuntesController extends Controller
     public function deContenido(string $tipo, string $id): JsonResponse
     {
         if (! in_array($tipo, ['N', 'T'], true)) {
-            \App\Support\Entrada::rechazar('tipo', 'El tipo de contenido debe ser N o T.');
+            Entrada::rechazar('tipo', 'El tipo de contenido debe ser N o T.');
         }
         if (! preg_match('/^[0-9]{1,12}$/', $id)) {
-            \App\Support\Entrada::rechazar('id', 'El identificador del contenido debe ser un número.');
+            Entrada::rechazar('id', 'El identificador del contenido debe ser un número.');
         }
 
         return response()->json($this->apuntes->delContenido(SesionActual::id(), (int) $id, $tipo) ?? ['data' => null]);
@@ -50,14 +50,14 @@ class ApuntesController extends Controller
 
     public function eliminar(string $id): Response
     {
-        $this->apuntes->eliminar(SesionActual::id(), \App\Support\Propiedad::oid($id)->__toString());
+        $this->apuntes->eliminar(SesionActual::id(), Propiedad::oid($id)->__toString());
 
         return response()->noContent();
     }
 
     public function exportarPdf(ExportarApunteRequest $request): JsonResponse
     {
-        $id = \App\Support\Propiedad::oid($request->input('id'))->__toString();
+        $id = Propiedad::oid($request->input('id'))->__toString();
 
         return response()->json($this->apuntes->exportarPdf(SesionActual::id(), $id, (string) $request->input('titulo', '')));
     }

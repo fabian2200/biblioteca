@@ -11,9 +11,7 @@ use Illuminate\Http\JsonResponse;
 
 class SesionController extends Controller
 {
-    public function __construct(private SesionService $sesion)
-    {
-    }
+    public function __construct(private SesionService $sesion) {}
 
     public function iniciar(LoginRequest $request): JsonResponse
     {

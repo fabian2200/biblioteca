@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Support\Contrasena;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\UsaMongoDePrueba;
 use Tests\Support\MongoPrueba;
@@ -84,7 +85,7 @@ class CredencialesOcultasTest extends TestCase
         ])->assertOk();
 
         // Desde la Fase 3 la contraseña nueva se guarda con hash.
-        $this->assertTrue(\App\Support\Contrasena::verificar('Otra-Clave-9', $this->passwordGuardada($docente['_id'])));
-        $this->assertTrue(\App\Support\Contrasena::esHash($this->passwordGuardada($docente['_id'])));
+        $this->assertTrue(Contrasena::verificar('Otra-Clave-9', $this->passwordGuardada($docente['_id'])));
+        $this->assertTrue(Contrasena::esHash($this->passwordGuardada($docente['_id'])));
     }
 }

@@ -14,6 +14,7 @@ class CatalogoTest extends TestCase
     use UsaMongoDePrueba;
 
     private string $publico;
+
     private array $u;
 
     protected function setUp(): void
@@ -68,7 +69,7 @@ class CatalogoTest extends TestCase
     {
         return $this->withSession($this->sesion($rol))->postJson('/api/v1/contenido', $extra + [
             'tipo_subida' => 'asignatura', 'tipo_contenido' => 'normal', 'asignatura' => 'Ciencias', 'grado' => '6',
-            'tema' => 'Tema áéí', 'contenido' => '<p><b>Hola</b> mundo</p><img src="data:image/png;base64,AAA"><script>x</script>',
+            'tema' => 'Tema áéí', 'contenido' => '<p><b>Hola</b> mundo</p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="><script>x</script>',
         ]);
     }
 
@@ -207,13 +208,13 @@ class CatalogoTest extends TestCase
 
         $i = $this->col('contenido_busqueda')->findOne(['id_contenido' => 1]);
         $this->assertSame('N', $i->tipo_contenido);
-        $this->assertSame('data:image/png;base64,AAA', $i->imagen);
+        $this->assertSame('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', $i->imagen);
         $this->assertSame(0, $i->modulo);
         $this->assertStringNotContainsString('<script', $i->contenido_texto);
         $this->assertStringNotContainsString('<img', $i->contenido_texto);
     }
 
-    public function test_un_modulo_va_a_su_coleccion_y_al_indice_como_T(): void
+    public function test_un_modulo_va_a_su_coleccion_y_al_indice_como_t(): void
     {
         $this->normal('administrador', ['tipo_subida' => 'modulo transversal'])->assertCreated();
 
@@ -301,7 +302,7 @@ class CatalogoTest extends TestCase
     {
         $this->normal('docente')->assertCreated();
         $oid = (string) $this->col('cont_documento')->findOne([])->_id;
-        $otro = array_replace($this->sesion('docente'), ['id' => (string) new ObjectId()]);
+        $otro = array_replace($this->sesion('docente'), ['id' => (string) new ObjectId]);
         $datos = ['_method' => 'PUT', 'tipo_subida' => 'asignatura', 'tipo_contenido' => 'normal', 'asignatura' => 'Ciencias', 'grado' => '6', 'tema' => 'Cambiado', 'contenido' => '<p>nuevo</p>'];
 
         $this->assertProblema($this->withSession($otro)->postJson('/api/v1/contenido/'.$oid, $datos), 403);
@@ -357,8 +358,8 @@ class CatalogoTest extends TestCase
         $s = $this->sesion('docente');
 
         $this->assertProblema($this->withSession($s)->deleteJson('/api/v1/contenido/zzz'), 422);
-        $this->assertProblema($this->withSession($s)->deleteJson('/api/v1/contenido/'.new ObjectId()), 404);
-        $this->assertProblema($this->withSession($s)->postJson('/api/v1/contenido/'.new ObjectId(), ['_method' => 'PUT', 'tipo_subida' => 'asignatura', 'tipo_contenido' => 'normal', 'asignatura' => 'C', 'grado' => '6', 'tema' => 'T', 'contenido' => 'x']), 404);
+        $this->assertProblema($this->withSession($s)->deleteJson('/api/v1/contenido/'.new ObjectId), 404);
+        $this->assertProblema($this->withSession($s)->postJson('/api/v1/contenido/'.new ObjectId, ['_method' => 'PUT', 'tipo_subida' => 'asignatura', 'tipo_contenido' => 'normal', 'asignatura' => 'C', 'grado' => '6', 'tema' => 'T', 'contenido' => 'x']), 404);
     }
 
     // ---- Diccionario ----

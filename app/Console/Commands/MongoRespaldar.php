@@ -18,7 +18,7 @@ class MongoRespaldar extends Command
         $destino = $this->option('destino') ?: storage_path('app/respaldos/'.$nombre.'-'.date('Ymd-His'));
 
         try {
-            $conteos = (new RespaldoMongo())->respaldar(
+            $conteos = (new RespaldoMongo)->respaldar(
                 (new Client(config('mongo.uri')))->selectDatabase($nombre),
                 $destino
             );

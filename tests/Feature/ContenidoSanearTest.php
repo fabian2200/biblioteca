@@ -20,10 +20,10 @@ class ContenidoSanearTest extends TestCase
         ]);
         $b->selectCollection('foros')->insertOne([
             'titulo' => 'F', 'descripcion' => '<p>ok</p><script>alert(1)</script>',
-            'comentarios' => [['_id' => new ObjectId(), 'id_usuario' => 'x', 'respuesta' => '<p>a</p><img src=x onerror=alert(2)>'], ['_id' => new ObjectId(), 'id_usuario' => 'y', 'respuesta' => '<p>limpia</p>']],
+            'comentarios' => [['_id' => new ObjectId, 'id_usuario' => 'x', 'respuesta' => '<p>a</p><img src=x onerror=alert(2)>'], ['_id' => new ObjectId, 'id_usuario' => 'y', 'respuesta' => '<p>limpia</p>']],
         ]);
         $b->selectCollection('publicaciones')->insertOne([
-            'detalle' => '<b>hola</b>', 'comentarios' => [['_id' => new ObjectId(), 'comentarioTexto' => '<i>x</i>']],
+            'detalle' => '<b>hola</b>', 'comentarios' => [['_id' => new ObjectId, 'comentarioTexto' => '<i>x</i>']],
         ]);
     }
 

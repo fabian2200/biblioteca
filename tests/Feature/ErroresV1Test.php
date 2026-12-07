@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\ProblemaV1;
 use App\Support\Entrada;
 use App\Support\Propiedad;
 use Illuminate\Support\Facades\Route;
@@ -18,7 +19,7 @@ class ErroresV1Test extends TestCase
     {
         parent::setUp();
 
-        Route::middleware(['web', \App\Http\Middleware\ProblemaV1::class])->prefix('api/v1/__prueba')->group(function () {
+        Route::middleware(['web', ProblemaV1::class])->prefix('api/v1/__prueba')->group(function () {
             Route::get('validacion', fn () => throw ValidationException::withMessages(['correo' => ['Falta el correo.']]));
             Route::get('protegida', fn () => 'ok')->middleware('autenticado');
             Route::get('solo-admin', fn () => 'ok')->middleware('rol:administrador');

@@ -6,12 +6,11 @@ use App\Exceptions\ErrorDeNegocio;
 use App\Repositories\UsuarioRepositorio;
 use App\Support\Contrasena;
 use App\Support\HtmlSeguro;
+use MongoDB\BSON\ObjectId;
 
 class SesionService
 {
-    public function __construct(private UsuarioRepositorio $usuarios)
-    {
-    }
+    public function __construct(private UsuarioRepositorio $usuarios) {}
 
     /** Verifica credenciales y estado de la cuenta; devuelve el usuario. Migra la contraseña antigua a hash. */
     public function autenticar(string $correo, string $clave): object
@@ -53,7 +52,7 @@ class SesionService
             'correo' => $datos['correo'],
             'password' => Contrasena::hacer((string) $datos['password']),
         ];
-        $documento['_id'] = new \MongoDB\BSON\ObjectId($this->usuarios->insertar($documento));
+        $documento['_id'] = new ObjectId($this->usuarios->insertar($documento));
 
         return (object) $documento;
     }

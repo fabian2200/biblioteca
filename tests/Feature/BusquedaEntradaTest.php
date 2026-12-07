@@ -99,5 +99,4 @@ class BusquedaEntradaTest extends TestCase
             $this->buscar('/api/v1/busqueda/total', ['texto' => $texto])->assertOk()->assertJson(['numero_registros' => 0]);
         }
     }
-
 }

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
 use Symfony\Component\Mime\MimeTypes;
 
 /**
@@ -33,7 +34,7 @@ class SubidaSegura
             Entrada::rechazar('multimedia', 'Tipo de archivo no permitido. Permitidos: '.implode(', ', $extensiones).'.');
         }
 
-        $nombre = $nombreFijo ?? (string) \Illuminate\Support\Str::uuid().'.'.$extension;
+        $nombre = $nombreFijo ?? (string) Str::uuid().'.'.$extension;
         $archivo->move(public_path($carpeta), $nombre);
 
         return $nombre;

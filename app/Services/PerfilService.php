@@ -9,9 +9,7 @@ use App\Support\HtmlSeguro;
 
 class PerfilService
 {
-    public function __construct(private UsuarioRepositorio $usuarios)
-    {
-    }
+    public function __construct(private UsuarioRepositorio $usuarios) {}
 
     public function ficha(string $idUsuario): ?object
     {

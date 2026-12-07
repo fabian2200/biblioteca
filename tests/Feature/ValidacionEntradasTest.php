@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use MongoDB\BSON\ObjectId;
 use Tests\Concerns\UsaMongoDePrueba;
 use Tests\Support\MongoPrueba;
 use Tests\TestCase;
@@ -65,5 +64,4 @@ class ValidacionEntradasTest extends TestCase
             'direccion' => 'x', 'identificacion' => 123456, 'telefono' => 3001234567,
         ])->assertCreated()->assertJsonPath('1', 1);
     }
-
 }

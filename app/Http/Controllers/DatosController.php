@@ -1,66 +1,62 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Database\Eloquent\Model;
-use MongoDB\Client;
-use Illuminate\Http\Request;
-use DB;
 
+use DB;
 use HTMLPurifier;
 use HTMLPurifier_Config;
-
-use Illuminate\Support\Str;
 
 require_once 'conexion.php';
 
 class DatosController extends Controller
 {
     protected static $mongoClient;
+
     protected static $mongoDB;
 
     public function __construct()
     {
-        $instanciaConexion = new ClaseConexion();
+        $instanciaConexion = new ClaseConexion;
 
-        if (!isset(self::$mongoClient)) {
+        if (! isset(self::$mongoClient)) {
             self::$mongoClient = $instanciaConexion::$mongoClient;
         }
 
-        if (!isset(self::$mongoDB)) {
+        if (! isset(self::$mongoDB)) {
             self::$mongoDB = $instanciaConexion::$mongoDB;
         }
     }
 
-    public function crearContenidoBusqueda(){
+    public function crearContenidoBusqueda()
+    {
 
         $collection = self::$mongoDB->selectCollection('contenido_busqueda');
 
         /*
-        $datos = DB::connection('mysql')->table('cont_documento') 
+        $datos = DB::connection('mysql')->table('cont_documento')
         ->join('contenido', 'contenido.id', 'cont_documento.contenido')
         ->join('modulos', 'modulos.id', 'contenido.modulo')
         ->join('asignaturas', 'asignaturas.id', 'modulos.asignatura')
         ->select(
-        "cont_documento.*", 
-        "contenido.modulo", 
-        "cont_documento.titulo", 
-        "modulos.grado_modulo", 
+        "cont_documento.*",
+        "contenido.modulo",
+        "cont_documento.titulo",
+        "modulos.grado_modulo",
         "asignaturas.nombre as asignatura"
         )->get();
         */
-        
-        $datos = DB::connection('mysql')->table('cont_documento_modulos') 
-        ->join('contenido_modulo', 'contenido_modulo.id', 'cont_documento_modulos.contenido')
-        ->join('grados_modulos', 'grados_modulos.id', 'contenido_modulo.modulo')
-        ->join('modulos_transversales', 'modulos_transversales.id', 'grados_modulos.modulo')
-        ->select(
-        "cont_documento_modulos.*", 
-        "contenido_modulo.modulo", 
-        "cont_documento_modulos.titulo", 
-        "grados_modulos.grado_modulo", 
-        "modulos_transversales.nombre as asignatura"
-        )->get();
-        
+
+        $datos = DB::connection('mysql')->table('cont_documento_modulos')
+            ->join('contenido_modulo', 'contenido_modulo.id', 'cont_documento_modulos.contenido')
+            ->join('grados_modulos', 'grados_modulos.id', 'contenido_modulo.modulo')
+            ->join('modulos_transversales', 'modulos_transversales.id', 'grados_modulos.modulo')
+            ->select(
+                'cont_documento_modulos.*',
+                'contenido_modulo.modulo',
+                'cont_documento_modulos.titulo',
+                'grados_modulos.grado_modulo',
+                'modulos_transversales.nombre as asignatura'
+            )->get();
 
         $cont = 2016;
         foreach ($datos as $dato) {
@@ -78,7 +74,7 @@ class DatosController extends Controller
                 'titulo' => $dato->titulo,
                 'titulo_sin_tilde' => self::removeAccents($dato->titulo),
                 'grado' => $dato->grado_modulo,
-                'asignatura' => $dato->asignatura
+                'asignatura' => $dato->asignatura,
             ];
 
             $datoData = json_decode(json_encode($datoInport), true);
@@ -88,20 +84,22 @@ class DatosController extends Controller
 
     }
 
-    public function convertirHtmlATexto($html){
-       
+    public function convertirHtmlATexto($html)
+    {
+
         $config = HTMLPurifier_Config::createDefault();
         $config->set('HTML.Allowed', '');
         $purifier = new HTMLPurifier($config);
-        
+
         $texto = $purifier->purify($html);
-        
+
         return $texto;
     }
 
-    function obtenerPrimeraImagen($html){
-        if(strlen($html ?? '') > 0){
-            $dom = new \DOMDocument();
+    public function obtenerPrimeraImagen($html)
+    {
+        if (strlen($html ?? '') > 0) {
+            $dom = new \DOMDocument;
             libxml_use_internal_errors(true);
             $dom->loadHTML($html);
 
@@ -110,23 +108,24 @@ class DatosController extends Controller
             if ($imagenes->length > 0) {
                 $primeraImagen = $imagenes->item(0);
                 $src = $primeraImagen->getAttribute('src');
+
                 return $src;
-            }else{
-                return "";
+            } else {
+                return '';
             }
-        }else{ 
-            return "";
+        } else {
+            return '';
         }
     }
 
     public function migrartablasCont()
     {
         $resultados = DB::table('cont_documento_modulos')
-        ->select('cont_documento_modulos.*')
-        ->get();
-        
+            ->select('cont_documento_modulos.*')
+            ->get();
+
         foreach ($resultados as $resultado) {
-          
+
             $dato = [
                 'id' => $resultado->id,
                 'contenido' => $resultado->contenido,
@@ -141,13 +140,12 @@ class DatosController extends Controller
             $collection->insertOne($dato);
         }
 
-
         $resultados2 = DB::table('cont_documento')
-        ->select('cont_documento.*')
-        ->get();
-        
+            ->select('cont_documento.*')
+            ->get();
+
         foreach ($resultados2 as $resultado) {
-          
+
             $dato2 = [
                 'id' => $resultado->id,
                 'contenido' => $resultado->contenido,
@@ -162,14 +160,13 @@ class DatosController extends Controller
             $collection2->insertOne($dato2);
         }
 
-
-        return response()->json("las tablas han sido copiadas... <3", 200);
+        return response()->json('las tablas han sido copiadas... <3', 200);
     }
 
     public function migrarVideos()
     {
         $collection->deleteMany([
-            'tipo_multimedia' => "video"
+            'tipo_multimedia' => 'video',
         ]);
 
         /*
@@ -181,17 +178,16 @@ class DatosController extends Controller
         ->join('asignaturas as a', 'm.asignatura', '=', 'a.id')
         ->get();
         */
-        
+
         $resultados = DB::table('cont_didactico_modulos as cd')
-        ->select('cd.contenido', 'cd.titulo', 'cd.cont_didactico', 'c.titu_contenido', 'a.nombre', 'm.grado_modulo')
-        ->join('contenido_modulo as c', 'cd.contenido', '=', 'c.id')
-        ->join('grados_modulos as m', 'c.modulo', '=', 'm.id')
-        ->join('modulos_transversales as a', 'm.modulo', '=', 'a.id')
-        ->get();
-        
+            ->select('cd.contenido', 'cd.titulo', 'cd.cont_didactico', 'c.titu_contenido', 'a.nombre', 'm.grado_modulo')
+            ->join('contenido_modulo as c', 'cd.contenido', '=', 'c.id')
+            ->join('grados_modulos as m', 'c.modulo', '=', 'm.id')
+            ->join('modulos_transversales as a', 'm.modulo', '=', 'a.id')
+            ->get();
 
         foreach ($resultados as $resultado) {
-          
+
             $dato = [
                 'tipo_multimedia' => 'video',
                 'tipo_contenido' => 'modulo transversal',
@@ -210,24 +206,23 @@ class DatosController extends Controller
             $collection->insertOne($dato);
         }
 
-        return response()->json("guardado", 200);
+        return response()->json('guardado', 200);
     }
 
     public function migrarMetafactos()
     {
         $collection = self::$mongoDB->selectCollection('multimedia');
-              
+
         $collection->deleteMany([
-            'tipo_multimedia' => "metafacto"
+            'tipo_multimedia' => 'metafacto',
         ]);
 
         $resultados = DB::table('imagenes_moduloe as ime')
-        ->select('ime.id', 'ime.imagen', 'tme.titulo', 'ame.nombre', 'ame.grado')
-        ->join('temas_moduloe as tme', 'tme.id', '=', 'ime.tema')
-        ->join('asignaturas_mode as ame', 'ame.id', '=', 'tme.asignatura')
-        ->where('ime.imagen', '!=', '')
-        ->get();
-
+            ->select('ime.id', 'ime.imagen', 'tme.titulo', 'ame.nombre', 'ame.grado')
+            ->join('temas_moduloe as tme', 'tme.id', '=', 'ime.tema')
+            ->join('asignaturas_mode as ame', 'ame.id', '=', 'tme.asignatura')
+            ->where('ime.imagen', '!=', '')
+            ->get();
 
         foreach ($resultados as $resultado) {
             $dato = [
@@ -244,11 +239,12 @@ class DatosController extends Controller
             $collection->insertOne($dato);
         }
 
-        return response()->json("guardado", 200);
+        return response()->json('guardado', 200);
     }
 
-    function removeAccents($str) {
-        $unwanted = array(
+    public function removeAccents($str)
+    {
+        $unwanted = [
             'á' => 'a',
             'é' => 'e',
             'í' => 'i',
@@ -259,8 +255,8 @@ class DatosController extends Controller
             'Í' => 'I',
             'Ó' => 'O',
             'Ú' => 'U',
-        );
-    
+        ];
+
         return strtr($str, $unwanted);
     }
 }

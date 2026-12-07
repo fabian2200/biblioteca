@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use Illuminate\Support\Facades\Route;
 use Tests\Concerns\UsaMongoDePrueba;
-use Tests\Support\MongoPrueba;
 use Tests\TestCase;
 
 class VerbosSegurosTest extends TestCase

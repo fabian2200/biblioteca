@@ -8,9 +8,7 @@ use Illuminate\Http\JsonResponse;
 
 class DashboardController extends Controller
 {
-    public function __construct(private EstadisticasService $estadisticas)
-    {
-    }
+    public function __construct(private EstadisticasService $estadisticas) {}
 
     public function dashboard(): JsonResponse
     {

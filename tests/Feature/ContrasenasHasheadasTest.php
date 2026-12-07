@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Support\Contrasena;
-use MongoDB\BSON\ObjectId;
 use Tests\Concerns\UsaMongoDePrueba;
 use Tests\Support\MongoPrueba;
 use Tests\TestCase;
@@ -87,5 +86,4 @@ class ContrasenasHasheadasTest extends TestCase
         ])->assertOk();
         $this->assertHash('estudiante@prueba.test', 'Clave-Est-Nueva');
     }
-
 }

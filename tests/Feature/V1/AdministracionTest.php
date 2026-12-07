@@ -15,6 +15,7 @@ class AdministracionTest extends TestCase
     use UsaMongoDePrueba;
 
     private string $publico;
+
     private array $u;
 
     protected function setUp(): void
@@ -150,7 +151,7 @@ class AdministracionTest extends TestCase
 
         $this->assertProblema($this->como('administrador')->putJson("/api/v1/docentes/$admin", $this->docente(['correo' => 'nuevo@prueba.test'])), 404);
         $this->assertProblema($this->como('administrador')->putJson("/api/v1/docentes/$est", $this->docente(['correo' => 'nuevo@prueba.test'])), 404);
-        $this->assertProblema($this->como('administrador')->putJson('/api/v1/estudiantes/'.new ObjectId(), $this->estudiante(['password' => ''])), 404);
+        $this->assertProblema($this->como('administrador')->putJson('/api/v1/estudiantes/'.new ObjectId, $this->estudiante(['password' => ''])), 404);
 
         $this->como('administrador')->putJson("/api/v1/estudiantes/$est", $this->estudiante(['correo' => 'estudiante@prueba.test', 'password' => '', 'tipo_registro' => 'administrador']))->assertOk();
         $this->assertSame('estudiante', $this->usuario('estudiante@prueba.test')->tipo_registro);

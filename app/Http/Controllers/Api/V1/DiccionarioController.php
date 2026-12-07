@@ -10,9 +10,7 @@ use Illuminate\Http\Request;
 
 class DiccionarioController extends Controller
 {
-    public function __construct(private DiccionarioService $diccionario)
-    {
-    }
+    public function __construct(private DiccionarioService $diccionario) {}
 
     public function palabra(Request $request): JsonResponse
     {

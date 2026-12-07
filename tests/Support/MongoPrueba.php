@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use MongoDB\BSON\ObjectId;
 use MongoDB\Client;
 use MongoDB\Database;
 
@@ -34,7 +35,7 @@ class MongoPrueba
     }
 
     /**
-     * @return array<string, array{_id: \MongoDB\BSON\ObjectId, correo: string, password: string, tipo_registro: string}>
+     * @return array<string, array{_id: ObjectId, correo: string, password: string, tipo_registro: string}>
      */
     public static function sembrarUsuarios(): array
     {

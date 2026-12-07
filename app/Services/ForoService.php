@@ -7,6 +7,7 @@ use App\Repositories\ForoRepositorio;
 use App\Repositories\NotificacionRepositorio;
 use App\Repositories\RespuestaRepositorio;
 use App\Repositories\UsuarioRepositorio;
+use App\Services\Concerns\MemorizaAutores;
 use App\Support\Actor;
 use App\Support\Cronologia;
 use App\Support\HtmlSeguro;
@@ -20,13 +21,14 @@ use MongoDB\BSON\ObjectId;
  */
 class ForoService
 {
+    use MemorizaAutores;
+
     public function __construct(
         private ForoRepositorio $foros,
         private RespuestaRepositorio $respuestas,
         private NotificacionRepositorio $notificaciones,
         private UsuarioRepositorio $usuarios
-    ) {
-    }
+    ) {}
 
     // ---- Autorización ----
 
@@ -67,7 +69,7 @@ class ForoService
         if ($tipo === 'estudiante') {
             $lista = Cronologia::masRecientesPrimero($this->foros->deEstudiante($actor->id));
             foreach ($lista as $foro) {
-                $foro->profesor = $this->usuarios->publico($foro->id_profesor);
+                $foro->profesor = $this->autor($foro->id_profesor);
             }
 
             return $lista;
@@ -75,9 +77,9 @@ class ForoService
 
         $lista = Cronologia::masRecientesPrimero($this->foros->deProfesor($actor->id));
         foreach ($lista as $foro) {
-            $foro->profesor = $this->usuarios->publico($foro->id_profesor);
+            $foro->profesor = $this->autor($foro->id_profesor);
             $foro->lista_estudiantes = array_values(array_filter(array_map(
-                fn ($id) => $this->usuarios->publico($id),
+                fn ($id) => $this->autor($id),
                 iterator_to_array($foro->estudiantes ?? [])
             )));
         }
@@ -116,7 +118,7 @@ class ForoService
         $foro = $this->cargar($id);
         $this->exigirParticipante($foro, $actor);
 
-        $foro->profesor = $this->usuarios->publico($foro->id_profesor);
+        $foro->profesor = $this->autor($foro->id_profesor);
         $foro->comentarios = $this->comentariosCompletos($foro);
         $foro->contenido_html = $this->foros->contenidoDeRuta($foro->ruta ?? null);
 
@@ -137,10 +139,10 @@ class ForoService
         $comentarios = iterator_to_array($foro->comentarios ?? []);
 
         foreach ($comentarios as $comentario) {
-            $comentario->usuario = $this->usuarios->publico($comentario->id_usuario);
+            $comentario->usuario = $this->autor($comentario->id_usuario);
             $respuestas = Cronologia::masRecientesPrimero($this->respuestas->deComentario($comentario->_id));
             foreach ($respuestas as $respuesta) {
-                $respuesta->usuario = $this->usuarios->publico($respuesta->id_usuario);
+                $respuesta->usuario = $this->autor($respuesta->id_usuario);
             }
             $comentario->respuestas = $respuestas;
         }
@@ -202,6 +204,7 @@ class ForoService
             $nombre = e((string) $estudiante['nombre']);
             if (in_array($estudiante['id'], $inscritos, true)) {
                 $informe .= "<p><i class='fas fa-times'></i> El estudiante: {$nombre} esta registrado en este foro </p>";
+
                 continue;
             }
 
@@ -222,7 +225,7 @@ class ForoService
         $this->exigirParticipante($foro, $actor);
 
         $this->foros->agregarComentario($idForo, [
-            '_id' => new ObjectId(),
+            '_id' => new ObjectId,
             'id_usuario' => new ObjectId($actor->id),
             'respuesta' => HtmlSeguro::enriquecido($html),
             'likes' => 0,

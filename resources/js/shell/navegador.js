@@ -1,4 +1,6 @@
-// El sitio está probado en Chrome: en otro navegador se muestra un aviso con fondo animado (tsParticles viene del layout).
+import { cargarScript } from '../utils/cargarScript';
+
+// El sitio está probado en Chrome: en otro navegador se muestra un aviso con fondo animado (tsParticles se carga bajo demanda).
 const PARTICULAS = {
     fpsLimit: 60,
     particles: {
@@ -21,8 +23,13 @@ export function esChrome(ua = navigator.userAgent) {
     return m[1] === 'Chrome';
 }
 
-export function avisarSiNoEsChrome() {
+export async function avisarSiNoEsChrome() {
     if (esChrome()) return;
     document.getElementById('errorNavegador').style.display = 'block';
-    if (window.tsParticles) window.tsParticles.load('tsparticles', PARTICULAS);
+    try {
+        await cargarScript('/js/tsparticles.bundle.min.js'); // solo se descarga en navegadores no Chrome
+        window.tsParticles.load('tsparticles', PARTICULAS);
+    } catch (error) {
+        // el fondo animado es decorativo
+    }
 }

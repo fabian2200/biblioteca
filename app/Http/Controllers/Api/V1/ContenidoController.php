@@ -11,9 +11,7 @@ use Illuminate\Http\JsonResponse;
 /** Contenido que registran docentes y administradores. */
 class ContenidoController extends Controller
 {
-    public function __construct(private ContenidoService $contenido)
-    {
-    }
+    public function __construct(private ContenidoService $contenido) {}
 
     public function listar(): JsonResponse
     {

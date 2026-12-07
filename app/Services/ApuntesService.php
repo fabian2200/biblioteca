@@ -5,17 +5,14 @@ namespace App\Services;
 use App\Exceptions\ErrorDeNegocio;
 use App\Repositories\ApunteRepositorio;
 use App\Support\HtmlSeguro;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Session;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\File;
 
 class ApuntesService
 {
     public const LIMITE = 10;
 
-    public function __construct(private ApunteRepositorio $apuntes)
-    {
-    }
+    public function __construct(private ApunteRepositorio $apuntes) {}
 
     public function listar(string $idUsuario): array
     {

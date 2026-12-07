@@ -13,9 +13,7 @@ use Illuminate\Http\Response;
 
 class ComentarioForoController extends Controller
 {
-    public function __construct(private ForoService $foros)
-    {
-    }
+    public function __construct(private ForoService $foros) {}
 
     public function listar(string $id): JsonResponse
     {

@@ -15,12 +15,19 @@ class ForosTest extends TestCase
     private const XSS = '<img src=x onerror=alert(1)>';
 
     private array $a;        // estudiante participante
+
     private array $b;        // estudiante ajeno al foro
+
     private array $d;        // docente dueño del foro
+
     private array $d2;       // otro docente
+
     private array $admin;
+
     private ObjectId $foro;
+
     private ObjectId $com;
+
     private ObjectId $res;
 
     protected function setUp(): void
@@ -28,8 +35,8 @@ class ForosTest extends TestCase
         parent::setUp();
         $u = MongoPrueba::sembrarUsuarios();
         $usuarios = MongoPrueba::base()->selectCollection('usuarios');
-        $otroEst = ['_id' => new ObjectId(), 'nombre' => 'Otro', 'correo' => 'otro@prueba.test', 'tipo_registro' => 'estudiante', 'grado' => '6', 'grupo' => 'A', 'jornada' => 'Mañana', 'password' => 'x'];
-        $otroDoc = ['_id' => new ObjectId(), 'nombre' => 'Otro docente', 'correo' => 'otrodoc@prueba.test', 'tipo_registro' => 'docente'];
+        $otroEst = ['_id' => new ObjectId, 'nombre' => 'Otro', 'correo' => 'otro@prueba.test', 'tipo_registro' => 'estudiante', 'grado' => '6', 'grupo' => 'A', 'jornada' => 'Mañana', 'password' => 'x'];
+        $otroDoc = ['_id' => new ObjectId, 'nombre' => 'Otro docente', 'correo' => 'otrodoc@prueba.test', 'tipo_registro' => 'docente'];
         $usuarios->insertMany([$otroEst, $otroDoc]);
 
         $this->a = MongoPrueba::sesion($u['estudiante'], 'estudiante');
@@ -38,9 +45,9 @@ class ForosTest extends TestCase
         $this->b = MongoPrueba::sesion($otroEst, 'estudiante');
         $this->d2 = MongoPrueba::sesion($otroDoc, 'docente');
 
-        $this->foro = new ObjectId();
-        $this->com = new ObjectId();
-        $this->res = new ObjectId();
+        $this->foro = new ObjectId;
+        $this->com = new ObjectId;
+        $this->res = new ObjectId;
         $base = MongoPrueba::base();
         $base->selectCollection('foros')->insertOne([
             '_id' => $this->foro, 'id_profesor' => $this->d['id'], 'estudiantes' => [$this->a['id']],
@@ -133,12 +140,12 @@ class ForosTest extends TestCase
     {
         $this->assertProblema($this->withSession($this->a)->getJson('/api/v1/foros/zzz'), 422);
         $this->assertProblema($this->withSession($this->d)->patchJson('/api/v1/foros/zzz/estado', ['estado_actual' => 'Abierto']), 422);
-        $this->assertProblema($this->withSession($this->a)->getJson('/api/v1/foros/'.new ObjectId()), 404);
+        $this->assertProblema($this->withSession($this->a)->getJson('/api/v1/foros/'.new ObjectId), 404);
         $this->assertProblema($this->withSession($this->a)->postJson('/api/v1/comentarios/zzz/respuestas', ['respuesta' => 'x']), 422);
-        $this->assertProblema($this->withSession($this->a)->postJson('/api/v1/comentarios/'.new ObjectId().'/respuestas', ['respuesta' => 'x']), 404);
+        $this->assertProblema($this->withSession($this->a)->postJson('/api/v1/comentarios/'.new ObjectId.'/respuestas', ['respuesta' => 'x']), 404);
         $this->assertProblema($this->withSession($this->a)->deleteJson('/api/v1/respuestas/zzz'), 422);
         $this->assertProblema($this->withSession($this->a)->deleteJson("/api/v1/foros/{$this->foro}/comentarios/zzz"), 422);
-        $this->assertProblema($this->withSession($this->a)->deleteJson("/api/v1/foros/{$this->foro}/comentarios/".new ObjectId()), 404);
+        $this->assertProblema($this->withSession($this->a)->deleteJson("/api/v1/foros/{$this->foro}/comentarios/".new ObjectId), 404);
     }
 
     // ---- Crear, responder, sanear ----

@@ -2,16 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Intervention\Image\ImageManagerStatic as Image;
-use Illuminate\Http\Request;
 use DB;
-use Illuminate\Database\Eloquent\Model;
-use HTMLPurifier;
-use HTMLPurifier_Config;
 use DOMDocument;
-
-use MongoDB\Client;
-use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Intervention\Image\ImageManagerStatic as Image;
 
 class ImagenController extends Controller
 {
@@ -29,58 +23,57 @@ class ImagenController extends Controller
             ->update(['cont_documento' => $valor_nuevo]);
         }
         */
-        
 
         $resultados = DB::connection('mysql')->table('cont_documento_modulos')
-        ->select("cont_documento_modulos.*")
-        ->get();
+            ->select('cont_documento_modulos.*')
+            ->get();
 
         foreach ($resultados as $resultado) {
             $valor_nuevo = self::reducirImagenesBase64($resultado->cont_documento);
             DB::connection('mysql')->table('cont_documento_modulos')
-            ->where('cont_documento_modulos.id', '=', $resultado->id)
-            ->update(['cont_documento' => $valor_nuevo]);
+                ->where('cont_documento_modulos.id', '=', $resultado->id)
+                ->update(['cont_documento' => $valor_nuevo]);
         }
-        
 
-        return response()->json("guardado_ok", 200);
+        return response()->json('guardado_ok', 200);
     }
 
-    function reducirImagenesBase64($html) {
-        if(strlen($html ?? '') > 0){
+    public function reducirImagenesBase64($html)
+    {
+        if (strlen($html ?? '') > 0) {
 
-            $dom = new \DOMDocument();
+            $dom = new DOMDocument;
             libxml_use_internal_errors(true);
-            $dom->loadHTML('<meta http-equiv="Content-Type" content="text/html; charset=utf-8">'. $html);
+            $dom->loadHTML('<meta http-equiv="Content-Type" content="text/html; charset=utf-8">'.$html);
 
             $images = $dom->getElementsByTagName('img');
-            if(count($images) > 0){
+            if (count($images) > 0) {
                 foreach ($images as $image) {
                     $data = $image->getAttribute('src');
                     $base64 = explode(',', $data);
-    
-                    if(count($base64) > 1){
-                    $encodedImage = $base64[1];
+
+                    if (count($base64) > 1) {
+                        $encodedImage = $base64[1];
                         $decodedImage = base64_decode($encodedImage);
                         $resizedImage = Image::make($decodedImage)->resize(630, null, function ($constraint) {
                             $constraint->aspectRatio();
                             $constraint->upsize();
                         });
-    
-                        $newBase64 = 'data:image/' . $resizedImage->mime . ';base64,' . base64_encode($resizedImage->encode());
-    
-                        $image->setAttribute('src', $newBase64);  
+
+                        $newBase64 = 'data:image/'.$resizedImage->mime.';base64,'.base64_encode($resizedImage->encode());
+
+                        $image->setAttribute('src', $newBase64);
                     }
-                
+
                 }
 
                 $cleanHTML = $dom->saveHTML();
 
                 return $cleanHTML;
-            }else{
+            } else {
                 return $html;
             }
-        }else {
+        } else {
             return $html;
         }
     }

@@ -11,9 +11,7 @@ use Illuminate\Http\Request;
 
 class RecomendacionesController extends Controller
 {
-    public function __construct(private RecomendacionesService $recomendaciones)
-    {
-    }
+    public function __construct(private RecomendacionesService $recomendaciones) {}
 
     /** Las que envió el docente (o administrador), con sus alumnos. */
     public function enviadas(Request $request): JsonResponse

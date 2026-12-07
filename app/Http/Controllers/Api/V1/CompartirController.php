@@ -12,9 +12,7 @@ use Illuminate\Http\Request;
 
 class CompartirController extends Controller
 {
-    public function __construct(private CompartirService $compartir)
-    {
-    }
+    public function __construct(private CompartirService $compartir) {}
 
     /** Estudiantes de un grado, grupo y jornada a quienes recomendar contenido o invitar a un foro. */
     public function estudiantes(Request $request): JsonResponse

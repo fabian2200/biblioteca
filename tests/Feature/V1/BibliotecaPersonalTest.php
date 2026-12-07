@@ -13,18 +13,24 @@ class BibliotecaPersonalTest extends TestCase
     use UsaMongoDePrueba;
 
     private array $a;       // estudiante dueño
+
     private array $b;       // otro estudiante
+
     private array $docente;
+
     private array $admin;
+
     private array $uA;
+
     private array $uB;
+
     private array $uDocente;
 
     protected function setUp(): void
     {
         parent::setUp();
         $u = MongoPrueba::sembrarUsuarios();
-        $otro = ['_id' => new ObjectId(), 'nombre' => 'Otro', 'correo' => 'otro@prueba.test', 'tipo_registro' => 'estudiante'];
+        $otro = ['_id' => new ObjectId, 'nombre' => 'Otro', 'correo' => 'otro@prueba.test', 'tipo_registro' => 'estudiante'];
         MongoPrueba::base()->selectCollection('usuarios')->insertOne($otro);
 
         $this->uA = $u['estudiante'];
@@ -53,9 +59,9 @@ class BibliotecaPersonalTest extends TestCase
     {
         foreach ([
             ['GET', '/api/v1/favoritos'], ['POST', '/api/v1/favoritos'], ['GET', '/api/v1/favoritos/1'], ['DELETE', '/api/v1/favoritos/1'],
-            ['DELETE', '/api/v1/favoritos'], ['GET', '/api/v1/apuntes'], ['POST', '/api/v1/apuntes'], ['DELETE', '/api/v1/apuntes/'.new ObjectId()],
+            ['DELETE', '/api/v1/favoritos'], ['GET', '/api/v1/apuntes'], ['POST', '/api/v1/apuntes'], ['DELETE', '/api/v1/apuntes/'.new ObjectId],
             ['POST', '/api/v1/apuntes/pdf'], ['GET', '/api/v1/historial'], ['DELETE', '/api/v1/historial'], ['DELETE', '/api/v1/historial/busquedas'],
-            ['GET', '/api/v1/notificaciones'], ['POST', '/api/v1/notificaciones/'.new ObjectId().'/leida'],
+            ['GET', '/api/v1/notificaciones'], ['POST', '/api/v1/notificaciones/'.new ObjectId.'/leida'],
             ['GET', '/api/v1/recomendaciones/recibidas'], ['GET', '/api/v1/recomendaciones/enviadas'],
         ] as [$verbo, $ruta]) {
             $this->assertProblema($this->json($verbo, $ruta), 401);
@@ -188,7 +194,7 @@ class BibliotecaPersonalTest extends TestCase
 
     public function test_apuntes_solo_los_borra_su_dueno(): void
     {
-        $id = new ObjectId();
+        $id = new ObjectId;
         $this->col('apuntes')->insertOne(['_id' => $id, 'id_usuario' => $this->a['id'], 'id_contenido' => 1, 'tipo_contenido' => 'N', 'titulo' => 't']);
 
         $this->withSession($this->a)->getJson('/api/v1/apuntes/'.$id)->assertStatus(405);   // GET nunca borra
@@ -200,23 +206,23 @@ class BibliotecaPersonalTest extends TestCase
         $this->assertNull($this->col('apuntes')->findOne(['_id' => $id]));
 
         $this->assertProblema($this->withSession($this->a)->deleteJson('/api/v1/apuntes/zzz'), 422);
-        $this->assertProblema($this->withSession($this->a)->deleteJson('/api/v1/apuntes/'.new ObjectId()), 404);
+        $this->assertProblema($this->withSession($this->a)->deleteJson('/api/v1/apuntes/'.new ObjectId), 404);
     }
 
     public function test_exportar_pdf_de_apunte_ajeno_o_inexistente_se_rechaza(): void
     {
-        $id = new ObjectId();
+        $id = new ObjectId;
         $this->col('apuntes')->insertOne(['_id' => $id, 'id_usuario' => $this->a['id'], 'id_contenido' => 1, 'tipo_contenido' => 'N', 'titulo' => 't', 'data' => '<p>x</p>']);
 
         $this->assertProblema($this->withSession($this->b)->postJson('/api/v1/apuntes/pdf', ['id' => (string) $id, 'titulo' => 't']), 403);
-        $this->assertProblema($this->withSession($this->a)->postJson('/api/v1/apuntes/pdf', ['id' => (string) new ObjectId(), 'titulo' => 't']), 404);
+        $this->assertProblema($this->withSession($this->a)->postJson('/api/v1/apuntes/pdf', ['id' => (string) new ObjectId, 'titulo' => 't']), 404);
         $this->assertProblema($this->withSession($this->a)->postJson('/api/v1/apuntes/pdf', ['id' => 'zzz', 'titulo' => 't']), 422);
         $this->assertProblema($this->withSession($this->a)->postJson('/api/v1/apuntes/pdf', ['titulo' => 't']), 422);
     }
 
     public function test_exportar_pdf_propio_devuelve_el_nombre_del_archivo(): void
     {
-        $id = new ObjectId();
+        $id = new ObjectId;
         $this->col('apuntes')->insertOne(['_id' => $id, 'id_usuario' => $this->a['id'], 'id_contenido' => 1, 'tipo_contenido' => 'N', 'titulo' => 't', 'data' => '<p>x</p>']);
 
         $r = $this->withSession($this->a)->postJson('/api/v1/apuntes/pdf', ['id' => (string) $id, 'titulo' => 'Mi PDF'])->assertOk();
@@ -328,7 +334,7 @@ class BibliotecaPersonalTest extends TestCase
         $this->assertSame('abierto', $this->col('notificaciones')->findOne(['_id' => $id])->estado);
 
         $this->assertProblema($this->withSession($this->a)->postJson('/api/v1/notificaciones/zzz/leida'), 422);
-        $this->assertProblema($this->withSession($this->a)->postJson('/api/v1/notificaciones/'.new ObjectId().'/leida'), 404);
+        $this->assertProblema($this->withSession($this->a)->postJson('/api/v1/notificaciones/'.new ObjectId.'/leida'), 404);
     }
 
     // ---- Recomendaciones ----

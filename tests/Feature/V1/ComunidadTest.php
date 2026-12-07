@@ -16,11 +16,17 @@ class ComunidadTest extends TestCase
     private const XSS = '<img src=x onerror=alert(1)>';
 
     private array $a;      // autora (estudiante)
+
     private array $b;      // otro usuario (docente)
+
     private array $admin;
+
     private ObjectId $pub;
+
     private ObjectId $com;
+
     private ObjectId $res;
+
     private string $publico;
 
     protected function setUp(): void
@@ -35,9 +41,9 @@ class ComunidadTest extends TestCase
         $this->b = MongoPrueba::sesion($u['docente'], 'docente');
         $this->admin = MongoPrueba::sesion($u['administrador'], 'administrador');
 
-        $this->pub = new ObjectId();
-        $this->com = new ObjectId();
-        $this->res = new ObjectId();
+        $this->pub = new ObjectId;
+        $this->com = new ObjectId;
+        $this->res = new ObjectId;
         $base = MongoPrueba::base();
         $base->selectCollection('publicaciones')->insertOne([
             '_id' => $this->pub, 'id_usuario' => $this->a['id'], 'detalle' => 'original', 'imagen' => '', 'likes' => [],
@@ -160,7 +166,7 @@ class ComunidadTest extends TestCase
     {
         $this->withSession($this->a)->getJson('/api/v1/publicaciones/'.$this->pub)->assertOk()->assertJsonPath('detalle', 'original');
         $this->assertProblema($this->withSession($this->a)->getJson('/api/v1/publicaciones/zzz'), 422);
-        $this->assertProblema($this->withSession($this->a)->getJson('/api/v1/publicaciones/'.new ObjectId()), 404);
+        $this->assertProblema($this->withSession($this->a)->getJson('/api/v1/publicaciones/'.new ObjectId), 404);
     }
 
     public function test_los_miembros_mas_activos_solo_exponen_datos_publicos(): void
@@ -245,7 +251,7 @@ class ComunidadTest extends TestCase
     public function test_ids_mal_formados_dan_422_e_inexistentes_404(): void
     {
         $p = (string) $this->pub;
-        $nuevo = (string) new ObjectId();
+        $nuevo = (string) new ObjectId;
 
         foreach ([
             ['DELETE', '/api/v1/publicaciones/zzz'], ['PUT', '/api/v1/publicaciones/zzz', ['detalle' => 'x']], ['POST', '/api/v1/publicaciones/zzz/me-gusta'],
@@ -328,7 +334,7 @@ class ComunidadTest extends TestCase
 
     public function test_publicacion_sin_fecha_o_con_autor_inexistente_no_da_500(): void
     {
-        MongoPrueba::base()->selectCollection('publicaciones')->insertOne(['id_usuario' => 'x.y(', 'detalle' => 'rara', 'likes' => ['zzz'], 'comentarios' => [['_id' => new ObjectId(), 'id_usuario' => 'zz', 'comentarioTexto' => 'c']]]);
+        MongoPrueba::base()->selectCollection('publicaciones')->insertOne(['id_usuario' => 'x.y(', 'detalle' => 'rara', 'likes' => ['zzz'], 'comentarios' => [['_id' => new ObjectId, 'id_usuario' => 'zz', 'comentarioTexto' => 'c']]]);
 
         $this->withSession($this->a)->getJson('/api/v1/publicaciones')->assertOk();
     }

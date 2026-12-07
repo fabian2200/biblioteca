@@ -16,7 +16,7 @@ class ConfiguracionMongoTest extends TestCase
 
     public function test_la_conexion_usa_la_configuracion(): void
     {
-        new ClaseConexion();
+        new ClaseConexion;
 
         $this->assertSame(config('mongo.database'), ClaseConexion::$mongoDB->getDatabaseName());
     }

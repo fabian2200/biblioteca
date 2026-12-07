@@ -15,9 +15,7 @@ use Illuminate\Http\Request;
 
 class ForoController extends Controller
 {
-    public function __construct(private ForoService $foros)
-    {
-    }
+    public function __construct(private ForoService $foros) {}
 
     public function listar(Request $request): JsonResponse
     {

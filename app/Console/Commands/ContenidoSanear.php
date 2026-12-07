@@ -19,6 +19,8 @@ class ContenidoSanear extends Command
         'publicaciones' => ['detalle' => 'texto', 'comentarios' => ['comentarioTexto' => 'texto']],
         'respuestas_comentarios' => ['respuesta' => 'enriquecido'],
         'respuesta_comentario_post' => ['comentarioTexto' => 'texto'],
+        'cont_documento' => ['cont_documento' => 'contenido'],
+        'cont_documento_modulos' => ['cont_documento' => 'contenido'],
     ];
 
     public function handle(): int
@@ -83,6 +85,7 @@ class ContenidoSanear extends Command
                         }
                     }
                 }
+
                 continue;
             }
 
@@ -102,7 +105,11 @@ class ContenidoSanear extends Command
             return null;
         }
 
-        $limpio = $modo === 'texto' ? HtmlSeguro::texto($valor) : HtmlSeguro::enriquecido($valor);
+        $limpio = match ($modo) {
+            'texto' => HtmlSeguro::texto($valor),
+            'contenido' => HtmlSeguro::contenido($valor),
+            default => HtmlSeguro::enriquecido($valor),
+        };
 
         return $limpio !== $valor ? $limpio : null;
     }

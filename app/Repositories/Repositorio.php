@@ -13,9 +13,7 @@ abstract class Repositorio
     /** Nombre de la colección de MongoDB. */
     protected string $coleccion;
 
-    public function __construct(protected Conexion $conexion)
-    {
-    }
+    public function __construct(protected Conexion $conexion) {}
 
     protected function col(): Collection
     {
@@ -49,6 +47,14 @@ abstract class Repositorio
     public function buscar(array $filtro = [], array $opciones = []): array
     {
         return $this->col()->find($filtro, $opciones)->toArray();
+    }
+
+    /** Borra los documentos cuya `ruta` es esta (con o sin «/» inicial: se guardó de las dos formas). */
+    public function borrarPorRuta(string $ruta): int
+    {
+        $ruta = ltrim($ruta, '/');
+
+        return $this->col()->deleteMany(['ruta' => ['$in' => [$ruta, '/'.$ruta]]])->getDeletedCount();
     }
 
     /** @return string el _id insertado */

@@ -1,44 +1,40 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Database\Eloquent\Model;
-use MongoDB\Client;
-use Illuminate\Http\Request;
+
 use DB;
-
-use HTMLPurifier;
-use HTMLPurifier_Config;
-
-use Illuminate\Support\Str;
-
-use Smalot\PdfParser\Parser;
-
 use GuzzleHttp\Client as HttpClient;
+use Illuminate\Http\Request;
+use MongoDB\BSON\ObjectID;
+use MongoDB\BSON\Regex;
 
 require_once 'conexion.php';
 
-class DiccionarioController extends Controller{
-
+class DiccionarioController extends Controller
+{
     protected static $mongoClient;
+
     protected static $mongoDB;
 
-    public function __construct() {
-        $instanciaConexion = new ClaseConexion();
+    public function __construct()
+    {
+        $instanciaConexion = new ClaseConexion;
 
-        if (!isset(self::$mongoClient)) {
+        if (! isset(self::$mongoClient)) {
             self::$mongoClient = $instanciaConexion::$mongoClient;
         }
 
-        if (!isset(self::$mongoDB)) {
+        if (! isset(self::$mongoDB)) {
             self::$mongoDB = $instanciaConexion::$mongoDB;
         }
     }
 
-    public function palabras_tilde(Request $request) {
+    public function palabras_tilde(Request $request)
+    {
         $collection = self::$mongoDB->selectCollection('palabras');
-      
+
         $resultado = $collection->find([
-            'palabra' => ['$regex' => '[áéíóúÁÉÍÓÚ]']
+            'palabra' => ['$regex' => '[áéíóúÁÉÍÓÚ]'],
         ])->toArray();
 
         $collection2 = self::$mongoDB->selectCollection('palabras_tilde');
@@ -52,18 +48,20 @@ class DiccionarioController extends Controller{
                 if ($wordCount == 0) {
                     $elemento_ingresar = [
                         'palabra' => $line,
-                        'sin_tilde' =>  self::removeAccents($line),
+                        'sin_tilde' => self::removeAccents($line),
                     ];
                     $collection2->insertOne($elemento_ingresar);
                     $palabras_agregadas++;
                 }
             }
         }
+
         return 'se agregaron: '.$palabras_agregadas;
     }
 
-    function removeAccents($str) {
-        $unwanted = array(
+    public function removeAccents($str)
+    {
+        $unwanted = [
             'á' => 'a',
             'é' => 'e',
             'í' => 'i',
@@ -74,81 +72,83 @@ class DiccionarioController extends Controller{
             'Í' => 'I',
             'Ó' => 'O',
             'Ú' => 'U',
-        );
-    
+        ];
+
         return strtr($str, $unwanted);
     }
 
-    public function leerDiccionario(Request $request) {
+    public function leerDiccionario(Request $request)
+    {
         $collection = self::$mongoDB->selectCollection('diccionario');
 
         $rutaPdf = public_path('diccionario-1.txt');
         $contenido = file_get_contents($rutaPdf);
-        $parrafos = explode("->", $contenido);
+        $parrafos = explode('->', $contenido);
 
         $palabras_agregadas = 0;
 
         foreach ($parrafos as $parrafo) {
             $tamanio = explode('.', $parrafo);
-            if(count($tamanio) >= 2){
-                $parrafo_limpio = str_replace("\n", " ", $parrafo);
+            if (count($tamanio) >= 2) {
+                $parrafo_limpio = str_replace("\n", ' ', $parrafo);
                 $palabra = explode('.', $parrafo_limpio, 2);
 
                 $elemento_ingresar = [
                     'palabra' => $palabra[0],
                     'significado' => $palabra[1],
                 ];
-    
+
                 $collection->insertOne($elemento_ingresar);
                 $palabras_agregadas++;
             }
         }
-       
+
         return 'se agregaron: '.$palabras_agregadas;
     }
 
-    public function limpiar_palabras(Request $request) {
+    public function limpiar_palabras(Request $request)
+    {
         $collection_diccionario = self::$mongoDB->selectCollection('diccionario');
-      
 
-        $expresionRegular = new \MongoDB\BSON\Regex(" o ");
+        $expresionRegular = new Regex(' o ');
         $valoresUnicos = $collection_diccionario->find(
             ['palabra' => $expresionRegular],
         )->toArray();
 
-        $caracteresEspeciales = array(',');
+        $caracteresEspeciales = [','];
         foreach ($valoresUnicos as &$documento) {
-            //$documento->palabra = str_replace($caracteresEspeciales, '', $documento->palabra);
-            $palabra_corregida = explode(" o ", $documento->palabra)[0];
+            // $documento->palabra = str_replace($caracteresEspeciales, '', $documento->palabra);
+            $palabra_corregida = explode(' o ', $documento->palabra)[0];
             $collection_diccionario->updateOne(
-                ['_id' => new \MongoDB\BSON\ObjectID($documento->_id)], 
-                [            
+                ['_id' => new ObjectID($documento->_id)],
+                [
                     '$set' => [
                         'palabra' => $palabra_corregida,
-                    ]
+                    ],
                 ]
             );
         }
     }
 
-    public function insertarPalabras(){
+    public function insertarPalabras()
+    {
         $collection_diccionario = self::$mongoDB->selectCollection('diccionario');
         $collection = self::$mongoDB->selectCollection('palabras');
 
-        $palabras = "";
+        $palabras = '';
 
         $palabras = json_decode($palabras, true);
 
-        foreach ($palabras as $key) {  
+        foreach ($palabras as $key) {
             $elemento_ingresar = [
-                'palabra' =>  mb_strtolower($key["es_name"], 'UTF-8')
+                'palabra' => mb_strtolower($key['es_name'], 'UTF-8'),
             ];
             $collection->insertOne($elemento_ingresar);
         }
     }
 
-    
-    public function insertarImagenes(){
+    public function insertarImagenes()
+    {
 
         $collection_diccionario = self::$mongoDB->selectCollection('diccionario');
 
@@ -169,29 +169,28 @@ class DiccionarioController extends Controller{
                 'headers' => ['User-Agent' => 'Mozilla/5.0'],
             ]);
 
-            $htmlContent = (string) $client->get('https://www.google.com/search?q=' . urlencode((string) $query) . '&tbm=isch&tbs=isz:ex,iszw:400,iszh:400')->getBody();
-          
-            $dom = new \DOMDocument();
+            $htmlContent = (string) $client->get('https://www.google.com/search?q='.urlencode((string) $query).'&tbm=isch&tbs=isz:ex,iszw:400,iszh:400')->getBody();
+
+            $dom = new \DOMDocument;
             $dom->loadHTML($htmlContent);
-    
+
             $imageElements = $dom->getElementsByTagName('img');
 
             $element = $imageElements[2];
             $element2 = $imageElements[3];
-           
-            
+
             if ($element) {
-                $imageUrl =  $element->getAttribute('src');
+                $imageUrl = $element->getAttribute('src');
                 $imageData = base64_encode(file_get_contents($imageUrl));
-            }else{
-                $imageData = "";
+            } else {
+                $imageData = '';
             }
 
             if ($element2) {
-                $imageUrl2 =  $element2->getAttribute('src');
+                $imageUrl2 = $element2->getAttribute('src');
                 $imageData2 = base64_encode(file_get_contents($imageUrl2));
-            }else{
-                $imageData2 = "";
+            } else {
+                $imageData2 = '';
             }
 
             $images = [
@@ -200,7 +199,7 @@ class DiccionarioController extends Controller{
             ];
 
             $collection_diccionario->updateOne(
-                ['_id' => new \MongoDB\BSON\ObjectID($documento->_id)],
+                ['_id' => new ObjectID($documento->_id)],
                 ['$set' => ['imagenes' => $images]]
             );
         }
@@ -222,14 +221,14 @@ class DiccionarioController extends Controller{
             ]);
 
             $htmlContent = (string) $client->get('https://www.google.com/search?q=' . urlencode((string) $query) . '&tbm=isch&tbs=isz:ex,iszw:400,iszh:400')->getBody();
-          
+
             $dom = new \DOMDocument();
             $dom->loadHTML($htmlContent);
-    
+
             $imageElements = $dom->getElementsByTagName('img');
 
             $element = $imageElements[2];
-           
+
             if ($element) {
                 $imageUrl =  $element->getAttribute('src');
                 $imageData = base64_encode(file_get_contents($imageUrl));

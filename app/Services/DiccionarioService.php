@@ -8,9 +8,7 @@ use Illuminate\Support\Str;
 /** Definición de una palabra, con sugerencias cuando está mal escrita. */
 class DiccionarioService
 {
-    public function __construct(private DiccionarioRepositorio $diccionario)
-    {
-    }
+    public function __construct(private DiccionarioRepositorio $diccionario) {}
 
     /**
      * @return array{mensaje_opcional: string, significado: string, bandera: bool, imagenes: mixed, sugerencias: array<int, string>}

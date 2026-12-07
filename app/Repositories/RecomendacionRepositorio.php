@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Support\Cronologia;
 use App\Support\Entrada;
+use MongoDB\BSON\ObjectId;
 
 class RecomendacionRepositorio extends Repositorio
 {
@@ -57,7 +58,7 @@ class RecomendacionRepositorio extends Repositorio
     {
         $this->insertar([
             'estudiantes' => $idsEstudiantes,
-            'id_profesor' => new \MongoDB\BSON\ObjectId($idDocente),
+            'id_profesor' => new ObjectId($idDocente),
             'titulo' => $titulo,
             'ruta' => $ruta,
             'fecha' => date('d/m/Y'),

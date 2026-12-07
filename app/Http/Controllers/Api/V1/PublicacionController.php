@@ -13,9 +13,7 @@ use Illuminate\Http\Request;
 
 class PublicacionController extends Controller
 {
-    public function __construct(private ComunidadService $comunidad)
-    {
-    }
+    public function __construct(private ComunidadService $comunidad) {}
 
     public function listar(Request $request): JsonResponse
     {

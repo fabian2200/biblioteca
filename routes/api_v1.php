@@ -2,10 +2,10 @@
 
 use App\Http\Controllers\Api\V1\ApuntesController;
 use App\Http\Controllers\Api\V1\BusquedaController;
+use App\Http\Controllers\Api\V1\ColegioController;
 use App\Http\Controllers\Api\V1\ComentarioForoController;
 use App\Http\Controllers\Api\V1\ComentarioPublicacionController;
 use App\Http\Controllers\Api\V1\CompartirController;
-use App\Http\Controllers\Api\V1\ColegioController;
 use App\Http\Controllers\Api\V1\ContenidoController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DiccionarioController;

@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Support\Entrada;
+use MongoDB\BSON\ObjectId;
 
 class FavoritoRepositorio extends Repositorio
 {
@@ -38,7 +39,7 @@ class FavoritoRepositorio extends Repositorio
         }
 
         $this->insertar([
-            'id_usuario' => new \MongoDB\BSON\ObjectId($idUsuario),
+            'id_usuario' => new ObjectId($idUsuario),
             'id_contenido' => $idContenido,
             'titulo' => $titulo,
             'ruta' => $ruta,
@@ -51,7 +52,7 @@ class FavoritoRepositorio extends Repositorio
         $this->col()->deleteMany(['id_usuario' => $this->dueno($idUsuario), 'id_contenido' => $this->contenido($idContenido)]);
     }
 
-    /** @param array<int, \MongoDB\BSON\ObjectId> $ids */
+    /** @param array<int, ObjectId> $ids */
     public function quitarSeleccion(string $idUsuario, array $ids): int
     {
         return $this->col()->deleteMany(['_id' => ['$in' => $ids], 'id_usuario' => $this->dueno($idUsuario)])->getDeletedCount();

@@ -79,8 +79,8 @@ class RutasProtegidasTest extends TestCase
             }
         }
 
-        $this->assertSame([], $fallos, implode("
-", $fallos));
+        $this->assertSame([], $fallos, implode('
+', $fallos));
     }
 
     public function test_estudiante_recibe_403_en_rutas_de_docente_y_administrador(): void

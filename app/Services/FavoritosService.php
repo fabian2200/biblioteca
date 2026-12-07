@@ -8,9 +8,7 @@ use App\Support\Propiedad;
 
 class FavoritosService
 {
-    public function __construct(private FavoritoRepositorio $favoritos)
-    {
-    }
+    public function __construct(private FavoritoRepositorio $favoritos) {}
 
     public function listar(string $idUsuario, string $texto): array
     {

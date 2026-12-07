@@ -55,6 +55,8 @@ mismo cliente, que además recupera solo un token caduco (419). Las acciones que
 ```bash
 php artisan test          # PHPUnit contra ped_biblioteca_test
 npm run test:js           # pruebas unitarias del cliente (DOMPurify, con jsdom)
+composer lint              # Pint (estilo) sobre app, tests, routes y scripts; `composer lint:fix` corrige
+composer analyse           # PHPStan/Larastan nivel 5 sobre app/ (deuda conocida en phpstan-baseline.neon)
 npm run build && npm run e2e   # Playwright contra ped_biblioteca_dev (ver abajo)
 ```
 
@@ -66,6 +68,13 @@ npm run build && npm run e2e   # Playwright contra ped_biblioteca_dev (ver abajo
 Las pruebas **nunca** tocan la base real: `phpunit.xml` fuerza `MONGO_DATABASE=ped_biblioteca_test` y el arnés
 (`tests/Support/MongoPrueba.php`) se niega a operar sobre cualquier base cuyo nombre no termine en `_test`.
 
+## Rendimiento
+
+- `npm run build` empaqueta antes el CSS/JS del tema (`scripts/empaquetar-tema.mjs` → `public/tema/`, no se versiona) y luego ejecuta Vite.
+- `php artisan mongo:indices [--base=<base>]` crea los índices de MongoDB (es idempotente). Ejecútalo tras cada despliegue y, la primera vez, después de un respaldo.
+- `php scripts/bench_busqueda.php sembrar|medir|indices|quitar` mide la búsqueda sobre una base sintética `ped_biblioteca_perf` (nunca la real).
+- Las cifras del panel de administración se cachean 5 minutos.
+
 ## Respaldo y restauración de MongoDB
 
 ```bash
@@ -76,6 +85,15 @@ php artisan mongo:restaurar <carpeta> --base=<base>_test      # restaura (solo e
 El respaldo se guarda en `storage/app/respaldos/<base>-<fecha>/` (un `.jsonl` por colección más un
 `manifiesto.json` con los conteos). Esa carpeta no se versiona: **cópiala fuera del equipo**.
 El respaldo completo ocupa unos 2,4 GB.
+
+**Comprobado de extremo a extremo (Fase 7):** respaldar `ped_biblioteca_dev` y restaurar en `ped_biblioteca_restaura_test` dejó las 15 colecciones y los 173 documentos idénticos; restaurar nunca escribe en la base de origen.
+
+Rotación recomendada:
+
+- Respaldo **semanal** y antes de cada `contenido:sanear --aplicar`, `usuarios:hashear-passwords` o actualización de dependencias.
+- Conservar los **4 últimos semanales** y 1 mensual; borrar el resto de `storage/app/respaldos/`.
+- Copiar cada respaldo **fuera del equipo** (disco externo o almacenamiento de la institución), nunca solo en esta máquina.
+- Probar una restauración en una base `*_test` al menos una vez por trimestre: un respaldo sin probar no cuenta.
 
 ## Estructura
 

@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Exceptions\ErrorDeNegocio;
 use App\Support\Problema;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
@@ -45,7 +46,7 @@ class ProblemaTest extends TestCase
 
     public function test_desde_error_de_negocio(): void
     {
-        $r = Problema::desdeExcepcion(new \App\Exceptions\ErrorDeNegocio(409, 'Duplicado', ['campo' => 'correo']));
+        $r = Problema::desdeExcepcion(new ErrorDeNegocio(409, 'Duplicado', ['campo' => 'correo']));
 
         $this->assertSame(409, $r->getStatusCode());
         $this->assertEquals(['campo' => 'correo', 'detail' => 'Duplicado'], array_intersect_key($r->getData(true), array_flip(['campo', 'detail'])));
@@ -53,7 +54,7 @@ class ProblemaTest extends TestCase
 
     public function test_desde_excepcion_http_conserva_el_estado(): void
     {
-        $this->assertSame(404, Problema::desdeExcepcion(new NotFoundHttpException())->getStatusCode());
+        $this->assertSame(404, Problema::desdeExcepcion(new NotFoundHttpException)->getStatusCode());
     }
 
     public function test_el_500_no_filtra_el_mensaje_sin_debug(): void

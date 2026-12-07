@@ -7,9 +7,7 @@ use App\Repositories\UsuarioRepositorio;
 
 class RecomendacionesService
 {
-    public function __construct(private RecomendacionRepositorio $recomendaciones, private UsuarioRepositorio $usuarios)
-    {
-    }
+    public function __construct(private RecomendacionRepositorio $recomendaciones, private UsuarioRepositorio $usuarios) {}
 
     public function enviadas(string $idDocente, string $texto): array
     {
