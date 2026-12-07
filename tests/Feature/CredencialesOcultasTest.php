@@ -107,6 +107,8 @@ class CredencialesOcultasTest extends TestCase
             'telefono' => '300', 'estado' => 'Activo', 'imagen' => 'avatar.png',
         ])->assertOk();
 
-        $this->assertSame('Otra-Clave-9', $this->passwordGuardada($docente['_id']));
+        // Desde la Fase 3 la contraseña nueva se guarda con hash.
+        $this->assertTrue(\App\Support\Contrasena::verificar('Otra-Clave-9', $this->passwordGuardada($docente['_id'])));
+        $this->assertTrue(\App\Support\Contrasena::esHash($this->passwordGuardada($docente['_id'])));
     }
 }

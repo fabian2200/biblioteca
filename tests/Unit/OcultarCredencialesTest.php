@@ -36,4 +36,14 @@ class OcultarCredencialesTest extends TestCase
 
         $this->assertSame($json, $this->limpiar($json));
     }
+
+    public function test_conserva_el_mapa_de_errores_de_validacion(): void
+    {
+        $dato = json_decode('{"mensaje":"x","campo":"password","errores":{"password":["obligatorio"]},"usuario":{"password":"secreto"}}');
+
+        $limpio = OcultarCredenciales::quitarClave($dato);
+
+        $this->assertSame(['obligatorio'], $limpio->errores->password);
+        $this->assertFalse(isset($limpio->usuario->password));
+    }
 }

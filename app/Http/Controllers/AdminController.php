@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 use Illuminate\Database\Eloquent\Model;
 use MongoDB\Client;
 use Illuminate\Http\Request;
+use App\Http\Requests\UsuarioAdminRequest;
+use App\Support\Contrasena;
 use App\Support\SubidaSegura;
+use App\Support\HtmlSeguro;
 use DB;
 
 use Illuminate\Support\Facades\Session;
@@ -33,14 +36,14 @@ class AdminController extends Controller
         }
     }
 
-    public function RegistroDocente(Request $request){
+    public function RegistroDocente(UsuarioAdminRequest $request){
        
         $collection = self::$mongoDB->selectCollection('usuarios');
 
         $correo = $request->input('correo');
         $direccion = $request->input('direccion');
         $identificacion = $request->input('identificacion');
-        $nombre = $request->input('nombre');
+        $nombre = HtmlSeguro::texto($request->input('nombre'));
         $password = $request->input('password');
         $sexo = $request->input('sexo');
         $telefono = $request->input('telefono');
@@ -61,7 +64,7 @@ class AdminController extends Controller
                 'direccion' => $direccion,
                 'identificacion' => $identificacion,
                 'nombre' => $nombre,
-                'password' => $password,
+                'password' => Contrasena::hacer((string) $password),
                 'sexo' => $sexo,
                 'telefono' => $telefono,
                 'imagen' => $imagen,
@@ -91,13 +94,13 @@ class AdminController extends Controller
         return response()->json( $usuarios, 200);
     }
 
-    public function editarDocente(Request $request){
+    public function editarDocente(UsuarioAdminRequest $request){
         $collection = self::$mongoDB->selectCollection('usuarios');
 
         $correo = $request->input('correo');
         $direccion = $request->input('direccion');
         $identificacion = $request->input('identificacion');
-        $nombre = $request->input('nombre');
+        $nombre = HtmlSeguro::texto($request->input('nombre'));
         $password = $request->input('password');
         $sexo = $request->input('sexo');
         $telefono = $request->input('telefono');
@@ -113,7 +116,7 @@ class AdminController extends Controller
                     'direccion' => $direccion,
                     'identificacion' => $identificacion,
                     'nombre' => $nombre,
-                    ...($password !== null && $password !== '' ? ['password' => $password] : []),
+                    ...($password !== null && $password !== '' ? ['password' => Contrasena::hacer((string) $password)] : []),
                     'sexo' => $sexo,
                     'telefono' => $telefono,
                     'imagen' => $imagen,
@@ -647,11 +650,11 @@ class AdminController extends Controller
         return response()->json( $usuarios, 200);
     }
 
-    public function registroEstudiante(Request $request){
+    public function registroEstudiante(UsuarioAdminRequest $request){
        
         $collection = self::$mongoDB->selectCollection('usuarios');
 
-        $nombre = $request->input('nombre');
+        $nombre = HtmlSeguro::texto($request->input('nombre'));
         $sexo = $request->input('sexo');
         $grado = $request->input('grado');
         $grupo = $request->input('grupo');
@@ -674,7 +677,7 @@ class AdminController extends Controller
                 'tipo_registro' => $tipo_registro,
                 'imagen' => $imagen,
                 'correo' => $correo,
-                'password' => $password,
+                'password' => Contrasena::hacer((string) $password),
             ];
 
             $collection->insertOne($usuario);
@@ -686,11 +689,11 @@ class AdminController extends Controller
 
     }
 
-    public function editarEstudiante(Request $request){
+    public function editarEstudiante(UsuarioAdminRequest $request){
         $collection = self::$mongoDB->selectCollection('usuarios');
 
         $_id = $request->input('_id');
-        $nombre = $request->input('nombre');
+        $nombre = HtmlSeguro::texto($request->input('nombre'));
         $sexo = $request->input('sexo');
         $grado = $request->input('grado');
         $grupo = $request->input('grupo');
@@ -713,7 +716,7 @@ class AdminController extends Controller
                     'tipo_registro' => $tipo_registro,
                     'imagen' => $imagen,
                     'correo' => $correo,
-                    ...($password !== null && $password !== '' ? ['password' => $password] : []),
+                    ...($password !== null && $password !== '' ? ['password' => Contrasena::hacer((string) $password)] : []),
                     'estado' => $estado,
                 ]
             ]

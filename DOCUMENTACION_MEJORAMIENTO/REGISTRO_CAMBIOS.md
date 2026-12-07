@@ -45,3 +45,24 @@ Rama `mejoramiento/v2`. Cada entrada dice qué se hizo, por qué y qué sigue ab
 - **Contenido** (`editar-contenido`, `eliminar-contenido`): cualquier docente puede modificar el contenido de otro docente, porque es un catálogo institucional compartido. **Decisión pendiente del responsable.**
 - CSRF y rutas GET que modifican datos (`eliminar-*`, `cambiar-estado`): Fase 4.
 - Contraseñas en texto plano y sin límite de intentos de inicio de sesión: Fase 3.
+
+## Fase 3 — Credenciales y entradas (cerrada)
+
+| Hallazgo | Qué se hizo | Pruebas |
+|---|---|---|
+| Inyección NoSQL en el login (`{"password":{"$ne":""}}` entraba sin clave) | Entradas tipadas con `LoginRequest`; objeto/arreglo → `422` | `LoginSeguroTest` |
+| Contraseñas en texto plano (altas, cambios y edición por administrador) | `Contrasena` (bcrypt); verificación con doble formato y conversión al entrar | `ContrasenaTest`, `ContrasenasHasheadasTest` |
+| Sin límite de intentos de login | `RateLimiter` `login`: 5/min por correo+IP → `429` | `LoginSeguroTest` |
+| Fijación de sesión | `Session::regenerate()` al iniciar sesión | verificado por HTTP real (el id cambia) |
+| XSS almacenado por `nombre`, foros, publicaciones y respuestas | `HtmlSeguro::texto` (quita todo HTML) y `enriquecido` (HTMLPurifier con lista blanca, enlaces `noopener`) al escribir | `HtmlSeguroTest`, `HtmlSaneadoTest` |
+| Entradas sin validar y `500` por ids inválidos | 9 `FormRequest` con error unificado `422`; guardia que recorre toda la API con ids `zzz` | `ValidacionEntradasTest`, `IdentificadoresInvalidosTest` |
+| El middleware de credenciales borraba `errores.password` | Omite la clave `errores` | `OcultarCredencialesTest` |
+
+**Verificación por HTTP real** (base propia con usuarios de prueba, ya eliminada): la clave en claro del docente pasó a hash tras entrar y volvió a entrar con el hash; `password:{"$ne":""}` → `422`; el 6.º intento fallido → `429`; el nombre `<img onerror>Ana` se guardó como `Ana`; el id de sesión cambió al iniciar sesión.
+
+### Abierto tras la Fase 3
+- Las contraseñas antiguas de usuarios que no vuelvan a entrar siguen en claro hasta ejecutar `usuarios:hashear-passwords` (decisión y respaldo del responsable).
+- `contenido:sanear --aplicar` sobre los datos reales (idem: respaldo y decisión del responsable).
+- DOMPurify en el cliente (Fase 6); CSRF y verbos GET que modifican datos (Fase 4).
+- `500` por parámetros obligatorios ausentes, diferidos a la Fase 5 (servicios): `eliminar-favoritos`, `buscar-palabra-diccionario`, `compartir-contenido`, `guardar-contenido`, `editar-contenido`, `editar-info-colegio`.
+- La credencial de Atlas sigue en el historial de Git; rutas de mantenimiento obsoletas y decisión sobre ediciones entre docentes: ver Fases 1 y 2.

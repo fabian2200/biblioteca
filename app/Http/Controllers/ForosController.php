@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 use Illuminate\Database\Eloquent\Model;
 use MongoDB\Client;
 use Illuminate\Http\Request;
+use App\Http\Requests\RespuestaRequest;
 use App\Support\Entrada;
 use App\Support\Propiedad;
+use App\Support\HtmlSeguro;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use DB;
 
@@ -169,13 +171,13 @@ class ForosController extends Controller
         return $foro;
     }
 
-    public function guardarRespuesta(Request $request){
+    public function guardarRespuesta(RespuestaRequest $request){
         
         $collection = self::$mongoDB->selectCollection('foros');
 
         $idUsuario = Session::get('id');
         $idForo = $request->input('id_foro');
-        $respuesta = $request->input('respuesta');
+        $respuesta = HtmlSeguro::enriquecido($request->input('respuesta'));
        
 
         $elemento_ingresar = [
@@ -226,12 +228,12 @@ class ForosController extends Controller
         $collection2->insertOne($noti);
     }
 
-    public function guardarRespuestaComentario(Request $request){
+    public function guardarRespuestaComentario(RespuestaRequest $request){
         
         $collection = self::$mongoDB->selectCollection('respuestas_comentarios');
 
         $id_comentario = $request->input('id_comentario');
-        $respuesta = $request->input('respuesta');
+        $respuesta = HtmlSeguro::enriquecido($request->input('respuesta'));
 
         self::exigirParticipante(self::foroDeComentario($id_comentario));
 
@@ -421,6 +423,12 @@ class ForosController extends Controller
         if (isset($set['estudiantes']) && (! is_array($set['estudiantes']) || array_filter($set['estudiantes'], fn ($e) => ! is_string($e)))) {
             unset($set['estudiantes']);
         }
+        if (isset($set['titulo'])) {
+            $set['titulo'] = HtmlSeguro::texto($set['titulo']);
+        }
+        if (isset($set['descripcion'])) {
+            $set['descripcion'] = HtmlSeguro::enriquecido($set['descripcion']);
+        }
         if ($set === []) {
             return response()->json(["Ocurrió un error, intente nuevamente", 1], 200);
         }
@@ -496,7 +504,7 @@ class ForosController extends Controller
         }
         // Solo su autor (o un administrador) reescribe una respuesta.
         Propiedad::exigir($comentario->id_usuario);
-        $comentario->respuesta = $comentarioTexto;
+        $comentario->respuesta = HtmlSeguro::enriquecido($comentarioTexto);
 
         $publicacion->comentarios[$index] = $comentario;    
 

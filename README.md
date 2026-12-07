@@ -89,3 +89,20 @@ estudiantes), **autenticadas** (`autenticado`), **docente y administrador** (`ro
 autor (o un administrador) modifica publicaciones, comentarios y respuestas; los foros los gestiona su profesor y
 solo los participantes los leen; los apuntes, el historial y las notificaciones son personales. La prueba
 `RutasProtegidasTest` falla si se añade una ruta sin clasificar.
+
+## Contraseñas y comandos de datos
+
+Las contraseñas nuevas y los cambios se guardan con hash (bcrypt). Las cuentas antiguas con la clave en texto plano
+siguen entrando y se convierten solas al iniciar sesión. El inicio de sesión admite 5 intentos por minuto por
+correo e IP (después `429`). Dos comandos **opt-in** actúan sobre datos ya guardados; ambos exigen
+`--confirmo-respaldo` y, fuera de bases `*_test`, `--forzar`; haz antes `php artisan mongo:respaldar`:
+
+```powershell
+php artisan usuarios:hashear-passwords --confirmo-respaldo   # convierte las claves que sigan en texto plano
+php artisan contenido:sanear                                  # solo informa qué HTML se limpiaría
+php artisan contenido:sanear --aplicar --confirmo-respaldo    # limpia nombres, foros, publicaciones y respuestas
+```
+
+Las entradas se validan con `FormRequest` (`app/Http/Requests`): un dato inválido responde `422` con
+`{mensaje, campo, errores}` y un identificador mal formado nunca produce `500`. Los textos con HTML (nombres, foros,
+publicaciones) se sanean en el servidor con `App\Support\HtmlSeguro`.

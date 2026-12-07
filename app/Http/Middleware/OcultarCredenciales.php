@@ -35,6 +35,11 @@ class OcultarCredenciales
 
         if ($dato instanceof \stdClass) {
             foreach (get_object_vars($dato) as $nombre => $valor) {
+                // «errores» es el mapa campo → mensajes de una validación 422: sus claves son nombres de campo, no datos.
+                if ($nombre === 'errores') {
+                    continue;
+                }
+
                 if ($nombre === $clave) {
                     unset($dato->$nombre);
                 } else {

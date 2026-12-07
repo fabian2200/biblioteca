@@ -45,7 +45,7 @@ Route::prefix('api')->middleware(\App\Http\Middleware\OcultarCredenciales::class
     Route::get('/busqueda-contenido', [MongoController::class, 'busquedaContenido'])->name('busquedaContenido');
     Route::get('/busqueda-apunte', [MongoController::class, 'busquedaApunte'])->name('busquedaApunte');
     Route::get('/paginacion-multimedia', [MongoController::class, 'paginacion_multimedia'])->name('paginacion_multimedia');
-    Route::post('/login', [UsuarioController::class, 'loginUsuario'])->name('login');
+    Route::post('/login', [UsuarioController::class, 'loginUsuario'])->name('login')->middleware('throttle:login');
     Route::post('/registrar', [UsuarioController::class, 'registroUsuarioEstudiante'])->name('registrar');
     Route::get('/cerrar-sesion', [UsuarioController::class, 'cerrarSesion'])->name('cerrarSesion');
     Route::get('/session-data', [UsuarioController::class, 'sessionData'])->name('sessionData');

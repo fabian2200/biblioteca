@@ -4,8 +4,15 @@ namespace App\Http\Controllers;
 use Illuminate\Database\Eloquent\Model;
 use MongoDB\Client;
 use Illuminate\Http\Request;
+use App\Http\Requests\CrearForoRequest;
+use App\Http\Requests\CambiarPasswordRequest;
+use App\Http\Requests\EditarPerfilRequest;
+use App\Http\Requests\RegistroEstudianteRequest;
+use App\Http\Requests\LoginRequest;
 use App\Support\Entrada;
+use App\Support\HtmlSeguro;
 use App\Support\Propiedad;
+use App\Support\Contrasena;
 use DB;
 
 use Illuminate\Support\Facades\Session;
@@ -31,22 +38,36 @@ class UsuarioController extends Controller
         }
     }
 
-    public function loginUsuario(Request $request){
+    public function loginUsuario(LoginRequest $request){
        
         $collection = self::$mongoDB->selectCollection('usuarios');
 
+        // Entrada tipada: un arreglo u objeto (p. ej. {"$ne": ""}) no puede llegar a la consulta.
         $correo = $request->input('correo');
         $password = $request->input('password');
+        $correo ??= '';
+        $password ??= '';
+        foreach (['correo' => $correo, 'password' => $password] as $campo => $valor) {
+            if (! is_string($valor)) {
+                Entrada::rechazar($campo, "El campo {$campo} es obligatorio y debe ser texto.");
+            }
+        }
 
-        $usuario = $collection->findOne(['correo' => $correo, 'password' => $password]);
+        $usuario = $collection->findOne(['correo' => $correo]);
 
-        if (!$usuario) {
+        if (!$usuario || ! Contrasena::verificar($password, $usuario->password ?? null)) {
             return response()->json(["Usuario y/o contraseña incorrecta", 0], 200);
         } else {
+            // Migración gradual: la contraseña antigua en texto plano pasa a hash al iniciar sesión.
+            if (Contrasena::necesitaActualizar($usuario->password ?? null)) {
+                $collection->updateOne(['_id' => $usuario->_id], ['$set' => ['password' => Contrasena::hacer($password)]]);
+            }
+
             if($usuario->tipo_registro == 'docente'){
                 if($usuario->estado == "Activo"){
                     Session::flush();
                     Session::start();
+                    Session::regenerate();
                     Session::put('id', $usuario->_id);
                     Session::put('nombre', $usuario->nombre);
                     Session::put('correo', $usuario->correo);
@@ -62,6 +83,7 @@ class UsuarioController extends Controller
                 if(!property_exists($usuario, 'estado')){
                     Session::flush();
                     Session::start();
+                    Session::regenerate();
                     Session::put('id', $usuario->_id);
                     Session::put('nombre', $usuario->nombre);
                     Session::put('correo', $usuario->correo);
@@ -74,6 +96,7 @@ class UsuarioController extends Controller
                     if($usuario->estado == "Activo"){
                         Session::flush();
                         Session::start();
+                    Session::regenerate();
                         Session::put('id', $usuario->_id);
                         Session::put('nombre', $usuario->nombre);
                         Session::put('correo', $usuario->correo);
@@ -90,11 +113,11 @@ class UsuarioController extends Controller
         }
     }
 
-    public function registroUsuarioEstudiante(Request $request){
+    public function registroUsuarioEstudiante(RegistroEstudianteRequest $request){
        
         $collection = self::$mongoDB->selectCollection('usuarios');
 
-        $nombre = $request->input('nombre');
+        $nombre = HtmlSeguro::texto($request->input('nombre'));
         $sexo = $request->input('sexo');
         $grado = $request->input('grado');
         $grupo = $request->input('grupo');
@@ -119,7 +142,7 @@ class UsuarioController extends Controller
                 'tipo_registro' => $tipo_registro,
                 'imagen' => $imagen,
                 'correo' => $correo,
-                'password' => $password,
+                'password' => Contrasena::hacer((string) $password),
             ];
 
             $result = $collection->insertOne($usuario);
@@ -161,12 +184,12 @@ class UsuarioController extends Controller
         
     }
 
-    public function editarEstudiante(Request $request){
+    public function editarEstudiante(EditarPerfilRequest $request){
         $collection = self::$mongoDB->selectCollection('usuarios');
 
         $idUsuario = Session::get('id');
 
-        $nombre = $request->input('nombre');
+        $nombre = HtmlSeguro::texto($request->input('nombre'));
         $sexo = $request->input('sexo');
         $grado = $request->input('grado');
         $grupo = $request->input('grupo');
@@ -198,7 +221,7 @@ class UsuarioController extends Controller
                         'jornada' => $jornada,
                         'imagen' => $imagen,
                         'correo' => $correo,
-                        ...($password !== null && $password !== '' ? ['password' => $password] : []),
+                        ...($password !== null && $password !== '' ? ['password' => Contrasena::hacer((string) $password)] : []),
                     ]
                 ]
             );
@@ -218,26 +241,22 @@ class UsuarioController extends Controller
         }
     }
 
-    public function cambiarPassword(Request $request){
+    public function cambiarPassword(CambiarPasswordRequest $request){
         $collection = self::$mongoDB->selectCollection('usuarios');
 
         $idUsuario = Session::get('id');
         $password_old = $request->input('password_old');
         $password_new = $request->input('password_new');
 
-        $usuario = $collection->findOne(
-            [
-                'password' => $password_old,
-                '_id' => new \MongoDB\BSON\ObjectID($idUsuario),
-            ]
-        );
+        $usuario = $collection->findOne(['_id' => new \MongoDB\BSON\ObjectID($idUsuario)]);
 
-        if ($usuario) {
+        // La anterior se verifica contra la guardada (hash o, en cuentas antiguas, texto).
+        if ($usuario && is_string($password_old) && Contrasena::verificar($password_old, $usuario->password ?? null)) {
             $collection->updateOne(
                 ['_id' => new \MongoDB\BSON\ObjectID($idUsuario)], 
                 [            
                     '$set' => [
-                        'password' => $password_new,
+                        'password' => Contrasena::hacer((string) $password_new),
                     ]
                 ]
             );
@@ -497,13 +516,13 @@ class UsuarioController extends Controller
         }
     }
 
-    public function crearForo(Request $request){
+    public function crearForo(CrearForoRequest $request){
         $collection = self::$mongoDB->selectCollection('foros');
 
         $idUsuario = Session::get('id');
         $ids = $request->input('ids');
-        $titulo = $request->input('titulo');
-        $descripcion = $request->input('descripcion');
+        $titulo = HtmlSeguro::texto($request->input('titulo'));
+        $descripcion = HtmlSeguro::enriquecido($request->input('descripcion'));
         $ruta = $request->input('ruta');
         $id_contenido = $request->input('id_contenido');
         $tipo_contenido = $request->input('tipo_contenido');

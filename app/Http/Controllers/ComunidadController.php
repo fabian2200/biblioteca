@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 use Illuminate\Database\Eloquent\Model;
 use MongoDB\Client;
 use Illuminate\Http\Request;
+use App\Http\Requests\PublicacionRequest;
 use App\Support\SubidaSegura;
+use App\Support\HtmlSeguro;
 use App\Support\Propiedad;
 use DB;
 
@@ -34,13 +36,13 @@ class ComunidadController extends Controller
         }
     }
 
-    public function guardarPublicacion(Request $request){
+    public function guardarPublicacion(PublicacionRequest $request){
         
 
         $collection = self::$mongoDB->selectCollection('publicaciones');
 
         $idUsuario = Session::get('id');
-        $detalle = $request->input('detalle');
+        $detalle = HtmlSeguro::texto($request->input('detalle'));
 
         
         $multimedia = $request->file('imagen');
@@ -79,6 +81,7 @@ class ComunidadController extends Controller
         $collection2 = self::$mongoDB->selectCollection('usuarios');
 
         $id = $request->input('id');
+        Propiedad::oid($id, 'id'); // 422 si el identificador llega mal formado
         $idUsuario = (string) Session::get('id');
 
         $publicacion = $collection->find([
@@ -295,7 +298,8 @@ class ComunidadController extends Controller
 
         $idUsuario = Session::get('id');
         $idPost = $request->input('idPost');
-        $comentarioTexto = $request->input('comentarioTexto');
+        Propiedad::oid($idPost, 'idPost'); // 422 si el identificador llega mal formado
+        $comentarioTexto = HtmlSeguro::texto($request->input('comentarioTexto'));
        
         $timezone = new \DateTimeZone('America/Bogota');
 
@@ -402,12 +406,12 @@ class ComunidadController extends Controller
         return $usuarios;
     }
 
-    public function editarPublicacion(Request $request){
+    public function editarPublicacion(PublicacionRequest $request){
        
         $collection = self::$mongoDB->selectCollection('publicaciones');
 
         $id_publicacion = $request->input('id_publicacion');
-        $detalle = $request->input('detalle');
+        $detalle = HtmlSeguro::texto($request->input('detalle'));
         $multimedia = $request->file('imagen');
         $nombreArchivo  = "";
 
@@ -479,6 +483,7 @@ class ComunidadController extends Controller
         // La identidad es la de la sesión: el cuerpo de la petición no puede dar "me gusta" por otro.
         $id_usuario = (string) Session::get('id');
         $id_publicacion = $request->input('id_publicacion');
+        Propiedad::oid($id_publicacion, 'id_publicacion'); // 422 si el identificador llega mal formado
       
         $documento = $collection->findOne([
             '_id' => new \MongoDB\BSON\ObjectID($id_publicacion), 
@@ -592,6 +597,7 @@ class ComunidadController extends Controller
         $collection = self::$mongoDB->selectCollection('publicaciones');
 
         $id_publicacion = $request->input('id_publicacion');
+        Propiedad::oid($id_publicacion, 'id_publicacion'); // 422 si el identificador llega mal formado
         $id_comentario = $request->input('id_comentario');
         $idUsuario = (string) Session::get('id');
 
@@ -654,9 +660,10 @@ class ComunidadController extends Controller
 
         $idUsuario = Session::get('id');
         
-        $comentarioTexto = $request->input('comentarioTexto');
+        $comentarioTexto = HtmlSeguro::texto($request->input('comentarioTexto'));
         $idComentario = $request->input('idComentario');
         $idPublicacion = $request->input('idPublicacion');
+        Propiedad::oid($idPublicacion, 'idPublicacion'); // 422 si el identificador llega mal formado
        
         $timezone = new \DateTimeZone('America/Bogota');
 
@@ -746,7 +753,7 @@ class ComunidadController extends Controller
     public function editarRespuestaComentarioPost(Request $request){
         $collection = self::$mongoDB->selectCollection('respuesta_comentario_post');
 
-        $comentarioTexto = $request->input('comentarioTexto');
+        $comentarioTexto = HtmlSeguro::texto($request->input('comentarioTexto'));
         $idComentario = $request->input('idComentario');
 
         $oid = Propiedad::oid($idComentario, 'idComentario');
@@ -772,7 +779,7 @@ class ComunidadController extends Controller
     public function editarComentarioPost(Request $request){
         $collection = self::$mongoDB->selectCollection('publicaciones');
 
-        $comentarioTexto = $request->input('comentarioTexto');
+        $comentarioTexto = HtmlSeguro::texto($request->input('comentarioTexto'));
         $idComentario = $request->input('idComentario');
         $idPublicacion = $request->input('idPublicacion');
 
