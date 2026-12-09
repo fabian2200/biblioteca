@@ -36,7 +36,8 @@ test('token CSRF caduco: el POST/DELETE se recupera solo', async ({ page }) => {
     await page.waitForLoadState('networkidle');
     const peticiones = [];
     page.on('response', r => { if (/\/api\/v1\/(favoritos|sesion)/.test(r.url()) && r.request().method() !== 'GET' || /\/api\/v1\/sesion/.test(r.url())) peticiones.push(`${r.request().method()} ${r.status()} ${new URL(r.url()).pathname}`); });
-    await page.context().clearCookies({ name: 'laravel_session' });
+    // El nombre de la cookie depende de APP_NAME (laravel_session en local, biblioped_session con .env.example).
+    await page.context().clearCookies({ name: /_session$/ });
     await page.getByText('Borrar datos de').first().click();
     await page.getByRole('button', { name: /Sí, borrar/ }).click();
     await expect.poll(() => peticiones.join('|')).toMatch(/DELETE 419 .*GET 200 \/api\/v1\/sesion.*DELETE (200|401)/);
