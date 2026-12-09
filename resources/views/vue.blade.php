@@ -3,6 +3,9 @@
 
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    {{-- Portada: hasta que el fondo 3D (o su respaldo) esté decidido no se pinta la cabecera ni el contenido de siempre; evita ver "la versión anterior" un instante. --}}
+    <script>if(location.pathname==='/'){document.documentElement.classList.add('portada-cargando');setTimeout(function(){document.documentElement.classList.remove('portada-cargando')},15000)}</script>
+    <style>html.portada-cargando,html.portada-cargando body{background:#efe0bd!important}html.portada-cargando .header-navbar,html.portada-cargando #app,html.portada-cargando .footer{visibility:hidden}html.portada-cargando .pace,html.portada-cargando .bp-saltar{display:none}</style>
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
@@ -14,10 +17,6 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="asset-base" content="{{ asset('') }}">
     <link rel="shortcut icon" type="image/png" href="{{ asset('/img/isotipo.png') }}">
-    @if (config('app.tema_oscuro'))
-        <meta name="tema-oscuro" content="1">
-        <script>try{var t=localStorage.getItem('tema');if(t!=='claro'&&t!=='oscuro'){t=matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro'}document.documentElement.setAttribute('data-tema',t)}catch(e){}</script>
-    @endif
     @if (config('app.pwa'))
         <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
         <meta name="theme-color" content="#009c9f">
@@ -402,9 +401,6 @@
                                 </ul>
                             </li>
                         @endif    
-                        @if (config('app.tema_oscuro'))
-                        <li class="nav-item"><a class="nav-link" id="bp-tema" href="#" role="button" aria-pressed="false" aria-label="Modo oscuro"><i class="ficon feather icon-moon"></i></a></li>
-                        @endif
                         <li class="nav-item d-none d-md-block"><a class="nav-link nav-link-expand" href="#" aria-label="Pantalla completa">
                             <i class="ficon feather icon-maximize"></i></a>
                         </li>
@@ -468,13 +464,6 @@
                                                                 placeholder="Ingrese su contraseña" required>
                                                             <div style="top: 9px !important;" class="form-control-position">
                                                                 <i class="fa fa-key"></i>
-                                                            </div>
-                                                        </fieldset>
-                                                        <fieldset class="form-group position-relative has-icon-left field d-none" id="campoCodigo2fa">
-                                                            <input type="text" class="form-control" name="codigo" inputmode="numeric" autocomplete="one-time-code"
-                                                                maxlength="6" placeholder="Código de verificación (6 dígitos)" disabled>
-                                                            <div style="top: 9px !important;" class="form-control-position">
-                                                                <i class="feather icon-shield"></i>
                                                             </div>
                                                         </fieldset>
                                                         <div class="form-group row">
@@ -855,7 +844,7 @@
                 class="float-md-left d-block d-md-inline-block">Copyright &copy; {{ date('Y') }} <a
                     class="text-bold-800 grey darken-2" href="https://1.envato.market/pixinvent_portfolio"
                     target="_blank">LEER INGENIERIA S.A.S </a></span><span class="float-md-right d-none d-lg-block">Tu
-                bliblioteca al alcance <i style="color: #fc4f00" class="fa fa-book"></i></span></p>
+                biblioteca al alcance <i style="color: #fc4f00" class="fa fa-book"></i></span></p>
     </footer>
     <!-- END: Footer-->
 

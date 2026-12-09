@@ -111,10 +111,6 @@ Requieren **Ollama en el servidor** (el navegador ya no habla con él). Modelos:
 - Logs en JSON (una línea por evento): `LOG_CHANNEL=json` escribe en `storage/logs/laravel.json.log`. Por defecto no cambia nada.
 - `docker compose up --build` levanta la app y un MongoDB 7 vacío (`ped_biblioteca_dev`) en http://localhost:8000. Es para desarrollo; no apunta a la base real.
 
-## Verificación en dos pasos (opcional)
-
-Con `AUTH_2FA=true` en `.env`, los **docentes y administradores** pueden activar un segundo factor TOTP (Google Authenticator, Aegis, etc.): `POST /api/v1/perfil/2fa/activar` devuelve el secreto y la URI `otpauth://` (una sola vez), `.../confirmar` con un código lo activa y `.../desactivar` exige un código válido. Con el 2FA activo, `POST /api/v1/sesion` responde `401` con `requiere_2fa: true` hasta recibir `codigo`; un código no se reutiliza y solo vale ±30 s. Los estudiantes nunca lo necesitan. Con `AUTH_2FA=false` (por defecto) todo funciona como antes y esas rutas responden `404`. **No hay recuperación automática:** si un docente pierde el teléfono, un administrador debe quitar `dos_factores` de su documento en `usuarios`. El secreto se guarda en `usuarios.dos_factores` y nunca sale en una respuesta.
-
 ## Respaldo y restauración de MongoDB
 
 ```bash
@@ -201,7 +197,7 @@ publicaciones) se sanean en el servidor con `App\Support\HtmlSeguro`.
 
 - **Tiempo real (N5):** la campana y los foros ya no consultan cada 10 s. `GET /api/v1/novedades` devuelve un resumen con `huella` y ETag (304 si nada cambió); el cliente (`resources/js/services/tiempoReal.ts`) sondea 10 s y espacia ×1,5 hasta 60 s sin cambios, se pausa con la pestaña oculta y se detiene ante 401/403/404/422. Con `TIEMPO_REAL_SSE=true` prefiere `GET /api/v1/eventos` (SSE, ventana de 25 s, máximo `TIEMPO_REAL_MAX` conexiones; 503 con `Retry-After` al pasarse) y cae al sondeo tras 2 errores seguidos. **Cada conexión SSE ocupa un proceso PHP**: úsalo con PHP-FPM/Apache; con `php -S` el canal se desactiva solo y se usa el sondeo.
 - **PWA (N7):** con `PWA=true` se sirve el manifiesto y se registra `public/sw.js` (generado en `npm run build` por `scripts/generar-sw.mjs`, ignorado por Git). Solo guarda contenido público (assets, catálogo, imágenes) y una carcasa anónima; la API personal nunca se cachea y al cerrar sesión se vacían los datos guardados. **Requiere HTTPS o `localhost`** (en `http://IP-de-la-red` el navegador no lo registra). Para apagarlo: `PWA=false` y recargar; para limpiar en un navegador, «Borrar datos del sitio».
-- **Accesibilidad y tema (N13):** `resources/css/tokens.css` (variables `--bp-*`, contraste AA, foco visible, enlace «Saltar al contenido», `prefers-reduced-motion`). Modo oscuro opcional con `TEMA_OSCURO=true` (interruptor en la barra superior; sigue al sistema hasta que el usuario elige). `tests/E2E/accesibilidad.spec.js` corre axe-core (0 críticas y 0 serias en 6 pantallas) y comprueba 375 px sin desplazamiento lateral.
+- **Accesibilidad y tema (N13):** `resources/css/tokens.css` (variables `--bp-*`, contraste AA, foco visible, enlace «Saltar al contenido», `prefers-reduced-motion`). `tests/E2E/accesibilidad.spec.js` corre axe-core (0 críticas y 0 serias en 6 pantallas) y comprueba 375 px sin desplazamiento lateral.
 - Las pruebas E2E levantan además un servidor con `PWA=true` en el puerto siguiente (`pwa.spec.js`) y siempre usan el build aunque haya `npm run dev` abierto.
 
 ## Tareas en segundo plano (N6)

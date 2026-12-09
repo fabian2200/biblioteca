@@ -11,7 +11,6 @@ use App\Http\Controllers\Api\V1\ContenidoController;
 use App\Http\Controllers\Api\V1\CorrectorController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DiccionarioController;
-use App\Http\Controllers\Api\V1\DosFactoresController;
 use App\Http\Controllers\Api\V1\FavoritosController;
 use App\Http\Controllers\Api\V1\ForoController;
 use App\Http\Controllers\Api\V1\HistorialController;
@@ -46,13 +45,6 @@ Route::middleware('autenticado')->controller(PerfilController::class)->group(fun
     Route::get('/perfil', 'ver')->name('perfil.ver');
     Route::put('/perfil', 'actualizar')->name('perfil.actualizar');
     Route::put('/perfil/password', 'cambiarPassword')->name('perfil.password');
-});
-
-// Verificación en dos pasos (solo con AUTH_2FA=true; docentes y administradores)
-Route::middleware('autenticado')->controller(DosFactoresController::class)->prefix('perfil/2fa')->group(function () {
-    Route::post('/activar', 'activar')->name('perfil.2fa.activar');
-    Route::post('/confirmar', 'confirmar')->name('perfil.2fa.confirmar');
-    Route::post('/desactivar', 'desactivar')->name('perfil.2fa.desactivar');
 });
 
 // Biblioteca personal: todo es del usuario con sesión (cada consulta se filtra por su id)

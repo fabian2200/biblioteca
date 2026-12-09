@@ -22,15 +22,10 @@ body.portada {
     --ev-tint-hover: rgba(20, 33, 61, .07);
     --ev-tint-press: rgba(20, 33, 61, .12);
 }
-html[data-tema="oscuro"] body.portada {
-    --ev-text: #F4F1E8;
-    --ev-glass-bg: rgba(28, 36, 56, .62);
-    --ev-glass-border: rgba(255, 255, 255, .14);
-    --ev-tint-hover: rgba(255, 255, 255, .10);
-    --ev-tint-press: rgba(255, 255, 255, .16);
-}
 
 /* ---------- Barra superior -> píldora flotante ---------- */
+body.portada:not(.portada-escena-lista) .header-navbar,
+body.portada:not(.portada-escena-lista) .header-navbar * { transition: none !important; } /* sin fundido desde los colores del tema anterior */
 body.portada .header-navbar {
     background: transparent !important;
     border: 0 !important;
@@ -60,6 +55,7 @@ body.portada .header-navbar .navbar-container ul.float-right {
     backdrop-filter: blur(16px) saturate(1.4);
 }
 body.portada .header-navbar ul.float-right > li {
+    transition: none !important; /* sin fundido desde el naranja/colores del tema anterior */
     display: flex;
     align-items: center;
     margin: 0 !important;
@@ -94,8 +90,7 @@ body.portada .header-navbar ul.float-right > li > a.btn-primary { background: va
 body.portada .header-navbar ul.float-right > li > a.btn-primary:hover { background: var(--ev-primary); transform: translateY(-1px); }
 /* Iconos sueltos (campana, tema, pantalla completa): redondos de 44 px */
 body.portada .header-navbar ul.float-right > li.dropdown-notification > a,
-body.portada .header-navbar ul.float-right > li > a.nav-link-expand,
-body.portada .header-navbar ul.float-right > li > a#bp-tema {
+body.portada .header-navbar ul.float-right > li > a.nav-link-expand {
     justify-content: center;
     width: 44px;
     height: 44px;
@@ -121,18 +116,26 @@ body.portada .header-navbar a:focus-visible {
     body.portada .header-navbar ul.float-right > li.btn > a { padding: 0 12px !important; font-size: .85rem; }
 }
 
+/* En móvil el tema colapsa esa barra: la píldora debe seguir visible (si no, no hay «Ingresar») */
+body.portada .header-navbar .navbar-container > .navbar-collapse { display: block !important; height: auto !important; visibility: visible !important; }
+/* Estilo Explora: solo texto en «Ingresar» (sin el icono heredado) */
+body.portada .header-navbar ul.float-right .fa-sign-in-alt { display: none; }
+
 /* ---------- Logo y buscador (más grandes) ---------- */
+body.portada #form-data { top: 0 !important; }
 body.portada #pagina_busqueda .col-lg-6.col-10 { flex: 0 0 auto; width: min(740px, 92%); max-width: none; }
 body.portada #img_logo_biblioped { left: 0; width: min(570px, 84%) !important; padding-top: 0 !important; }
 body.portada #speechToText { height: auto; padding: 18px 56px 18px 28px; font-size: 20px; }
 body.portada #pagina_busqueda .btn-md,
 body.portada #tipoBusqueda { font-size: 17px; }
-body.portada #pagina_busqueda .btn-md { height: 52px !important; padding-top: 0 !important; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+body.portada #pagina_busqueda .btn-md { height: 52px !important; padding: 0 !important; line-height: 1 !important; display: inline-flex; align-items: center; justify-content: center; gap: 8px; vertical-align: top; }
+body.portada #pagina_busqueda .btn-md i { line-height: 1; }
+body.portada #pagina_busqueda .btn-group { vertical-align: top; }
 body.portada #tipoBusqueda { height: 52px; border-radius: 7px; }
 
 /* ---------- Fondo 3D ---------- */
-.portada-escena { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-.portada-escena canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: filter 1s ease; }
+.portada-escena { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.portada-escena canvas { position: absolute; inset: 0; width: 100%; height: 100%; transform: scale(1.1); transition: filter 1s ease; } /* escalado: el desenfoque no deja borde claro */
 body.portada-3d #fondo { background-image: none !important; background-color: #efe0bd; }
 body.portada-3d #pagina_busqueda,
 body.portada-3d #pagina_busqueda .content-wrapper { position: relative; z-index: 2; backdrop-filter: none; background: transparent !important; }
@@ -151,7 +154,11 @@ body.portada-3d #img_logo_biblioped {
 }
 body.portada-3d #pagina_busqueda fieldset { transition: opacity .6s ease .55s, transform .6s ease .55s; }
 body.portada-3d #pagina_busqueda .row.py-2 { transition: opacity .6s ease .75s, transform .6s ease .75s; }
-body.portada-3d #speechToText { box-shadow: 0 14px 36px rgba(0, 0, 0, .45); border: 0; }
+body.portada-3d #speechToText { box-shadow: 0 14px 36px rgba(0, 0, 0, .45); border: 0; background: #fff !important; color: #14213D !important; }
+body.portada-3d #speechToText::placeholder { color: #a9b6cc !important; opacity: 1; }
+body.portada-3d #pagina_busqueda .btn-md, body.portada-3d #tipoBusqueda { box-shadow: 0 6px 16px rgba(0, 0, 0, .4); border-radius: 7px; }
+/* viñeta suave como en la maqueta */
+body.portada-3d .portada-escena:has(canvas)::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(90, 58, 20, .33) 100%); }
 
 /* Controles de la intro */
 .portada-ctl { position: fixed; right: 14px; bottom: 44px; z-index: 5; display: flex; gap: 8px; }
@@ -160,10 +167,27 @@ body.portada-3d #speechToText { box-shadow: 0 14px 36px rgba(0, 0, 0, .45); bord
     background: rgba(0, 0, 0, .62); color: #fff; font: 600 13px/1 "Fredoka", system-ui, sans-serif; cursor: pointer;
 }
 .portada-ctl button:focus-visible { outline: 3px solid #FFC83D; outline-offset: 2px; }
-.portada-pista { position: fixed; left: 50%; transform: translateX(-50%); bottom: 46px; white-space: nowrap; z-index: 3; margin: 0; font-size: 12px; color: #ffe6bdcc; pointer-events: none; }
-@media (max-width: 767px) { .portada-pista { display: none; } }
+@media (max-width: 767px) {
+        body.portada #speechToText { font-size: 16px; padding: 14px 48px 14px 20px; }
+    body.portada #pagina_busqueda .btn-md, body.portada #tipoBusqueda { width: min(260px, 100%) !important; margin: 0 0 12px !important; }
+    body.portada #pagina_busqueda .btn-group { display: block; margin: 0 !important; }
+}
 
 @media (prefers-reduced-motion: reduce) {
     .portada-escena canvas, body.portada-3d #img_logo_biblioped,
     body.portada-3d #pagina_busqueda fieldset, body.portada-3d #pagina_busqueda .row.py-2 { transition: none; }
 }
+
+/* Menús desplegables de la píldora: redondeados y sin el hueco superior del tema */
+body.portada .header-navbar ul.float-right .dropdown-menu { margin-top: 10px; padding-top: 6px; border: 1px solid var(--ev-glass-border); border-radius: 16px; box-shadow: 0 8px 32px rgba(20, 33, 61, .16); }
+body.portada .header-navbar ul.float-right .dropdown-user .dropdown-menu { top: 100%; }
+
+/* Barra de progreso (Pace) del tema anterior: no pinta nada sobre la portada */
+body.portada .pace { display: none !important; }
+
+/* El fondo del tema no debe asomar (franja arriba) mientras la escena carga */
+body.portada-3d, html:has(body.portada-3d) { background: #efe0bd !important; }
+
+/* El buscador espera a la escena: no se ve solo sobre el crema ni con el logo cargando tarde */
+body.portada-3d #pagina_busqueda .content-body { transition: opacity .5s ease; }
+body.portada-3d:not(.portada-escena-lista) #pagina_busqueda .content-body { opacity: 0; }

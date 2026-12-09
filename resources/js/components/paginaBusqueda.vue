@@ -1,11 +1,9 @@
 <template lang="">
     <div id="fondo">
         <div class="portada-escena" ref="escena" aria-hidden="true"></div>
-        <div class="portada-ctl" v-if="escenaLista">
-            <button type="button" v-if="!enfocada" @click="saltarIntro">{{ $t('portada.saltar') }} ▸</button>
-            <button type="button" v-else @click="verIntro">↻ {{ $t('portada.ver') }}</button>
+        <div class="portada-ctl" v-if="escenaLista && !enfocada">
+            <button type="button" @click="saltarIntro">{{ $t('portada.saltar') }} ▸</button>
         </div>
-        <p class="portada-pista" v-if="escenaLista" aria-hidden="true">{{ $t('portada.pista') }}</p>
         <div class="app-content container center-layout mt-2" id="pagina_busqueda">
         <div class="content-overlay"></div>
         <div class="content-wrapper" style="padding: 0rem">
@@ -18,7 +16,7 @@
                             action="{{ route('busqueda') }}" method="GET">
                             <div class="col-lg-6 col-10">
                                 <img class="mx-auto d-block pb-3 pt-4 width-65-per" id="img_logo_biblioped"
-                                :src="`img/logo_1_2.png`" alt="Stack Search">
+                                :src="`img/logo_1_2.png`" alt="BiblioPED, Tu biblioteca al alcance">
                                 <fieldset class="form-group position-relative">
                                     <input id="speechToText" name="textoBusqueda" type="text"
                                         class="form-control form-control-lg input-lg round" 
@@ -87,35 +85,39 @@ export default {
                 reducido: matchMedia('(prefers-reduced-motion: reduce)').matches,
                 introVista: this.introVista(),
             });
-            if (modo === 'estatica') { this.enfocar(true); return; }
-            body.classList.add(modo === 'intro' ? 'portada-intro' : 'portada-3d-sin-intro');
+            if (modo === 'estatica') { this.enfocar(true); this.listaPortada(); return; }
+            // El fondo crema y la píldora se ven ya; la escena aparece encima en cuanto carga.
+            body.classList.add(modo === 'intro' ? 'portada-intro' : 'portada-3d-sin-intro', 'portada-3d');
+            this.listaPortada();
             try {
                 const { crearEscena } = await import('../portada/escena.js');
                 if (!body.classList.contains('portada')) return; // ya se salió de la portada mientras cargaba
                 this.escena3d = crearEscena(this.$refs.escena, { modo, alEnfocar: this.enfocar });
-                body.classList.add('portada-3d');
                 this.escenaLista = true;
+                body.classList.add('portada-escena-lista');
                 try { sessionStorage.setItem(CLAVE_INTRO, '1'); } catch (e) { /* modo privado: la intro volverá a verse */ }
             } catch (e) {
                 console.warn('Portada 3D no disponible', e);
-                body.classList.remove('portada-intro', 'portada-3d-sin-intro');
+                body.classList.remove('portada-intro', 'portada-3d-sin-intro', 'portada-3d', 'portada-escena-lista');
                 this.enfocar(true);
             }
         },
+        // Ya está decidido qué se ve (3D o respaldo): se levanta el velo de carga del blade.
+        listaPortada() {
+            // Dos fotogramas después: así el CSS de la portada ya se pintó y no se ve ni un instante el estilo anterior.
+            requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('portada-cargando')));
+        },
         detenerPortada() {
+            this.listaPortada();
             if (this.escena3d) this.escena3d.destruir();
             this.escena3d = null;
-            document.body.classList.remove('portada', 'portada-3d', 'portada-intro', 'portada-3d-sin-intro', 'portada-enfocada');
+            document.body.classList.remove('portada', 'portada-3d', 'portada-intro', 'portada-3d-sin-intro', 'portada-enfocada', 'portada-escena-lista');
         },
         enfocar(valor) {
             this.enfocada = valor;
             document.body.classList.toggle('portada-enfocada', valor);
         },
         saltarIntro() { if (this.escena3d) this.escena3d.saltar(); },
-        verIntro() {
-            document.body.classList.add('portada-intro');
-            if (this.escena3d) this.escena3d.repetir();
-        },
         hayWebgl() {
             try {
                 const c = document.createElement('canvas');

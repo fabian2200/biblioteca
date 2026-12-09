@@ -18,7 +18,7 @@ class OcultarCredenciales
         $respuesta = $next($request);
 
         if ($respuesta instanceof JsonResponse) {
-            // El secreto de la verificación en dos pasos (dos_factores) tampoco sale nunca en una respuesta.
+            // La función de verificación en dos pasos se retiró, pero usuarios antiguos pueden conservar el campo dos_factores en Mongo: nunca sale en una respuesta.
             $respuesta->setData(self::quitarClave(self::quitarClave($respuesta->getData(false)), 'dos_factores'));
         }
 

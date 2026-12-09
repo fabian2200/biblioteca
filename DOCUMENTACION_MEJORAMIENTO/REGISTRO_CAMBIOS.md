@@ -332,3 +332,17 @@ Plan: `docs/superpowers/plans/2026-12-07-fase-9c1-estadisticas-estado-e-i18n.md`
 - **Logo y buscador** un ~30 % más grandes.
 - **Pruebas:** `tests/JS/portada.test.mjs` (decisiones puras) y `tests/E2E/portada.spec.js` (píldora, canvas, intro una vez por sesión, reducir movimiento). E2E 42/42 en local.
 - **Pendiente:** extender el estilo Explora al resto de pantallas; medir fps en equipos modestos (el boceto marcó 16–18 fps con render por software).
+
+## Retirada de la verificación en dos pasos (2FA)
+
+- Se quitó la función completa: `DosFactoresController`, `DosFactoresService`, `Totp`, la petición `CodigoDosFactoresRequest`, las rutas `perfil/2fa/*`, el campo de código del modal de ingreso (`sesion.js` y `vue.blade.php`), la bandera `AUTH_2FA` (`config/seguridad.php`, `.env.example`) y su documentación OpenAPI y README.
+- Pruebas retiradas con ella: `DosFactoresTest`, `TotpTest` y `tests/E2E/dosfactores.spec.js`; en `playwright.config.js` desaparece el proyecto `dos-factores` y su servidor del puerto +2.
+- El login vuelve a ser solo correo y contraseña.
+- **Datos viejos:** no se tocó Mongo. Los usuarios que activaron 2FA conservan el campo `dos_factores` (con su secreto) y ya no se usa. `OcultarCredenciales` sigue quitándolo de toda respuesta de la API. Para borrarlo: `db.usuarios.updateMany({}, {$unset: {dos_factores: ""}})` (colección de usuarios de la base real; hazlo tú con respaldo).
+- Los informes y planes históricos de fases anteriores conservan la mención como registro de lo que se hizo entonces.
+
+## Retirada del modo oscuro
+
+- Se quitó la función completa: la bandera `TEMA_OSCURO` (`config/app.php`, `.env.example`), el interruptor de la barra y el script de arranque (`vue.blade.php`), `resources/js/tema/modo.js` y su prueba `modo.test.mjs`, las reglas `html[data-tema="oscuro"]` de `tokens.css` y `portada.css`, y las dos pruebas E2E de modo oscuro en `accesibilidad.spec.js`. El servidor E2E principal ya no lleva `TEMA_OSCURO`.
+- La interfaz es solo clara. Los tokens de contraste AA, el foco visible y el enlace «Saltar al contenido» (N13) se mantienen.
+- Un navegador que guardó `localStorage.tema` conserva esa clave sin efecto.

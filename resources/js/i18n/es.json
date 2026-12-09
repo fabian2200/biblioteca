@@ -166,8 +166,6 @@
         "pensandoRespuesta": "Pensando respuesta..."
     },
     "portada": {
-        "saltar": "Saltar intro",
-        "ver": "Ver intro",
-        "pista": "Mueve el ratón para mirar · pasa el cursor por los libros"
+        "saltar": "Saltar intro"
     }
 }

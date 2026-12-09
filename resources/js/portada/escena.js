@@ -8,10 +8,10 @@ const DURACION_INTRO = 2.6;
 /**
  * @param {HTMLElement} padre  contenedor donde se inserta el canvas
  * @param {{modo:'estatica'|'intro'|'sin-intro', alEnfocar:(enfocado:boolean)=>void}} opc
- * @returns {{destruir:()=>void, saltar:()=>void, repetir:()=>void}}
+ * @returns {{destruir:()=>void, saltar:()=>void}}
  */
 export function crearEscena(padre, { modo, alEnfocar }) {
-const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.setPixelRatio(pixelRatio(devicePixelRatio));R.setSize(innerWidth,innerHeight);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.92;padre.appendChild(R.domElement);
+const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.setPixelRatio(pixelRatio(devicePixelRatio));R.setSize(innerWidth,innerHeight,false);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.92;padre.appendChild(R.domElement);
 const S=new THREE.Scene();const FOG=0xf2e4c2;S.background=new THREE.Color(FOG);S.fog=new THREE.Fog(FOG,24,100);
 const cam=new THREE.PerspectiveCamera(44,1,.1,120);
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -106,12 +106,11 @@ function frame(){if(!vivo)return;const t=clock.getElapsedTime();
  const a=dg.attributes.position;for(let i=0;i<N;i++){a.array[i*3+1]+=.0007+Math.sin(t*.5+i)*.0003;a.array[i*3]+=Math.sin(t*.15+i)*.0003;if(a.array[i*3+1]>4.1)a.array[i*3+1]=.2}a.needsUpdate=true;
  active.forEach(o=>{const it=o.it;it.out+=(it.tout-it.out)*.07;setM(o.im,o.i,it);o.im.instanceMatrix.needsUpdate=true;if(Math.abs(it.tout-it.out)<.002){it.out=it.tout;setM(o.im,o.i,it);active.delete(o)}});
  R.render(S,cam);raf=requestAnimationFrame(frame)}
-function ajustar(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(modo==='estatica')R.render(S,cam)}
+function ajustar(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(modo==='estatica')R.render(S,cam)}
 addEventListener('resize',ajustar);ajustar();
 if(modo==='estatica'){enfocar();cam.position.set(0,1.75,-6);cam.lookAt(0,1.8,-20);R.render(S,cam)}else frame();
 return {
  saltar(){t0=performance.now()-DURACION_INTRO*1000},
- repetir(){enfocado=false;alEnfocar(false);t0=performance.now()},
  destruir(){vivo=false;cancelAnimationFrame(raf);clearInterval(intervaloPeek);removeEventListener('pointermove',alMover);removeEventListener('resize',ajustar);
   S.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;(Array.isArray(m)?m:m?[m]:[]).forEach(x=>{x.map&&x.map.dispose();x.dispose()})});R.dispose();R.domElement.remove()}
 }}

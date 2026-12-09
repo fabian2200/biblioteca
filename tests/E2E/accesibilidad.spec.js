@@ -69,7 +69,9 @@ test('accesibilidad: inicio, resultados, contenido y login (anónimo)', async ({
     await page.goto('/');
     await page.locator('[data-target="#modalLoginForm"]').first().click();
     await expect(page.locator('#modalLoginForm')).toBeVisible();
-    await page.waitForTimeout(600);
+    // La portada desvanece logo y buscador al cargar la escena 3D: axe debe medir con las transiciones ya terminadas.
+    await expect(page.locator('body.portada-escena-lista')).toBeAttached({ timeout: 20000 });
+    await page.waitForTimeout(1800);
     await analizar(page, 'login');
 });
 
@@ -81,29 +83,6 @@ test('accesibilidad: pantallas del docente', async ({ page }) => {
     await page.goto('/foros-profesor');
     await esperar(page);
     await analizar(page, 'foros-profesor');
-});
-
-test('modo oscuro: el interruptor lo activa, se recuerda al recargar y sigue cumpliendo AA', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'light' });
-    await page.goto('/');
-    await esperar(page);
-    await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro');
-    await page.locator('#bp-tema').click();
-    await expect(page.locator('html')).toHaveAttribute('data-tema', 'oscuro');
-    await page.reload();
-    await esperar(page);
-    await expect(page.locator('html')).toHaveAttribute('data-tema', 'oscuro');
-    await analizar(page, 'inicio');
-    await page.locator('#bp-tema').click();
-    await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro');
-});
-
-test('modo oscuro: sin preferencia guardada sigue al sistema', async ({ browser }) => {
-    const ctx = await browser.newContext({ colorScheme: 'dark' });
-    const page = await ctx.newPage();
-    await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-tema', 'oscuro');
-    await ctx.close();
 });
 
 test('móvil 375 px: sin desplazamiento horizontal en las pantallas públicas', async ({ browser }) => {

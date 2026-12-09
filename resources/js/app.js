@@ -1,6 +1,5 @@
 import './bootstrap';
 import '../css/tokens.css';
-import { iniciarTema } from './tema/modo.js';
 
 import { createApp } from 'vue'
 import App from './components/App.vue'
@@ -24,4 +23,3 @@ window.addEventListener('unhandledrejection', evento => {
     }
 });
 
-iniciarTema();

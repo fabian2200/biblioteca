@@ -54,8 +54,6 @@
         "cancelar": "Cancel"
     },
     "portada": {
-        "saltar": "Skip intro",
-        "ver": "Replay intro",
-        "pista": "Move the mouse to look around · hover over the books"
+        "saltar": "Skip intro"
     }
 }

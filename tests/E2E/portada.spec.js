@@ -35,7 +35,7 @@ test('portada: con "reducir movimiento" no hay canvas y se ve el estado final', 
 test('portada: la intro se ve una sola vez por sesión', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('body.portada-intro')).toBeAttached();
-    await expect(page.locator('body.portada-3d')).toBeAttached({ timeout: 20000 }); // la intro se da por vista cuando la escena ya cargó
+    await expect(page.locator('.portada-escena canvas')).toBeAttached({ timeout: 20000 }); // la intro se da por vista cuando la escena ya cargó
     await page.reload();
     await expect(page.locator('body.portada-3d-sin-intro')).toBeAttached({ timeout: 20000 });
     await expect(page.locator('body.portada-intro')).toHaveCount(0);

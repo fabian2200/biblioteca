@@ -20,7 +20,7 @@
     --bp-pie-texto: #cfd8dc;
     --bp-pie-enlace: #4fd6d9;
 
-    /* Superficies y texto base (el modo oscuro las redefine) */
+    /* Superficies y texto base */
     --bp-superficie: #ffffff;
     --bp-superficie-2: #f5f7fa;
     --bp-texto: #333a45;
@@ -86,32 +86,6 @@ a.page-link, .dataTables_wrapper .paginate_button a { color: var(--bp-primario-t
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
-
-/* --- Modo oscuro (solo si TEMA_OSCURO=true; ver resources/js/tema/modo.js) ------------------------------------------------- */
-html[data-tema="oscuro"] {
-    color-scheme: dark;
-    --bp-superficie: #1b2230;
-    --bp-superficie-2: #141a25;
-    --bp-texto: #e6eaf0;
-    --bp-borde: #34405a;
-    --bp-primario-texto: #4fd6d9;
-    --bp-texto-atenuado: #a9b6c3;
-    --bp-exito-texto: #5fe0b4;
-    --bp-peligro-texto: #ff8a9a;
-}
-html[data-tema="oscuro"] body,
-html[data-tema="oscuro"] .app-content, html[data-tema="oscuro"] .content-wrapper { background-color: var(--bp-superficie-2) !important; color: var(--bp-texto); }
-html[data-tema="oscuro"] .card, html[data-tema="oscuro"] .modal-content, html[data-tema="oscuro"] .dropdown-menu,
-html[data-tema="oscuro"] .list-group-item, html[data-tema="oscuro"] .table, html[data-tema="oscuro"] .bg-white,
-html[data-tema="oscuro"] .form-control, html[data-tema="oscuro"] .page-link, html[data-tema="oscuro"] .breadcrumb {
-    background-color: var(--bp-superficie) !important; color: var(--bp-texto) !important; border-color: var(--bp-borde) !important;
-}
-html[data-tema="oscuro"] h1, html[data-tema="oscuro"] h2, html[data-tema="oscuro"] h3, html[data-tema="oscuro"] h4,
-html[data-tema="oscuro"] h5, html[data-tema="oscuro"] h6, html[data-tema="oscuro"] p, html[data-tema="oscuro"] label,
-html[data-tema="oscuro"] td, html[data-tema="oscuro"] th, html[data-tema="oscuro"] li, html[data-tema="oscuro"] span { color: var(--bp-texto); }
-html[data-tema="oscuro"] a { color: var(--bp-primario-texto); }
-html[data-tema="oscuro"] .btn-primary, html[data-tema="oscuro"] .btn-warning, html[data-tema="oscuro"] .btn-success, html[data-tema="oscuro"] .nav-link-label,
-html[data-tema="oscuro"] .header-navbar a, html[data-tema="oscuro"] .btn-primary * { color: #fff; }
 
 /* Paneles deslizables (filtros) que esperan fuera de pantalla no deben crear desplazamiento horizontal en móvil. */
 html, body { overflow-x: clip; }
