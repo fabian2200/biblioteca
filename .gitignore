@@ -23,4 +23,5 @@ Caracterizacion.zip
 /tests/E2E/.sesiones
 /public/build
 /public/tema
+/public/sw.js
 /storage/framework/phpstan

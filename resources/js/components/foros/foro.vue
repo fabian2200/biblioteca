@@ -92,7 +92,7 @@
                         </div>
                         <div class="card-content collapse show">
                             <div id="search-results" class="card-body" v-html="$sanear(item.respuesta)"></div>
-                            <a type="button" @click="mostrarOcultar(index)" style="margin-left: 25px; text-decoration: underline; color: #009c9f">Mostrtar/ocultar  respuestas ({{ item.respuestas.length }})</a>
+                            <a type="button" @click="mostrarOcultar(index)" style="margin-left: 25px; text-decoration: underline; color: var(--bp-primario-texto)">Mostrtar/ocultar  respuestas ({{ item.respuestas.length }})</a>
                             <div v-if="foro.estado == 'Cerrado'" style="height: 20px"></div>
                             <div style="margin: 10px; display: none; opacity: 0;" :id="'caja_comentarios'+index" class="miDiv">
                                 <div v-for="(item2, index2) in item.respuestas" :key="index" class="media ml-4" style="margin-top: 10px; border-top: 1px solid #80808052; position: relative; padding-top: 12px; margin-right: 100px;">
@@ -169,6 +169,7 @@
     import '@vueup/vue-quill/dist/vue-quill.snow.css';
     import Swal from 'sweetalert2';
 import { sanear } from '../../utils/sanear';
+import { suscribirNovedades } from '../../services/novedades';
 
     export default {
         props: ['id'],
@@ -196,7 +197,9 @@ import { sanear } from '../../utils/sanear';
                 editorContent: "",
                 sessionData: {},
                 id_usuariosession: "",
-                intervalId: "",
+                huellaForo: null,
+                cancelarNovedades: null,
+                desmontado: false,
                 editandoRespuesta: false,
                 id_comentario_editar: null
             };
@@ -204,10 +207,18 @@ import { sanear } from '../../utils/sanear';
         mounted() {
             this.verificarLogin();
             this.getSessionData();
-            this.intervalId = setInterval(this.consultarComentariosForo, 5000);
+            // El foro se recarga cuando cambia su huella en el servidor (SSE o sondeo adaptativo), no cada 5 s.
+            suscribirNovedades({ foro: this.id }, resumen => {
+                const huella = resumen.foro && resumen.foro.huella;
+                if (this.huellaForo !== null && huella !== this.huellaForo) this.consultarComentariosForo();
+                this.huellaForo = huella;
+            }).then(cancelar => {
+                if (this.desmontado) cancelar(); else this.cancelarNovedades = cancelar;
+            });
         },
-        beforeDestroy() {
-            clearInterval(this.intervalId);
+        beforeUnmount() {
+            this.desmontado = true;
+            if (this.cancelarNovedades) this.cancelarNovedades();
         },
         methods: {
             goBack() {

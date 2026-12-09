@@ -131,6 +131,15 @@ return [
     |
     */
 
+    // Aplicación instalable y modo sin conexión (service worker). Solo funciona en HTTPS o localhost.
+    'pwa' => (bool) env('PWA', false),
+
+    // Modo oscuro opcional (N13): muestra el interruptor y respeta prefers-color-scheme.
+    'tema_oscuro' => (bool) env('TEMA_OSCURO', false),
+
+    // Solo lo activa tests/E2E/servidor.php: las pruebas E2E usan el build aunque haya un `npm run dev` abierto.
+    'e2e_sin_vite_hot' => (bool) env('E2E_SIN_VITE_HOT', false),
+
     'timezone' => 'UTC',
 
     /*

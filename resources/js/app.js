@@ -1,4 +1,6 @@
 import './bootstrap';
+import '../css/tokens.css';
+import { iniciarTema } from './tema/modo.js';
 
 import { createApp } from 'vue'
 import App from './components/App.vue'
@@ -6,12 +8,14 @@ import router from './router.js'
 import { pinia } from './pinia'
 import { i18n } from './i18n'
 import { iniciar as iniciarShell } from './shell'
+import { registrarPwa } from './pwa/registrar'
 import { sanear } from './utils/sanear'
 
 const app = createApp(App)
 app.config.globalProperties.$sanear = sanear
 app.use(pinia).use(i18n).use(router).mount('#app')
 iniciarShell()
+registrarPwa()
 
 // Los errores de la API ya se avisaron en http_services.js: no se repiten como "Uncaught (in promise)".
 window.addEventListener('unhandledrejection', evento => {
@@ -19,3 +23,5 @@ window.addEventListener('unhandledrejection', evento => {
         evento.preventDefault();
     }
 });
+
+iniciarTema();

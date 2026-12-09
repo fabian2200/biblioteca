@@ -14,6 +14,15 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="asset-base" content="{{ asset('') }}">
     <link rel="shortcut icon" type="image/png" href="{{ asset('/img/isotipo.png') }}">
+    @if (config('app.tema_oscuro'))
+        <meta name="tema-oscuro" content="1">
+        <script>try{var t=localStorage.getItem('tema');if(t!=='claro'&&t!=='oscuro'){t=matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro'}document.documentElement.setAttribute('data-tema',t)}catch(e){}</script>
+    @endif
+    @if (config('app.pwa'))
+        <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+        <meta name="theme-color" content="#009c9f">
+        <meta name="pwa" content="{{ asset('sw.js') }}">
+    @endif
 
     @php $tema = json_decode((string) @file_get_contents(public_path('tema/manifest.json')), true) ?: []; @endphp
     <!-- CSS del tema empaquetado por scripts/empaquetar-tema.mjs (el orden original está en ese script) -->
@@ -156,6 +165,7 @@
 <body class="vertical-layout vertical-menu 2-columns menu-expanded fixed-navbar" data-open="click"
     data-menu="vertical-menu" data-col="content-left-sidebar"data-col="2-columns"
     style="background-color: #f5f7fa; overflow-y: auto">
+    <a class="bp-saltar" href="#app">Saltar al contenido</a>
     <!-- BEGIN: Header-->
     <nav
         class="header-navbar navbar-expand-md navbar navbar-with-menu fixed-top navbar-dark navbar-border navbar-brand-center">
@@ -245,10 +255,10 @@
             </div>
             <div class="navbar-container container center-layout" style="max-width: 100%;">
                 <div class="collapse navbar-collapse" id="navbar-mobile">
-                    <ul class="nav navbar-nav mr-auto float-left">
-                        <a href="/"><img class="brand-logo" alt="stack admin logo"
+                    <div class="nav navbar-nav mr-auto float-left">
+                        <a href="/"><img class="brand-logo" alt="BiblioPED, inicio"
                                 src="{{ asset('img/letras.png') }}" height="40"></a>
-                    </ul>
+                    </div>
                     <ul class="nav navbar-nav float-right">
                         <!--
                         <li class="nav-item" style="display: flex; justify-content: center; align-items: center; margin-right: 20px">
@@ -392,7 +402,10 @@
                                 </ul>
                             </li>
                         @endif    
-                        <li class="nav-item d-none d-md-block"><a class="nav-link nav-link-expand" href="#">
+                        @if (config('app.tema_oscuro'))
+                        <li class="nav-item"><a class="nav-link" id="bp-tema" href="#" role="button" aria-pressed="false" aria-label="Modo oscuro"><i class="ficon feather icon-moon"></i></a></li>
+                        @endif
+                        <li class="nav-item d-none d-md-block"><a class="nav-link nav-link-expand" href="#" aria-label="Pantalla completa">
                             <i class="ficon feather icon-maximize"></i></a>
                         </li>
                     </ul>
@@ -481,7 +494,7 @@
                                                                 <button style="width: 48%" id="btnLogin"
                                                                     class="btn btn-outline-success btn-block"><i
                                                                         class="feather icon-user"></i> Iniciar Sesión</button>
-                                                                <button data-dismiss="modal" aria-label="Close"
+                                                                <button data-dismiss="modal"
                                                                     style="width: 48%; margin: 0"
                                                                     class="btn btn-outline-danger btn-block"><i
                                                                         class="feather icon-x"></i> Cancelar</button>
@@ -505,7 +518,7 @@
                                                             </div>
                                                             <div class="col-5">
                                                                 <fieldset class="form-group position-relative has-icon-left field">
-                                                                    <select name="sexo" class="form-control">
+                                                                    <select name="sexo" class="form-control" aria-label="Sexo">
                                                                         <option value="">Seleccione su sexo</option>
                                                                         <option value="Masculino">Masculino</option>
                                                                         <option value="Femenino">Femenino</option>
@@ -529,7 +542,7 @@
                                                         <div class="row">
                                                             <div class="col-4">
                                                                 <fieldset class="form-group position-relative has-icon-left field">
-                                                                    <select name="grado" class="form-control">
+                                                                    <select name="grado" class="form-control" aria-label="Grado">
                                                                         <option value="">Seleccione su grado</option>
                                                                         <option value="1">1º</option>
                                                                         <option value="2">2º</option>
@@ -550,7 +563,7 @@
                                                             </div>
                                                             <div class="col-4">
                                                                 <fieldset class="form-group position-relative has-icon-left field">
-                                                                    <select name="grupo" class="form-control">
+                                                                    <select name="grupo" class="form-control" aria-label="Grupo">
                                                                         <option value="">Seleccione su grupo</option>
                                                                         <option value="Grupo 1">Grupo 1</option>
                                                                         <option value="Grupo 2">Grupo 2</option>
@@ -570,7 +583,7 @@
                                                             </div>
                                                             <div class="col-4">
                                                                 <fieldset class="form-group position-relative has-icon-left field">
-                                                                    <select name="jornada" class="form-control">
+                                                                    <select name="jornada" class="form-control" aria-label="Jornada">
                                                                         <option value="">Jornada</option>
                                                                         <option value="Mañana">Mañana</option>
                                                                         <option value="Tarde">Tarde</option>
@@ -608,7 +621,7 @@
                                                             <button style="width: 48%" id="btnRegistrar" class="btn btn-outline-success btn-block">
                                                                 <i class="feather icon-user"></i> Registrate
                                                             </button>
-                                                            <button data-dismiss="modal" aria-label="Close" style="width: 48%; margin: 0" class="btn btn-outline-danger btn-block">
+                                                            <button data-dismiss="modal" style="width: 48%; margin: 0" class="btn btn-outline-danger btn-block">
                                                                 <i class="feather icon-x"></i> Cancelar
                                                             </button>
                                                         </div>

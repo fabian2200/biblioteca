@@ -1,6 +1,8 @@
 import { http } from '../services/http_services';
 import { verNotificaciones } from './notificaciones';
 import { pinia } from '../pinia';
+import { limpiarCachesPwa } from '../pwa/registrar';
+import { suscribirNovedades } from '../services/novedades';
 import { useSesion } from '../stores/sesion';
 
 // Login, registro y cierre de sesión del shell (los modales viven en vue.blade.php).
@@ -69,6 +71,7 @@ async function cerrarSesion(e) {
     try {
         await http().delete('/api/v1/sesion');
         useSesion(pinia).cerrar();
+        limpiarCachesPwa();
         setTimeout(() => { window.location.href = '/'; }, 1000);
     } catch (error) {
         avisarSiHaceFalta(error);
@@ -90,8 +93,15 @@ export function iniciarShell() {
 
     useSesion(pinia).cargar().then(data => {
         if (data && data.id != null) {
-            verNotificaciones();
-            setInterval(verNotificaciones, 10000);
+            // Con sesión: la campana se actualiza cuando cambian las notificaciones (SSE o sondeo adaptativo), no cada 10 s.
+            let anterior = null;
+            suscribirNovedades({}, resumen => {
+                const actual = JSON.stringify(resumen.notificaciones);
+                if (actual !== anterior) {
+                    anterior = actual;
+                    verNotificaciones();
+                }
+            });
         }
     }).catch(() => {});
 }

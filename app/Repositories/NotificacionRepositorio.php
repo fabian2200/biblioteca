@@ -25,6 +25,22 @@ class NotificacionRepositorio extends Repositorio
         return $notificaciones;
     }
 
+    /**
+     * Cuántas notificaciones del usuario siguen sin abrir y cuál es la última (para detectar novedades sin traer los documentos).
+     *
+     * @return array{pendientes: int, ultima: ?string}
+     */
+    public function resumen(string $idUsuario): array
+    {
+        $filtro = ['$or' => [['id_estudiante' => $idUsuario], ['id_usuario' => $idUsuario]]];
+        $ultima = null;
+        foreach ($this->col()->find($filtro, ['sort' => ['_id' => -1], 'limit' => 1, 'projection' => ['_id' => 1]])->toArray() as $n) {
+            $ultima = (string) $n->_id;
+        }
+
+        return ['pendientes' => $this->col()->countDocuments($filtro + ['estado' => 'cerrado']), 'ultima' => $ultima];
+    }
+
     /** Avisa a un estudiante (tipo 0 = recomendación, 1 = invitación a foro). */
     public function avisarEstudiante(string $idDocente, string $idEstudiante, string $ruta, string $tema, int $tipo, ?string $rutaForo = null): void
     {

@@ -399,7 +399,7 @@ export default {
             this.chart5 = chart;
             this.loading = false;
         },
-        beforeDestroy() {
+        beforeUnmount() {
             if (this.chart) {
                 this.chart.dispose();
             }

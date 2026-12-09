@@ -23,7 +23,7 @@
                             <div class="heading-elements">
                                 <ul class="list-inline mb-0">
                                     <li data-toggle="tooltip" data-placement="top" title="Retroceder"><a @click="goBack"><i class="fa-2x fas fa-arrow-left"></i></a></li>
-                                    <li data-toggle="tooltip" data-placement="top" title="Marcar como favorito"><a @click="agregarFavorito"><i :class="favorito == true ? 'fas fa-star fa-2x' : 'far fa-star fa-2x'" :style="favorito ? 'color: #009c9f' : 'color: #404e67'"></i></a></li>
+                                    <li data-toggle="tooltip" data-placement="top" title="Marcar como favorito"><a @click="agregarFavorito"><i :class="favorito == true ? 'fas fa-star fa-2x' : 'far fa-star fa-2x'" :style="favorito ? 'color: var(--bp-primario-texto)' : 'color: #404e67'"></i></a></li>
                                     <li data-toggle="tooltip" data-placement="top" title="Maximizar"><a data-action="expand"><i class="fas fa-compress fa-2x"></i></a></li>
                                 </ul>
                             </div>

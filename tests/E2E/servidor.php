@@ -10,6 +10,8 @@ $pedida = getenv('E2E_BASE') ?: '';
 if ($pedida !== '' && (str_ends_with($pedida, '_copia_test') || $pedida === 'ped_biblioteca_dev')) {
     $base = $pedida;
 }
+putenv('E2E_SIN_VITE_HOT=1');
+$_ENV['E2E_SIN_VITE_HOT'] = $_SERVER['E2E_SIN_VITE_HOT'] = '1';
 putenv("MONGO_DATABASE=$base");
 $_ENV['MONGO_DATABASE'] = $base;
 $_SERVER['MONGO_DATABASE'] = $base;

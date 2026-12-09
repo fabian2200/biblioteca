@@ -2,13 +2,14 @@
     "private": true,
     "scripts": {
         "dev": "vite",
-        "build": "node scripts/empaquetar-tema.mjs && vite build",
+        "build": "node scripts/empaquetar-tema.mjs && vite build && node scripts/generar-sw.mjs",
         "e2e": "playwright test",
         "tipos": "vue-tsc --noEmit",
-        "test:js": "node --test tests/JS/sanear.test.mjs tests/JS/corrector.test.mjs tests/JS/asistente.test.mjs tests/JS/sesion.test.mjs tests/JS/i18n.test.mjs",
+        "test:js": "node --test tests/JS/sanear.test.mjs tests/JS/corrector.test.mjs tests/JS/asistente.test.mjs tests/JS/sesion.test.mjs tests/JS/i18n.test.mjs tests/JS/tiempoReal.test.mjs tests/JS/pwa.test.mjs tests/JS/modo.test.mjs",
         "predev": "node scripts/empaquetar-tema.mjs"
     },
     "devDependencies": {
+        "@axe-core/playwright": "^4.14.1",
         "@playwright/test": "^1.65.2",
         "@vitejs/plugin-vue": "^6.1.1",
         "jsdom": "^31.0.1",

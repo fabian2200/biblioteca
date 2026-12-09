@@ -196,3 +196,10 @@ php artisan contenido:sanear --aplicar --confirmo-respaldo    # limpia nombres, 
 Las entradas se validan con `FormRequest` (`app/Http/Requests`): un dato inválido responde `422` con
 `{mensaje, campo, errores}` y un identificador mal formado nunca produce `500`. Los textos con HTML (nombres, foros,
 publicaciones) se sanean en el servidor con `App\Support\HtmlSeguro`.
+
+## Tiempo real, PWA y accesibilidad
+
+- **Tiempo real (N5):** la campana y los foros ya no consultan cada 10 s. `GET /api/v1/novedades` devuelve un resumen con `huella` y ETag (304 si nada cambió); el cliente (`resources/js/services/tiempoReal.ts`) sondea 10 s y espacia ×1,5 hasta 60 s sin cambios, se pausa con la pestaña oculta y se detiene ante 401/403/404/422. Con `TIEMPO_REAL_SSE=true` prefiere `GET /api/v1/eventos` (SSE, ventana de 25 s, máximo `TIEMPO_REAL_MAX` conexiones; 503 con `Retry-After` al pasarse) y cae al sondeo tras 2 errores seguidos. **Cada conexión SSE ocupa un proceso PHP**: úsalo con PHP-FPM/Apache, no con `php -S`.
+- **PWA (N7):** con `PWA=true` se sirve el manifiesto y se registra `public/sw.js` (generado en `npm run build` por `scripts/generar-sw.mjs`, ignorado por Git). Solo guarda contenido público (assets, catálogo, imágenes) y una carcasa anónima; la API personal nunca se cachea y al cerrar sesión se vacían los datos guardados. **Requiere HTTPS o `localhost`** (en `http://IP-de-la-red` el navegador no lo registra). Para apagarlo: `PWA=false` y recargar; para limpiar en un navegador, «Borrar datos del sitio».
+- **Accesibilidad y tema (N13):** `resources/css/tokens.css` (variables `--bp-*`, contraste AA, foco visible, enlace «Saltar al contenido», `prefers-reduced-motion`). Modo oscuro opcional con `TEMA_OSCURO=true` (interruptor en la barra superior; sigue al sistema hasta que el usuario elige). `tests/E2E/accesibilidad.spec.js` corre axe-core (0 críticas y 0 serias en 6 pantallas) y comprueba 375 px sin desplazamiento lateral.
+- Las pruebas E2E levantan además un servidor con `PWA=true` en el puerto siguiente (`pwa.spec.js`) y siempre usan el build aunque haya `npm run dev` abierto.

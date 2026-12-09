@@ -1148,6 +1148,32 @@ paths:
         "200": { description: "Historial, palabras más buscadas y mapa de calor." }
         "401": { $ref: "#/components/responses/NoAutenticado" }
         "403": { $ref: "#/components/responses/Prohibido" }
+  /novedades:
+    get:
+      operationId: verNovedades
+      summary: Resumen de novedades del usuario (sondeo con ETag)
+      description: Notificaciones pendientes, total de publicaciones de la comunidad y, con `foro`, la huella de ese foro. Con `If-None-Match` igual al ETag responde 304 sin cuerpo.
+      parameters:
+        - { name: foro, in: query, schema: { type: string } }
+      responses:
+        "200": { description: "Resumen con `huella`." }
+        "304": { description: "Sin cambios." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/Prohibido" }
+        "404": { description: "Foro no encontrado." }
+        "422": { description: "Identificador de foro inválido." }
+  /eventos:
+    get:
+      operationId: verEventos
+      summary: Canal de eventos (SSE) con el mismo resumen
+      description: Solo con TIEMPO_REAL_SSE=true (si no, 404). Cada conexión dura unos 25 s y el navegador se reconecta. Con demasiadas conexiones responde 503 con Retry-After.
+      parameters:
+        - { name: foro, in: query, schema: { type: string } }
+      responses:
+        "200": { description: "text/event-stream con eventos `novedades`." }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "404": { description: "Canal desactivado." }
+        "503": { description: "Demasiadas conexiones." }
   /estadisticas/uso:
     get:
       operationId: verEstadisticasUso

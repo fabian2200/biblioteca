@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sin conexión - BiblioPED</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f5f7fa; color: #333; text-align: center; padding: 1rem; }
+        main { max-width: 28rem; }
+        h1 { color: #006e70; }
+        button { background: #009c9f; color: #fff; border: 0; border-radius: 0.5rem; padding: 0.75rem 1.5rem; font-size: 1rem; cursor: pointer; }
+        button:focus-visible { outline: 3px solid #333; outline-offset: 2px; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Sin conexión</h1>
+        <p>No se pudo llegar a la biblioteca. Revisa la red del colegio e inténtalo de nuevo. Lo que ya consultaste puede seguir disponible.</p>
+        <button type="button" onclick="location.reload()">Reintentar</button>
+    </main>
+</body>
+</html>

@@ -8,6 +8,7 @@ use App\Support\Ia\ProveedorIa;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -26,6 +27,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configurarLimitadores();
+
+        // Pruebas E2E: usar siempre el build (lo que reciben los usuarios) aunque haya un `npm run dev` abierto con public/hot.
+        if (config('app.e2e_sin_vite_hot')) {
+            Vite::useHotFile(storage_path('framework/sin-vite-hot'));
+        }
     }
 
     private function configurarLimitadores(): void

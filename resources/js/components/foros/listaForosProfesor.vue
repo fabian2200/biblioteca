@@ -57,9 +57,9 @@
                                             <tbody>
                                                 <tr v-for="(item, index) in foros" :key="index">
                                                     <td style="text-align: center"><i :style="item.estado == 'Abierto' ? 'color: green' : 'color: red'" class="fas fa-circle"></i></td>
-                                                    <td><img style="width: 30px; height: 30px" :src="item.profesor.imagen"> <strong>{{ item.profesor.nombre }}</strong> </td>
+                                                    <td><img alt="" style="width: 30px; height: 30px" :src="item.profesor.imagen"> <strong>{{ item.profesor.nombre }}</strong> </td>
                                                     <td>{{ item.titulo }}</td>
-                                                    <td style="text-align: center"><a @click="estudiantesUnForo = item.lista_estudiantes" style="color: #00b5b8; text-decoration: underline" data-toggle="modal" data-target="#modalEstudiantesForo" type="button">{{ item.estudiantes.length }} Participantes</a></td>
+                                                    <td style="text-align: center"><a @click="estudiantesUnForo = item.lista_estudiantes" style="color: var(--bp-primario-texto); text-decoration: underline" data-toggle="modal" data-target="#modalEstudiantesForo" type="button">{{ item.estudiantes.length }} Participantes</a></td>
                                                     <td style="text-align: center">{{ item.comentarios.length }} Comentarios</td>
                                                     <td style="text-align: center">{{ item.fecha }}</td>
                                                     <td style="text-align: center">
@@ -201,7 +201,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="(item, index) in estudiantesUnForo" :key="index">
-                                        <td><img style="width: 30px; height: 30px" :src="item.imagen"> <strong>{{ item.nombre }}</strong></td>
+                                        <td><img alt="" style="width: 30px; height: 30px" :src="item.imagen"> <strong>{{ item.nombre }}</strong></td>
                                         <td>{{ item.grupo }}</td>
                                         <td>{{ item.grado }} º</td>
                                         <td>{{ item.jornada }}</td>

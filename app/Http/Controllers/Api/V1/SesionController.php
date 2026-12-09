@@ -39,6 +39,9 @@ class SesionController extends Controller
         if (config('ia.asistente') && Session::get('logueado') === 'ok') {
             $datos['asistente'] = true;
         }
+        if (config('tiempo_real.sse') && Session::get('logueado') === 'ok') {
+            $datos['tiempo_real'] = true;
+        }
 
         return response()->json($datos);
     }

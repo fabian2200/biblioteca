@@ -1,0 +1,123 @@
+/*
+ * Tokens de diseño y accesibilidad (N13). Se carga DESPUÉS del tema (vue.blade.php enlaza @vite al final) y no cambia la maquetación:
+ * solo oscurece lo mínimo necesario para llegar a contraste AA (4,5:1 en texto normal), hace visible el foco y respeta
+ * `prefers-reduced-motion`. Los valores de marca originales siguen siendo --bp-marca-*.
+ */
+:root {
+    /* Marca (valores originales del tema) */
+    --bp-marca-primario: #009c9f;
+    --bp-marca-aviso: #fc4f00;
+
+    /* Versiones con contraste AA sobre blanco / gris claro (texto) o con texto blanco encima (fondo) */
+    --bp-primario-texto: #00767a;
+    --bp-primario-fondo: #00797d;
+    --bp-aviso-fondo: #c93f00;
+    --bp-exito-texto: #0c7a59;
+    --bp-exito-fondo: #0c7a59;
+    --bp-peligro-texto: #c62f45;
+    --bp-peligro-fondo: #c8304a;
+    --bp-texto-atenuado: #5f7480;
+    --bp-pie-texto: #cfd8dc;
+    --bp-pie-enlace: #4fd6d9;
+
+    /* Superficies y texto base (el modo oscuro las redefine) */
+    --bp-superficie: #ffffff;
+    --bp-superficie-2: #f5f7fa;
+    --bp-texto: #333a45;
+    --bp-borde: #d7dde2;
+}
+
+/* --- Contraste AA --------------------------------------------------------------------------------------------------------- */
+.btn-primary, .bg-primary, .badge-primary, .btn-primary:hover, .btn-primary:focus, .btn-primary:active {
+    background-color: var(--bp-primario-fondo) !important;
+    border-color: var(--bp-primario-fondo) !important;
+}
+.btn-warning, .btn-warning2, .bg-warning, .badge-warning {
+    background-color: var(--bp-aviso-fondo) !important;
+    border-color: var(--bp-aviso-fondo) !important;
+    color: #fff !important;
+}
+.btn-success, .bg-success, .badge-success, .aplicar-filtros-ok {
+    background-color: var(--bp-exito-fondo) !important;
+    border-color: var(--bp-exito-fondo) !important;
+}
+.btn-outline-success { color: var(--bp-exito-texto) !important; border-color: var(--bp-exito-texto) !important; }
+.btn-outline-success:hover { color: #fff !important; background-color: var(--bp-exito-fondo) !important; }
+.btn-outline-danger { color: var(--bp-peligro-texto) !important; border-color: var(--bp-peligro-texto) !important; }
+.btn-outline-danger:hover { color: #fff !important; background-color: var(--bp-peligro-fondo) !important; }
+.btn-outline-primary { color: var(--bp-primario-texto) !important; border-color: var(--bp-primario-texto) !important; }
+.btn-outline-primary:hover { color: #fff !important; background-color: var(--bp-primario-fondo) !important; }
+.btn-primary.btn-outline-primary { color: #fff !important; }
+.badge-danger, .bg-danger { background-color: var(--bp-peligro-fondo) !important; }
+.text-primary, .text-info, a.text-info, .info { color: var(--bp-primario-texto) !important; }
+.text-muted, .help-block, .form-text.text-muted { color: var(--bp-texto-atenuado) !important; }
+.breadcrumb-item > a { color: var(--bp-primario-texto); }
+.footer-dark, .footer-dark .float-md-left, .footer-dark .float-md-right { color: var(--bp-pie-texto); }
+.footer-dark a, .footer-dark .text-bold-800 { color: var(--bp-pie-enlace) !important; }
+.dataTables_wrapper .paginate_button.disabled, .page-item.disabled .page-link, .dataTables_wrapper .paginate_button.disabled a { color: var(--bp-texto-atenuado) !important; }
+a.page-link, .dataTables_wrapper .paginate_button a { color: var(--bp-primario-texto); }
+.page-item.active .page-link { background-color: var(--bp-primario-fondo) !important; border-color: var(--bp-primario-fondo) !important; color: #fff !important; }
+::placeholder { color: var(--bp-texto-atenuado); opacity: 1; }
+
+/* --- Foco visible (doble anillo: se ve sobre fondos claros y oscuros) ----------------------------------------------------- */
+:focus-visible {
+    outline: 2px solid #1a1a1a !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px #ffffff !important;
+}
+
+/* --- Enlace «Saltar al contenido» ------------------------------------------------------------------------------------------ */
+.bp-saltar {
+    position: absolute;
+    left: 0.5rem;
+    top: -4rem;
+    z-index: 2000;
+    padding: 0.6rem 1rem;
+    background: #1a1a1a;
+    color: #fff !important;
+    border-radius: 0 0 0.5rem 0.5rem;
+}
+.bp-saltar:focus { top: 0; }
+
+/* --- Táctil y movimiento ---------------------------------------------------------------------------------------------------- */
+@media (pointer: coarse) {
+    .nav-link-expand, .nav-link-label, #boton_filtro, #boton_filtro_video, .btn-float, .close { min-width: 44px; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* --- Modo oscuro (solo si TEMA_OSCURO=true; ver resources/js/tema/modo.js) ------------------------------------------------- */
+html[data-tema="oscuro"] {
+    color-scheme: dark;
+    --bp-superficie: #1b2230;
+    --bp-superficie-2: #141a25;
+    --bp-texto: #e6eaf0;
+    --bp-borde: #34405a;
+    --bp-primario-texto: #4fd6d9;
+    --bp-texto-atenuado: #a9b6c3;
+    --bp-exito-texto: #5fe0b4;
+    --bp-peligro-texto: #ff8a9a;
+}
+html[data-tema="oscuro"] body,
+html[data-tema="oscuro"] .app-content, html[data-tema="oscuro"] .content-wrapper { background-color: var(--bp-superficie-2) !important; color: var(--bp-texto); }
+html[data-tema="oscuro"] .card, html[data-tema="oscuro"] .modal-content, html[data-tema="oscuro"] .dropdown-menu,
+html[data-tema="oscuro"] .list-group-item, html[data-tema="oscuro"] .table, html[data-tema="oscuro"] .bg-white,
+html[data-tema="oscuro"] .form-control, html[data-tema="oscuro"] .page-link, html[data-tema="oscuro"] .breadcrumb {
+    background-color: var(--bp-superficie) !important; color: var(--bp-texto) !important; border-color: var(--bp-borde) !important;
+}
+html[data-tema="oscuro"] h1, html[data-tema="oscuro"] h2, html[data-tema="oscuro"] h3, html[data-tema="oscuro"] h4,
+html[data-tema="oscuro"] h5, html[data-tema="oscuro"] h6, html[data-tema="oscuro"] p, html[data-tema="oscuro"] label,
+html[data-tema="oscuro"] td, html[data-tema="oscuro"] th, html[data-tema="oscuro"] li, html[data-tema="oscuro"] span { color: var(--bp-texto); }
+html[data-tema="oscuro"] a { color: var(--bp-primario-texto); }
+html[data-tema="oscuro"] .btn-primary, html[data-tema="oscuro"] .btn-warning, html[data-tema="oscuro"] .btn-success, html[data-tema="oscuro"] .nav-link-label,
+html[data-tema="oscuro"] .header-navbar a, html[data-tema="oscuro"] .btn-primary * { color: #fff; }
+
+/* Paneles deslizables (filtros) que esperan fuera de pantalla no deben crear desplazamiento horizontal en móvil. */
+html, body { overflow-x: clip; }
+@media (max-width: 575.98px) {
+    /* El panel de filtros cerrado espera fuera de pantalla (translateX): sin ocupar espacio, no genera desplazamiento lateral; abierto, cabe en el móvil. */
+    .todo-new-task-sidebar { max-width: 100vw; }
+    .todo-new-task-sidebar:not(.show) { display: none; }
+    .todo-new-task-sidebar.show { transform: translateX(0) translateY(1px); }
+}

@@ -47,7 +47,7 @@
                                         </fieldset>
                                     </div>
                                     <div class="col-1">
-                                        <button @click.prevent="BuscarResultadoNuevamente" style="width: 100%;"  class="btn btn-primary btn-md"><i
+                                        <button @click.prevent="BuscarResultadoNuevamente" style="width: 100%;"  class="btn btn-primary btn-md" aria-label="Buscar"><i
                                                 class="feather icon-search"></i></button>
                                     </div>
                                 </div>
@@ -65,7 +65,7 @@
                                             <div style="width: 100%;">
                                                 <Skeleton v-if="loading"></Skeleton>
                                             </div>
-                                            <button @click="mostrarFiltros" id="boton_filtro_video" class="add-task-btn btn btn-blue btn-darken-4">
+                                            <button @click="mostrarFiltros" id="boton_filtro_video" aria-label="Filtros" class="add-task-btn btn btn-blue btn-darken-4">
                                                 <i class="fas fa-filter"></i>
                                             </button>
                                             <li @click="verContenidoVideo(item.contenido_busqueda.id_original, (item.contenido_busqueda.tipo_contenido == 'asignatura' ? 'N' : 'T'), item.contenido_busqueda.ruta)" style="padding-left: 15px; margin-top: 20px;"  v-for="(item, index) in datos" :key="index" class="row item_lista">

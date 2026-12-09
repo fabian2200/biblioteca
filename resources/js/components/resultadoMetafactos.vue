@@ -270,7 +270,7 @@ export default {
     margin-top: 7px;
     text-decoration: underline;
     font-weight: bold;
-    color: #009c9f;
+    color: var(--bp-primario-texto);
 }
 
 .espacio{

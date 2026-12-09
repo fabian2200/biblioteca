@@ -8,7 +8,7 @@
                         <img style="width: 80%;" :src="info_colegio.logo" alt="">
                     </div>
                     <div class="col-9" style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
-                        <h4 style="font-weight: bold; color: #009c9f;">{{info_colegio.nombre}}</h4>
+                        <h4 style="font-weight: bold; color: var(--bp-primario-texto);">{{info_colegio.nombre}}</h4>
                         <h6><strong>{{info_colegio.municipio}} - {{info_colegio.departamento}}</strong></h6>
                     </div>
                 </div>

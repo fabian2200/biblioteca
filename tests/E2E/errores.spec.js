@@ -18,7 +18,7 @@ test('un foro ajeno (403) avisa y vuelve a la lista sin romper la pantalla', asy
     }
     expect(foro).toBeTruthy();
 
-    const fallos = vigilar(page, [...EXTERNOS, /^403 .*\/api\/v1\/foros\//]);
+    const fallos = vigilar(page, [...EXTERNOS, /^403 .*\/api\/v1\/(foros\/|novedades)/]);
     await entrar(page, 'estudiante');
     await page.goto('/foro/' + foro._id.$oid);
     await expect(page).toHaveURL(/\/foros$/);

@@ -76,7 +76,7 @@
                                                                 </div>
                                                                 <div class="mail-message">
                                                                     <p class="list-group-item-text truncate mb-0">
-                                                                        ir a: <router-link style="color: #009c9f;" :to="'/'+item2.ruta">{{ item2.ruta }}</router-link> 
+                                                                        ir a: <router-link style="color: var(--bp-primario-texto);" :to="'/'+item2.ruta">{{ item2.ruta }}</router-link> 
                                                                     </p>
                                                                 </div>
                                                             </div>

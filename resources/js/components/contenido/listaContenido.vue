@@ -1,6 +1,6 @@
 <template lang="">
     <div style="padding: 50px">
-        <h1 style="color: #009c9f; font-weight: bold">Gestión de Contenido</h1>
+        <h1 style="color: var(--bp-primario-texto); font-weight: bold">Gestión de Contenido</h1>
         <hr>
         <section class="users-list-wrapper">
             <div class="users-list-filter px-1">

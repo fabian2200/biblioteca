@@ -23,7 +23,6 @@ export default {
             detallePublicacionEditar: '',
             selectedImageEditar: null,
             imageFileEditar: null,
-            intervalId: null,
             item: null,
             idParametro: null,
             responderActivo: false,
@@ -40,10 +39,8 @@ export default {
         this.verificarLogin();
         window.addEventListener("scroll", this.actualizarPixelesDesplazados);
         this.misDatos();
-        this.intervalId = setInterval(this.listarPublicaciones2, 60000);
     },
-    beforeDestroy() {
-        clearInterval(this.intervalId);
+    beforeUnmount() {
         window.removeEventListener("scroll", this.actualizarPixelesDesplazados);
     },
     methods: {

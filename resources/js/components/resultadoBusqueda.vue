@@ -46,7 +46,7 @@
                                         </fieldset>
                                     </div>
                                     <div class="col-1">
-                                        <button @click.prevent="BuscarResultadoNuevamente" style="width: 100%;"  class="btn btn-primary btn-md"><i
+                                        <button @click.prevent="BuscarResultadoNuevamente" style="width: 100%;"  class="btn btn-primary btn-md" aria-label="Buscar"><i
                                                 class="feather icon-search"></i></button>
                                     </div>
                                 </div>
@@ -58,12 +58,12 @@
                             <div id="search-results" class="card-body">
                                 <div class="row">
                                     <div class="col-12 col-md-12">
-                                        <ul class="media-list p-0">
+                                        <div class="media-list p-0">
                                             <!--search with image-->
                                             <div style="width: 100%;">
                                                 <Skeleton v-if="loading"></Skeleton>
                                             </div>
-                                            <button @click="mostrarFiltros" id="boton_filtro" class="add-task-btn btn btn-blue btn-darken-4">
+                                            <button @click="mostrarFiltros" id="boton_filtro" aria-label="Filtros" class="add-task-btn btn btn-blue btn-darken-4">
                                                 <i class="fas fa-filter"></i>
                                             </button>
                                             <i18n-t keypath="busqueda.quizasQuerias" tag="h4" style="padding-left: 18px; text-decoration: underline; font-style: italic;" v-if="corregidoTexto"><template #texto><strong>{{ texto }}</strong></template></i18n-t>
@@ -103,7 +103,7 @@
                                                 <br>
                                                 <img src="/img/no_results.gif" style="position: absolute; width: 465px; right: 15%; top: -41px;" alt="">
                                             </div>
-                                        </ul>
+                                        </div>
                                         <p class="px-1"></p>
                                         <div class="row" style="margin-left: 6px;" v-if="paginacion.numero_registros > 0">
                                             <div class="col-md-10">

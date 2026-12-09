@@ -4,8 +4,10 @@ import 'vue3-emoji-picker/css'
 import * as usuarioService from "../../services/usuario";
 import Swal from 'sweetalert2';
 import ImagenZoomModal from './ImagenZoomModal.vue';
+import { suscribirNovedades } from '../../services/novedades';
 import ComentarioEditModal from './ComentarioEditModal.vue';
-import * as adminService from "../../services/admin";
+import * as adminService from "../../services/admin";
+
 import comunidadComentarios from '../../mixins/comunidadComentarios';
 
 
@@ -45,7 +47,8 @@ export default {
             detallePublicacionEditar: '',
             selectedImageEditar: null,
             imageFileEditar: null,
-            intervalId: null,
+            cancelarNovedades: null,
+            desmontado: false,
             pagina_comentarios: 0,
             numero_post: 0,
             nuevas_publicaciones: false,
@@ -75,10 +78,14 @@ export default {
         }
         this.misDatos();
         this.listarUsuariosComunidad();
-        this.intervalId = setInterval(this.verificarNuevasPublicaciones, 20000);
+        // Aviso de «nuevas publicaciones» cuando cambia el total en el servidor (SSE o sondeo adaptativo), no cada 20 s.
+        suscribirNovedades({}, () => this.verificarNuevasPublicaciones()).then(cancelar => {
+            if (this.desmontado) cancelar(); else this.cancelarNovedades = cancelar;
+        });
     },
-    beforeDestroy() {
-        clearInterval(this.intervalId);
+    beforeUnmount() {
+        this.desmontado = true;
+        if (this.cancelarNovedades) this.cancelarNovedades();
         window.removeEventListener("scroll", this.actualizarPixelesDesplazados);
     },
     methods: {

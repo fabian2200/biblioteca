@@ -39,7 +39,7 @@
                                                             <div class="col-11">
                                                                 <div class="user-details">
                                                                     <div class="mail-items">
-                                                                        <span class="list-group-item-text text-truncate"><strong><router-link style="color: #009c9f;" :to="'/'+item2.ruta">{{ item2.titulo }}</router-link></strong></span>
+                                                                        <span class="list-group-item-text text-truncate"><strong><router-link style="color: var(--bp-primario-texto);" :to="'/'+item2.ruta">{{ item2.titulo }}</router-link></strong></span>
                                                                     </div>
                                                                 </div>
                                                                 <div class="mail-message">

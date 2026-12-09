@@ -53,7 +53,7 @@
                                             <tbody>
                                                 <tr v-for="(item, index) in foros" :key="index">
                                                     <td style="text-align: center"><i :style="item.estado == 'Abierto' ? 'color: green' : 'color: red'" class="fas fa-circle"></i></td>
-                                                    <td><img style="width: 30px; height: 30px" :src="item.profesor.imagen"> <strong>{{ item.profesor.nombre }}</strong> </td>
+                                                    <td><img alt="" style="width: 30px; height: 30px" :src="item.profesor.imagen"> <strong>{{ item.profesor.nombre }}</strong> </td>
                                                     <td>{{ item.titulo }}</td>
                                                     <td>{{ item.comentarios.length }} Comentarios</td>
                                                     <td>{{ item.fecha }} - {{ item.horas }}</td>

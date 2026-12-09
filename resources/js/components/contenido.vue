@@ -25,7 +25,7 @@
                                     <li data-toggle="tooltip" data-placement="top" title="Retroceder"><a @click="goBack"><i class="fa-2x fas fa-arrow-left"></i></a></li>
                                     <li data-toggle="tooltip" data-placement="top" title="Compartir"  v-if="sessionData.tipo_registro == 'docente'"><a type="button"  data-toggle="modal" data-target="#modalCompartir"><i class="fa-2x fas fa-share-alt"></i></a></li>
                                     <li data-toggle="tooltip" data-placement="top" title="Crear Foro" v-if="sessionData.tipo_registro == 'docente'"><a type="button"  data-toggle="modal" data-target="#modalForo"><i class="fa-2x fas fa-comments"></i></a></li>
-                                    <li data-toggle="tooltip" data-placement="top" title="Marcar como favorito"><a @click="agregarFavorito"><i :class="favorito == true ? 'fas fa-star fa-2x' : 'fa-2x far fa-star'" :style="favorito ? 'color: #009c9f' : 'color: #404e67'"></i></a></li>
+                                    <li data-toggle="tooltip" data-placement="top" title="Marcar como favorito"><a @click="agregarFavorito"><i :class="favorito == true ? 'fas fa-star fa-2x' : 'fa-2x far fa-star'" :style="favorito ? 'color: var(--bp-primario-texto)' : 'color: #404e67'"></i></a></li>
                                     <li data-toggle="tooltip" data-placement="top" title="Preguntar a la IA" v-if="sessionData.asistente" id="boton-asistente"><a type="button" @click="mostrarChatLateral()"><i class="fa-2x fas fa-robot"></i></a></li>
                                     <li data-toggle="tooltip" data-placement="top" title="Maximizar"><a data-action="expand"><i class="fa-2x fas fa-compress"></i></a></li>
                                 </ul>
@@ -50,7 +50,7 @@
                 <img class="imagen_flecha" src="/img/flecha.png" alt="">
             </div>
         </div>
-        <button @click="guardarSeleccion" style="position: fixed; right: 20px; top: 84%; z-index: 100;" type="button" class="btn btn-float btn-float-lg btn-outline-primary btn-round">
+        <button @click="guardarSeleccion" style="position: fixed; right: 20px; top: 84%; z-index: 100;" type="button" aria-label="Guardar selección" class="btn btn-float btn-float-lg btn-outline-primary btn-round">
             <i class="fa fa-save"></i>
         </button>
 

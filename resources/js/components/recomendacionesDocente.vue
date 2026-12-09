@@ -49,7 +49,7 @@
                                         <div id="accordionWrap1" role="tablist" aria-multiselectable="true"  v-for="(item, index) in datos" :key="index" style="background-color: white;padding: 12px;border-radius: 20px;margin: 10px;box-shadow: 0px -1px 17px 0px #bfbcbf; margin-bottom: 40px">
                                             <div class="card accordion collapse-icon accordion-icon-rotate" style="background-color: transparent; box-shadow: none; margin-bottom: 0">
                                                 <div id="heading11" class="card-header primary" data-toggle="collapse" :href="'#accordion'+index" aria-expanded="true" :aria-controls="'accordion'+index">
-                                                    <a class="card-title lead" href="#">{{ item.titulo }} <router-link style="color: #009c9f;" :to="'/'+item.ruta">ir <i class="fas fa-external-link-alt"></i></router-link> - {{ item.fecha }}</a>
+                                                    <a class="card-title lead" href="#">{{ item.titulo }} <router-link style="color: var(--bp-primario-texto);" :to="'/'+item.ruta">ir <i class="fas fa-external-link-alt"></i></router-link> - {{ item.fecha }}</a>
                                                 </div>
                                                 <div :id="'accordion'+index" role="tabpanel" data-parent="#accordionWrap1" aria-labelledby="heading11" class="collapse show">
                                                     <div class="card-content">

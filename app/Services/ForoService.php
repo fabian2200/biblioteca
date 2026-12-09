@@ -134,6 +134,18 @@ class ForoService
         return $this->comentariosCompletos($foro);
     }
 
+    /** Huella estable de los comentarios y respuestas del foro (cambia al añadir, editar o borrar uno); exige poder verlo. */
+    public function huella(Actor $actor, string $id): string
+    {
+        $foro = $this->cargar($id);
+        $this->exigirParticipante($foro, $actor);
+
+        $comentarios = iterator_to_array($foro->comentarios ?? []);
+        $ids = array_map(fn ($c) => $c->_id, $comentarios);
+
+        return md5(json_encode([$comentarios, $this->respuestas->huella($ids), $foro->estado ?? null]));
+    }
+
     private function comentariosCompletos(object $foro): array
     {
         $comentarios = iterator_to_array($foro->comentarios ?? []);

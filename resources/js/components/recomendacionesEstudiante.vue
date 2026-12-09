@@ -24,7 +24,7 @@
                                       
                                         <!-- email user list start -->
                                         <div class="email-user-list list-group" style="background-color: white;padding: 12px;border-radius: 20px;margin: 10px;box-shadow: 0px -1px 17px 0px #bfbcbf; margin-bottom: 40px; min-height: 550px">
-                                            <h4 style="margin: 20px;padding-bottom: 16px;border-bottom: 2px solid #dbd9d9; color: #009c9f; font-weight: bold">Lista de Recomendaciones</h4>
+                                            <h4 style="margin: 20px;padding-bottom: 16px;border-bottom: 2px solid #dbd9d9; color: var(--bp-primario-texto); font-weight: bold">Lista de Recomendaciones</h4>
                                             <div v-if="loading" style="width: 100%; position: absolute; height: 600px">
                                                 <SkeletonTabla :mensaje="'Obteniendo datos...'"></SkeletonTabla>
                                             </div>

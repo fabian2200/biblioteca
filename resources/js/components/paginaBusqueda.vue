@@ -25,10 +25,10 @@
                                 <div class="row py-2">
                                     <div class="col-12 text-center">
                                         <button type="submit" style="width: 208px; height: 44px; padding-top: 13px;"
-                                        @click.prevent="BuscarConTexto" class="btn btn-primary btn-md"><i
+                                        @click.prevent="BuscarConTexto" class="btn btn-primary btn-md" aria-label="Buscar"><i
                                                 class="feather icon-search"></i> Buscar</button>
                                         <div class="btn-group mr-1" style="margin-left: 10px">
-                                            <select id="tipoBusqueda" name="tipoBusqueda" style="width: 208px;    background-color: #fc4f00 !important;width: 208px;border-color: #fc4f00 !important;" class="btn btn-warning">
+                                            <select id="tipoBusqueda" name="tipoBusqueda" aria-label="Tipo de búsqueda" style="width: 208px;    background-color: var(--bp-aviso-fondo) !important;width: 208px;border-color: var(--bp-aviso-fondo) !important;" class="btn btn-warning">
                                                 <option class="text-left" value="contenido">Buscar Contenido</option>
                                                 <option class="text-left" value="imagenes">Buscar Imagenes</option>
                                                 <option class="text-left" value="videos">Buscar Videos</option>

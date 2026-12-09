@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\FavoritosController;
 use App\Http\Controllers\Api\V1\ForoController;
 use App\Http\Controllers\Api\V1\HistorialController;
 use App\Http\Controllers\Api\V1\NotificacionesController;
+use App\Http\Controllers\Api\V1\NovedadesController;
 use App\Http\Controllers\Api\V1\PerfilController;
 use App\Http\Controllers\Api\V1\PublicacionController;
 use App\Http\Controllers\Api\V1\RecomendacionesController;
@@ -135,6 +136,12 @@ Route::middleware('autenticado')->group(function () {
         Route::put('/comunidad/respuestas/{id}', 'editarRespuesta')->name('comunidad.respuestas.editar');
         Route::delete('/comunidad/respuestas/{id}', 'eliminarRespuesta')->name('comunidad.respuestas.eliminar');
     });
+});
+
+// Tiempo real (N5): resumen de novedades con ETag y canal SSE opcional (apagado: 404)
+Route::middleware('autenticado')->controller(NovedadesController::class)->group(function () {
+    Route::get('/novedades', 'resumen')->name('novedades');
+    Route::get('/eventos', 'eventos')->name('eventos');
 });
 
 // Catálogo: consulta pública (sin sesión)

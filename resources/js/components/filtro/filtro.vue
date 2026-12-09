@@ -7,7 +7,7 @@
                     <div style="height: 32px" class="task-header d-flex justify-content-between align-items-center">
                         <h5 class="new-task-title mb-0">Filtrar resultados</h5>
                     </div>
-                    <button type="button" class="close close-icon cerrar-filtros">
+                    <button type="button" class="close close-icon cerrar-filtros" aria-label="Cerrar filtros">
                         <i class="feather icon-x align-middle"></i>
                     </button>
                 </div>

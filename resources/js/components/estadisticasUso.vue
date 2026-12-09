@@ -20,7 +20,7 @@
                                 <div class="d-flex justify-content-between">
                                     <span class="texto-fila">{{ fila.etiqueta }}</span><strong>{{ fila.valor }}</strong>
                                 </div>
-                                <div class="progress" style="height: 6px"><div class="progress-bar" role="progressbar" :style="{ width: fila.porcentaje + '%' }"></div></div>
+                                <div class="progress" style="height: 6px"><div class="progress-bar" role="progressbar" :style="{ width: fila.porcentaje + '%' }" :aria-label="fila.etiqueta" :aria-valuenow="fila.porcentaje" aria-valuemin="0" aria-valuemax="100"></div></div>
                             </div>
                         </div>
                     </div>

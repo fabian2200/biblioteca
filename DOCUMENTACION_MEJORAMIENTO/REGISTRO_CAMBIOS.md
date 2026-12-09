@@ -275,3 +275,19 @@ Plan: `docs/superpowers/plans/2026-12-07-fase-9c1-estadisticas-estado-e-i18n.md`
 - ~800 textos siguen sin migrar a i18n; no hay selector de idioma.
 - Falta el lote 9C-2 (N5 tiempo real, N7 PWA, N13 accesibilidad y tokens).
 
+
+## Fase 9C-2 — Tiempo real, PWA y accesibilidad (cerrada)
+
+| Ítem | Qué se hizo | Pruebas |
+|---|---|---|
+| N5 — tiempo real | `/novedades` (huella + ETag/304) y `/eventos` (SSE con tope de conexiones y flag); cliente con sondeo adaptativo 10→60 s, pausa en pestaña oculta y respaldo automático; campana, foros y comunidad lo usan; se retiró un `setInterval` muerto en `publicacion.script.js` | `NovedadesTest` (8), `tiempoReal.test.mjs`, `tiemporeal.spec.js` |
+| N7 — PWA | Service worker propio generado en el build, solo contenido público; carcasa anónima + `offline.html`; limpieza al cerrar sesión; manifiesto e iconos; apagado por defecto (`PWA`) | `pwa.test.mjs`, `pwa.spec.js` (3) |
+| N13 — accesibilidad | Tokens y contraste AA, foco visible, saltar al contenido, nombres accesibles (botones, selects, imágenes, barras de progreso), modo oscuro opcional (`TEMA_OSCURO`), panel de filtros sin desborde en 375 px | `accesibilidad.spec.js` (5), `modo.test.mjs` |
+
+**Medidas.** Campana sin cambios: antes 6 consultas/min (cada 10 s); ahora 10→15→22,5→33,8→50,6→60 s (≈3 en el primer minuto y 1/min en régimen). axe-core, críticas+serias antes → después: inicio 4→0, resultados 4→0, contenido 4→0, login 5→0, estadísticas de uso 4→0, foros del profesor 4→0. `public/sw.js`: 4,6 KB.
+
+### Abierto tras la 9C-2
+- Los comentarios de una sola publicación no activan el tiempo real de la comunidad.
+- SSE solo es apto con PHP-FPM/Apache (un proceso por conexión).
+- Los iconos PWA se escalaron desde una fuente de 142 px (se ven suaves); conviene un logo en alta resolución.
+- Unos 796 textos siguen sin migrar a i18n; el modo oscuro cubre las superficies comunes, no cada estilo en línea.
