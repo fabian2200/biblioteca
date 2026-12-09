@@ -322,3 +322,13 @@ Plan: `docs/superpowers/plans/2026-12-07-fase-9c1-estadisticas-estado-e-i18n.md`
 - **SSE:** con `php -S` (cli-server) el canal se desactiva solo (`/eventos` 404 y `/sesion` sin `tiempo_real`).
 
 - **Aplazado:** índices de `uso()`, segundo lote de i18n, `busqueda:calentar`, iconos PWA maskable, inglés de textos migrados.
+
+## Rediseño de la portada — fondo 3D y píldora estilo Explora vivo
+
+- **Fondo:** pasillo de biblioteca en 3D (three.js, `resources/js/portada/escena.js`): 5 filas de estantes con libros en `InstancedMesh`, piso de baldosas crema, techo con paneles hexagonales. Texturas generadas en canvas (sin imágenes nuevas). Se carga con `import()` solo en la portada (chunk aparte de ~500 KB); el resto de la SPA no lo descarga. three.js (MIT) vive copiado en `resources/js/vendor/three/`.
+- **Intro de ~3,5 s:** la cámara recorre el pasillo, el fondo se desenfoca y aparecen el logo y el buscador. Solo la primera vez por sesión (`sessionStorage`), con botones «Saltar intro» / «Ver intro». El buscador responde aunque la intro no haya terminado.
+- **Respaldos:** sin WebGL, con «reducir movimiento» o si la carga falla, se ve la imagen de fondo de siempre y el estado final.
+- **Cabecera:** en la portada la barra clásica se convierte en una píldora flotante de vidrio (tokens `--ev-*` y Fredoka de Explora, claro/oscuro) sobre el mismo HTML, así que menús, modal de ingreso, campana, tema y pantalla completa no cambian. `resources/css/portada.css` cuelga de `body.portada` y no toca otras páginas.
+- **Logo y buscador** un ~30 % más grandes.
+- **Pruebas:** `tests/JS/portada.test.mjs` (decisiones puras) y `tests/E2E/portada.spec.js` (píldora, canvas, intro una vez por sesión, reducir movimiento). E2E 42/42 en local.
+- **Pendiente:** extender el estilo Explora al resto de pantallas; medir fps en equipos modestos (el boceto marcó 16–18 fps con render por software).

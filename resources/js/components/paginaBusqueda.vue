@@ -1,5 +1,11 @@
 <template lang="">
     <div id="fondo">
+        <div class="portada-escena" ref="escena" aria-hidden="true"></div>
+        <div class="portada-ctl" v-if="escenaLista">
+            <button type="button" v-if="!enfocada" @click="saltarIntro">{{ $t('portada.saltar') }} ▸</button>
+            <button type="button" v-else @click="verIntro">↻ {{ $t('portada.ver') }}</button>
+        </div>
+        <p class="portada-pista" v-if="escenaLista" aria-hidden="true">{{ $t('portada.pista') }}</p>
         <div class="app-content container center-layout mt-2" id="pagina_busqueda">
         <div class="content-overlay"></div>
         <div class="content-wrapper" style="padding: 0rem">
@@ -48,6 +54,10 @@
 </template>
 <script>
 import * as busquedaService from "../services/busqueda";
+import { modoPortada } from "../portada/decidir.js";
+import "../../css/portada.css";
+
+const CLAVE_INTRO = 'portada.introVista';
 
 export default {
     data() {
@@ -55,12 +65,66 @@ export default {
         text: '',
         correctedText: '',
         hunspell: null,
+        escenaLista: false,
+        enfocada: false,
+        escena3d: null,
         };
     },
     mounted() {
         this.verificarConexion();
+        this.iniciarPortada();
+    },
+    beforeUnmount() {
+        this.detenerPortada();
     },
     methods: {
+        // Portada: fondo 3D con intro. Sin WebGL, con "reducir movimiento" o si falla la carga, queda la imagen de siempre.
+        async iniciarPortada() {
+            const body = document.body;
+            body.classList.add('portada');
+            const modo = modoPortada({
+                webgl: this.hayWebgl(),
+                reducido: matchMedia('(prefers-reduced-motion: reduce)').matches,
+                introVista: this.introVista(),
+            });
+            if (modo === 'estatica') { this.enfocar(true); return; }
+            body.classList.add(modo === 'intro' ? 'portada-intro' : 'portada-3d-sin-intro');
+            try {
+                const { crearEscena } = await import('../portada/escena.js');
+                if (!body.classList.contains('portada')) return; // ya se salió de la portada mientras cargaba
+                this.escena3d = crearEscena(this.$refs.escena, { modo, alEnfocar: this.enfocar });
+                body.classList.add('portada-3d');
+                this.escenaLista = true;
+                try { sessionStorage.setItem(CLAVE_INTRO, '1'); } catch (e) { /* modo privado: la intro volverá a verse */ }
+            } catch (e) {
+                console.warn('Portada 3D no disponible', e);
+                body.classList.remove('portada-intro', 'portada-3d-sin-intro');
+                this.enfocar(true);
+            }
+        },
+        detenerPortada() {
+            if (this.escena3d) this.escena3d.destruir();
+            this.escena3d = null;
+            document.body.classList.remove('portada', 'portada-3d', 'portada-intro', 'portada-3d-sin-intro', 'portada-enfocada');
+        },
+        enfocar(valor) {
+            this.enfocada = valor;
+            document.body.classList.toggle('portada-enfocada', valor);
+        },
+        saltarIntro() { if (this.escena3d) this.escena3d.saltar(); },
+        verIntro() {
+            document.body.classList.add('portada-intro');
+            if (this.escena3d) this.escena3d.repetir();
+        },
+        hayWebgl() {
+            try {
+                const c = document.createElement('canvas');
+                return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+            } catch (e) { return false; }
+        },
+        introVista() {
+            try { return sessionStorage.getItem(CLAVE_INTRO) === '1'; } catch (e) { return false; }
+        },
         async BuscarConAudio() {
             var navigate = this.$router;
             var elemento = this.$refs.microfono;
@@ -142,7 +206,7 @@ export default {
     #fondo{
         background-image: url('/img/fondo_inicio.png') !important; 
         background-size: 100% 100%;
-    }  
+    }
 
     #pagina_busqueda {
         max-width: 100%; 

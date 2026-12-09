@@ -164,5 +164,10 @@
         "seleccionaLosEstudiantesParaLo": "Selecciona los estudiantes para los cuales estará dirigido este foro",
         "hazCualquierConsultaSobreEl": "Haz cualquier consulta sobre el contenido",
         "pensandoRespuesta": "Pensando respuesta..."
+    },
+    "portada": {
+        "saltar": "Saltar intro",
+        "ver": "Ver intro",
+        "pista": "Mueve el ratón para mirar · pasa el cursor por los libros"
     }
 }
