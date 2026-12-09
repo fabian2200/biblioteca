@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\PublicacionController;
 use App\Http\Controllers\Api\V1\RecomendacionesController;
 use App\Http\Controllers\Api\V1\SaludController;
 use App\Http\Controllers\Api\V1\SesionController;
+use App\Http\Controllers\Api\V1\TareasController;
 use App\Http\Controllers\Api\V1\UsuariosController;
 use Illuminate\Support\Facades\Route;
 
@@ -69,8 +70,11 @@ Route::middleware('autenticado')->group(function () {
         Route::get('/apuntes/contenido/{tipo}/{id}', 'deContenido')->name('apuntes.contenido');
         Route::post('/apuntes', 'guardar')->name('apuntes.guardar');
         Route::post('/apuntes/pdf', 'exportarPdf')->name('apuntes.pdf');
+        Route::get('/apuntes/pdf/{archivo}', 'descargarPdf')->name('apuntes.pdf.descargar');
         Route::delete('/apuntes/{id}', 'eliminar')->name('apuntes.eliminar');
     });
+
+    Route::get('/tareas/{id}', [TareasController::class, 'mostrar'])->name('tareas.mostrar');
 
     Route::controller(HistorialController::class)->group(function () {
         Route::get('/historial', 'listar')->name('historial.listar');

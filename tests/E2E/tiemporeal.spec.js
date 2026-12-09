@@ -68,3 +68,26 @@ test('sin cambios el intervalo del sondeo se espacia', async ({ page }) => {
     expect(gaps[1]).toBeGreaterThan(gaps[0] * 1.25); // 10 s → 15 s
     expect(marcas.length).toBeLessThanOrEqual(4);    // con el sondeo fijo de 10 s habría 5 o más en 40 s
 });
+
+test('un comentario de otra persona avisa en la comunidad sin recargar', async ({ page, baseURL }) => {
+    test.setTimeout(70000);
+    const doc = await apiComo(baseURL, 'docente');
+    const fallos = vigilar(page, EXTERNOS);
+    const crear = await doc.enviar('POST', '/api/v1/publicaciones', { detalle: 'E2E actividad comunidad' });
+    expect(crear.status()).toBeLessThan(300);
+    const id = (await (await doc.enviar('GET', '/api/v1/publicaciones?pagina=1')).json()).find(p => p.detalle === 'E2E actividad comunidad')._id.$oid;
+    try {
+        await entrar(page, 'estudiante');
+        await page.goto('/mi-comunidad');
+        await expect(page.locator('body')).toContainText('E2E actividad comunidad');
+        await page.waitForTimeout(1500);
+        await expect(page.getByText('Hay comentarios nuevos')).toHaveCount(0);
+
+        expect((await doc.enviar('POST', `/api/v1/publicaciones/${id}/comentarios`, { comentarioTexto: 'E2E comentario ajeno' })).status()).toBeLessThan(300);
+        await expect(page.getByText('Hay comentarios nuevos')).toBeVisible({ timeout: 30000 });
+        expect(fallos).toEqual([]);
+    } finally {
+        await doc.enviar('DELETE', `/api/v1/publicaciones/${id}`);
+        await doc.dispose();
+    }
+});

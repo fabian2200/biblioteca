@@ -227,8 +227,8 @@ class BibliotecaPersonalTest extends TestCase
 
         $r = $this->withSession($this->a)->postJson('/api/v1/apuntes/pdf', ['id' => (string) $id, 'titulo' => 'Mi PDF'])->assertOk();
 
-        $archivo = public_path('pdfgenerados/'.$r->json());
-        $this->assertSame('apunte_usuario'.$this->a['id'].'.pdf', $r->json());
+        $archivo = storage_path('app/apuntes-pdf/'.$r->json());
+        $this->assertMatchesRegularExpression('/^apunte_'.$this->a['id'].'_[0-9a-f-]{36}\.pdf$/', $r->json());
         $this->assertFileExists($archivo);
         @unlink($archivo);
     }

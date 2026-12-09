@@ -52,6 +52,8 @@ export default {
             pagina_comentarios: 0,
             numero_post: 0,
             nuevas_publicaciones: false,
+            actividad_nueva: false,
+            baseActividad: null,
             numero_nuevas_publicaciones: 0,
             padreComentarioResponder: 0,
             comentarioResponder: {
@@ -79,7 +81,7 @@ export default {
         this.misDatos();
         this.listarUsuariosComunidad();
         // Aviso de «nuevas publicaciones» cuando cambia el total en el servidor (SSE o sondeo adaptativo), no cada 20 s.
-        suscribirNovedades({}, () => this.verificarNuevasPublicaciones()).then(cancelar => {
+        suscribirNovedades({}, (resumen) => this.alCambiarNovedades(resumen)).then(cancelar => {
             if (this.desmontado) cancelar(); else this.cancelarNovedades = cancelar;
         });
     },
@@ -209,6 +211,7 @@ export default {
         async listarPublicaciones3() {
             this.obtenerNumeroPublicaciones();
             this.nuevas_publicaciones = false;
+            this.actividad_nueva = false;
             this.pagina_comentarios = 1;
             await comunidadService.listarPublicaciones(this.pagina_comentarios).then(respuesta => {
                 this.datos = respuesta.data;
@@ -382,6 +385,15 @@ export default {
             await comunidadService.obtenerNumeroPublicaciones(this.selectedPosted).then(respuesta => {
                 this.numero_post = respuesta.data;
             });
+        },
+        /** Con cada cambio del resumen: avisa de publicaciones nuevas y, si solo hay comentarios o respuestas de otros, de actividad nueva (sin recargar sola: se perdería lo que se está escribiendo). */
+        alCambiarNovedades(resumen) {
+            this.verificarNuevasPublicaciones();
+            const actividad = resumen && typeof resumen.actividad === 'number' ? resumen.actividad : null;
+            if (actividad !== null && this.baseActividad !== null && actividad !== this.baseActividad) {
+                this.actividad_nueva = true;
+            }
+            if (actividad !== null) this.baseActividad = actividad;
         },
         async verificarNuevasPublicaciones(){
             await comunidadService.obtenerNumeroPublicaciones(this.selectedPosted).then(respuesta => {

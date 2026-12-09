@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Mongo\Conexion;
+use App\Services\ApuntesService;
+use App\Services\TareasService;
+use App\Services\VectorizacionService;
 use App\Support\Ia\OllamaProveedor;
 use App\Support\Ia\ProveedorIa;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -16,6 +19,11 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(Conexion::class);
+        $this->app->singleton(TareasService::class);
+        $this->callAfterResolving(TareasService::class, function (TareasService $t) {
+            $t->registrar('generar_pdf', fn (array $d) => ['archivo' => app(ApuntesService::class)->generarPdf((string) $d['id_usuario'], (string) $d['id'], (string) $d['titulo'])]);
+            $t->registrar('vectorizar', fn (array $d) => app(VectorizacionService::class)->vectorizar());
+        });
         $this->app->bind(ProveedorIa::class, fn () => new OllamaProveedor(
             (string) config('ia.url'),
             (string) config('ia.modelo_chat'),

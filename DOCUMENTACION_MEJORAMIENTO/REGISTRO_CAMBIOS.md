@@ -291,3 +291,26 @@ Plan: `docs/superpowers/plans/2026-12-07-fase-9c1-estadisticas-estado-e-i18n.md`
 - SSE solo es apto con PHP-FPM/Apache (un proceso por conexión).
 - Los iconos PWA se escalaron desde una fuente de 142 px (se ven suaves); conviene un logo en alta resolución.
 - Unos 796 textos siguen sin migrar a i18n; el modo oscuro cubre las superficies comunes, no cada estilo en línea.
+
+## Fase 9D — Tareas en segundo plano y deuda de 9A–9C (cerrada)
+
+| Ítem | Qué se hizo | Pruebas |
+|---|---|---|
+| Cola (N6) | Cola propia en MongoDB (`tareas`, reclamo atómico, reintentos, recuperación de tareas abandonadas, purga) y comando `tareas:procesar` programado cada minuto con `TAREAS_SEGUNDO_PLANO`; apagada, todo se ejecuta en línea | `TareasTest` (8) |
+| PDF de apuntes (C5) | El PDF pasa de `public/pdfgenerados` (nombre adivinable) a `storage/app/apuntes-pdf` con nombre único; descarga autenticada solo del dueño; `202` + `GET /tareas/{id}` con la cola encendida; purga diaria | `PdfApuntesTest` (5), `apuntes-pdf.spec.js` |
+| Vectorización (N6/N4) | `VectorizacionService` (compartido con `busqueda:vectorizar`); guardar contenido encola una sola tarea pendiente si hay segundo plano y modelo | `VectorizacionTest` (5) |
+| Tiempo real de comunidad (deuda 9C-2) | `/novedades` suma `actividad` (comentarios y respuestas de otras personas); la comunidad muestra «Hay comentarios nuevos» sin recargar sola | `NovedadesTest`, `tiemporeal.spec.js` |
+| E2E en el CI (deuda 9A) | `e2e:sembrar` (solo bases `_dev`/`_test`) y job `e2e` en `ci.yml` | `E2eSembrarTest` (2) |
+| i18n (deuda 9C-1) | 5 pantallas migradas (291 textos, claves compartidas en `comun`): 796 → 507 textos sin migrar | `i18n.test.mjs` |
+
+**Medidas** (`ped_biblioteca_test`, 10 muestras): exportar PDF en línea, mediana 31 ms (máx. 134); encolar, 0,7 ms; procesar 10 tareas, ~30 ms cada una y 36 MB de memoria pico.
+
+### Decisiones
+- Laravel Queue no se usa (no hay SQL); Sanctum sigue inactivo. Los textos migrados solo tienen inglés para lo común: el resto cae al español.
+- El botón de PDF de la UI sigue usando `html2pdf` en el navegador; el PDF de servidor no tiene botón propio (solo API).
+
+### No verificado / abierto tras la 9D
+- El job `e2e` del CI no se ejecutó en GitHub; Docker y el flujo de 2FA en navegador siguen sin verificarse (no hay Docker aquí).
+- `public/pdfgenerados` conserva PDF viejos accesibles por URL: vaciar a mano. En esta máquina quedó un `storage/app/pdf` bloqueado por Windows (borrado pendiente); no afecta al código.
+- Los iconos PWA siguen siendo de 142 px (falta un logo en alta resolución). El p95 de búsqueda y `uso(30)` no se tocaron. Quedan 507 textos por migrar (los 10 archivos con más textos son el siguiente lote).
+- Con la cola encendida hace falta que el Scheduler (o `tareas:procesar`) esté corriendo; si no, los PDF quedan pendientes.

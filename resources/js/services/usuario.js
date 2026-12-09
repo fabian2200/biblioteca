@@ -122,6 +122,10 @@ export function eliminarApunte(id) {
     return http().delete('/api/v1/apuntes/'+id);
 }
 
+export function estadoTarea(id) {
+    return http().get('/api/v1/tareas/' + id);
+}
+
 export function exportarApuntesPDF($data) {
     return http().post(
         '/api/v1/apuntes/pdf',  

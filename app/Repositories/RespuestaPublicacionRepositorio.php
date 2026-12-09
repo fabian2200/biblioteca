@@ -9,6 +9,12 @@ class RespuestaPublicacionRepositorio extends Repositorio
 {
     protected string $coleccion = 'respuesta_comentario_post';
 
+    /** Respuestas que no escribió este usuario. */
+    public function ajenas(string $idUsuario): int
+    {
+        return $this->col()->countDocuments(['id_usuario' => ['$nin' => $this->dueno($idUsuario)['$in']]]);
+    }
+
     /** @return array<int, object> */
     public function deComentario(string $idComentario): array
     {

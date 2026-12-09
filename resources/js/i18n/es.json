@@ -1,10 +1,22 @@
 {
     "notificaciones": {
-        "recomendacion": { "titulo": "Nueva Recomendación!", "cuerpo": "El docente <strong>{profesor}</strong> te ha recomendado un contenido." },
-        "invitacion": { "titulo": "Nueva invitación a foro!", "cuerpo": "El docente <strong>{profesor}</strong> te invitó a un foro." },
-        "reaccion": { "titulo": "Nueva reacción!" },
-        "comentarioForo": { "titulo": "Nuevo comentario en foro!" },
-        "comentario": { "titulo": "Nuevo comentario!" }
+        "recomendacion": {
+            "titulo": "Nueva Recomendación!",
+            "cuerpo": "El docente <strong>{profesor}</strong> te ha recomendado un contenido."
+        },
+        "invitacion": {
+            "titulo": "Nueva invitación a foro!",
+            "cuerpo": "El docente <strong>{profesor}</strong> te invitó a un foro."
+        },
+        "reaccion": {
+            "titulo": "Nueva reacción!"
+        },
+        "comentarioForo": {
+            "titulo": "Nuevo comentario en foro!"
+        },
+        "comentario": {
+            "titulo": "Nuevo comentario!"
+        }
     },
     "admin": {
         "menu": {
@@ -31,9 +43,126 @@
         "vacio": "Aún no hay datos",
         "contenido": "Contenido {id}",
         "curso": "{asignatura} · grado {grado}",
-        "sin_resultado": { "titulo": "Búsquedas sin resultado" },
-        "mas_buscadas": { "titulo": "Búsquedas más frecuentes" },
-        "mas_consultado": { "titulo": "Contenido más consultado" },
-        "por_curso": { "titulo": "Consultas por curso" }
+        "sin_resultado": {
+            "titulo": "Búsquedas sin resultado"
+        },
+        "mas_buscadas": {
+            "titulo": "Búsquedas más frecuentes"
+        },
+        "mas_consultado": {
+            "titulo": "Contenido más consultado"
+        },
+        "por_curso": {
+            "titulo": "Consultas por curso"
+        }
+    },
+    "comun": {
+        "foros": "Foros",
+        "inicio": "Inicio",
+        "docente": "Docente",
+        "titulo": "Título",
+        "opciones": "Opciones",
+        "seleccioneUnGrado": "Seleccione un grado",
+        "seleccioneUnGrupo": "Seleccione un grupo",
+        "grupo1": "Grupo 1",
+        "grupo2": "Grupo 2",
+        "grupo3": "Grupo 3",
+        "grupo4": "Grupo 4",
+        "grupo5": "Grupo 5",
+        "grupo6": "Grupo 6",
+        "grupo7": "Grupo 7",
+        "grupo8": "Grupo 8",
+        "grupo9": "Grupo 9",
+        "grupo10": "Grupo 10",
+        "jornada": "Jornada",
+        "manana": "Mañana",
+        "tarde": "Tarde",
+        "continua": "Continua",
+        "nombre": "Nombre",
+        "grupo": "Grupo",
+        "grado": "Grado",
+        "cerrar": "Cerrar",
+        "cancelar": "Cancelar"
+    },
+    "forosProfesor": {
+        "listaDeForosQueHa": "Lista de foros que ha creado",
+        "crearForo": "Crear foro",
+        "participantes": "# Participantes",
+        "comentarios": "# Comentarios",
+        "creado": "Creado",
+        "agregarPersonasAForo": "Agregar personas a foro",
+        "seleccionaLosEstudiantesQueDes": "Selecciona los estudiantes que deseas agregar a este foro",
+        "agregarEstudiantes": "Agregar Estudiantes",
+        "listaDeEstudiantesQuePertenece": "Lista de estudiantes que pertenecen a este foro",
+        "crearEditarForo": "Crear/Editar Foro",
+        "informacionGeneralDelForo": "Información general del foro",
+        "tituloDeTuForo": "Título de tu foro",
+        "describeElTemaDeTu": "Describe el tema de tu foto",
+        "seleccionaLosEstudiantesParaLo": "Selecciona los estudiantes para los cuales estará dirigido este foro",
+        "guardarInformacionForo": "Guardar Información Foro"
+    },
+    "gestionEstudiante": {
+        "gestionDeEstudiantes": "Gestión de Estudiantes",
+        "nuevoEstudiante": "Nuevo Estudiante",
+        "estado": "Estado",
+        "todos": "Todos",
+        "activo": "Activo",
+        "inactivo": "Inactivo",
+        "sexo": "Sexo",
+        "eMail": "E-mail",
+        "ingreseLosSiguientesDatos": "Ingrese los siguientes datos",
+        "seleccioneSuSexo": "Seleccione su sexo",
+        "masculino": "Masculino",
+        "femenino": "Femenino",
+        "seleccioneSuGrado": "Seleccione su grado",
+        "seleccioneSuGrupo": "Seleccione su grupo",
+        "registrarEstudiante": "Registrar estudiante",
+        "editarEstudiante": "Editar estudiante"
+    },
+    "perfil": {
+        "configuracionDeCuenta": "CONFIGURACIÓN DE CUENTA",
+        "general": "General",
+        "cambiarLaContrasena": "Cambiar la contraseña",
+        "cambiarDeAvatar": "Cambiar de avatar",
+        "permitidoJpgGifOPng": "Permitido JPG, GIF o PNG. máx. tamaño de 800kB",
+        "seleccioneSuSexo": "Seleccione su sexo",
+        "masculino": "Masculino",
+        "femenino": "Femenino",
+        "seleccioneSuGrado": "Seleccione su grado",
+        "grado1o": "Grado 1º",
+        "grado2o": "Grado 2º",
+        "grado3o": "Grado 3º",
+        "grado4o": "Grado 4º",
+        "grado5o": "Grado 5º",
+        "grado6o": "Grado 6º",
+        "grado7o": "Grado 7º",
+        "grado8o": "Grado 8º",
+        "grado9o": "Grado 9º",
+        "grado10o": "Grado 10º",
+        "grado11o": "Grado 11º",
+        "seleccioneSuGrupo": "Seleccione su grupo",
+        "jornadaManana": "Jornada Mañana",
+        "jornadaTarde": "Jornada Tarde",
+        "jornadaContinua": "Jornada Continua",
+        "guardarCambios": "Guardar Cambios",
+        "contrasenaAnterior": "Contraseña anterior",
+        "nuevaContrasena": "Nueva contraseña",
+        "reescribaLaNuevaContrasena": "Reescriba la nueva contraseña",
+        "seleccionaTuAvatarFavorito": "Selecciona tu avatar favorito",
+        "primaria": "Primaria",
+        "secundaria": "Secundaria"
+    },
+    "contenido": {
+        "contenidoEncontrado": "Contenido encontrado",
+        "paraGuardarLaSeleccion": "Para guardar la selección",
+        "seleccionaLosEstudiantesConLos": "Selecciona los estudiantes con los que deseas compartir este contenido",
+        "compartir": "Compartir",
+        "crearForo": "Crear Foro",
+        "informacionGeneralDelForo": "Información general del foro",
+        "tituloDeTuForo": "Título de tu foro",
+        "describeElTemaDeTu": "Describe el tema de tu foto",
+        "seleccionaLosEstudiantesParaLo": "Selecciona los estudiantes para los cuales estará dirigido este foro",
+        "hazCualquierConsultaSobreEl": "Haz cualquier consulta sobre el contenido",
+        "pensandoRespuesta": "Pensando respuesta..."
     }
 }

@@ -48,4 +48,32 @@ jobs:
       - run: npm run tipos
       - run: npm run test:js
       - run: npm run build
-      # E2E (Playwright) pendiente en CI: necesita sembrar las cuentas de prueba en ped_biblioteca_dev (hoy se hace a mano; ver README).
+
+  e2e:
+    # Primera versión sin ejecutar en GitHub (no hay forma de probarlo en local): no bloquea hasta que pase una vez.
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+    env:
+      MONGO_URI: mongodb://127.0.0.1:27017
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mongodb, intl, zip, gd
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: cp .env.example .env
+      - run: composer install --no-interaction --prefer-dist
+      - run: php artisan key:generate
+      - run: npm ci
+      - run: npm run build
+      - run: php artisan e2e:sembrar --base=ped_biblioteca_dev   # crea las 3 cuentas de tests/E2E/cuentas.js
+      - run: npx playwright test                                 # usa Chrome de ubuntu-latest (E2E_CANAL=chrome por defecto)

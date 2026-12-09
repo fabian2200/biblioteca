@@ -25,7 +25,7 @@ function entorno({ visible = true, sse = false, respuestas = [] } = {}) {
     e.cambiarVisibilidad = async (v) => { e.visible = v; e.oyentesVisibilidad.forEach(cb => cb(v)); await new Promise(r => setImmediate(r)); };
     return e;
 }
-const resumen = (h) => ({ huella: h, notificaciones: { pendientes: 0, ultima: null }, comunidad: 0, foro: null });
+const resumen = (h) => ({ huella: h, notificaciones: { pendientes: 0, ultima: null }, comunidad: 0, actividad: 0, foro: null });
 const ok = (h, etag = `"${h}"`) => ({ status: 200, etag, cuerpo: resumen(h) });
 
 test('sondeo: la primera respuesta avisa; sin cambios el intervalo crece 10→15→22,5 hasta 60 s y un cambio lo reinicia', async () => {

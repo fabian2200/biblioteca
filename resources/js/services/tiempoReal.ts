@@ -5,6 +5,7 @@ export interface Resumen {
     huella: string;
     notificaciones: { pendientes: number; ultima: string | null };
     comunidad: number;
+    actividad: number;
     foro: { id: string; huella: string } | null;
 }
 

@@ -28,6 +28,7 @@ class ContenidoService
         private FavoritoRepositorio $favoritos,
         private RecomendacionRepositorio $recomendaciones,
         private NotificacionRepositorio $notificaciones,
+        private TareasService $tareas,
     ) {}
 
     /** @return array<int, object> lo que registró el usuario, con `tipo_contenido_registrado` (Multimedia o Normal). */
@@ -158,6 +159,7 @@ class ContenidoService
                 $numeros = $this->contenido->siguientesNumeros($subida);
                 $this->guardarDocumento($actor, $subida, $datos, $numeros);
                 $this->indexar($subida, $datos, $numeros);
+                $this->pedirVectorizacion($actor);
                 break;
 
             case 'metafacto':
@@ -171,6 +173,14 @@ class ContenidoService
                 $this->guardarDocumento($actor, $subida, $datos, $numeros);
                 $this->multimedia->crear(['tipo_multimedia' => 'video', 'id_contenido' => (string) $numeros[1], 'ruta' => $ruta] + $base, $actor->id);
                 break;
+        }
+    }
+
+    /** N6: con segundo plano y un modelo de embeddings, deja pendiente (una sola vez) poner al día los vectores. */
+    private function pedirVectorizacion(Actor $actor): void
+    {
+        if (config('tareas.segundo_plano') && (string) config('ia.modelo_embeddings') !== '') {
+            $this->tareas->encolar('vectorizar', [], $actor->id, unica: true);
         }
     }
 

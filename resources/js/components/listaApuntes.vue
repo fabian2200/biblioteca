@@ -243,14 +243,32 @@ export default {
                 id: item._id.$oid
             }
 
-            await usuarioService.exportarApuntesPDF(data).then(respuesta => {        
+            try {
+                const respuesta = await usuarioService.exportarApuntesPDF(data);
+                let archivo = respuesta.data;
+                if (respuesta.status === 202) {
+                    archivo = await this.esperarTarea(respuesta.data.id);   // en segundo plano: se consulta hasta que termine
+                }
                 this.pdfUrl = "";
                 $("#modalPDF").modal('show');
                 setTimeout(() => {
-                    this.pdfUrl = "/pdfgenerados/"+respuesta.data;
+                    this.pdfUrl = "/api/v1/apuntes/pdf/" + archivo;
                 }, 1000)
+            } catch (e) {
+                toastr.error('No se pudo generar el PDF. Inténtalo de nuevo.');
+            } finally {
                 this.isLoading = false;
-            });
+            }
+        },
+        /** Consulta la tarea cada 1,5 s (máx. 60 s) y devuelve el nombre del PDF. */
+        async esperarTarea(id) {
+            for (let i = 0; i < 40; i++) {
+                await new Promise(r => setTimeout(r, 1500));
+                const t = (await usuarioService.estadoTarea(id)).data;
+                if (t.estado === 'completada') return t.resultado.archivo;
+                if (t.estado === 'fallida') throw new Error(t.error || 'fallida');
+            }
+            throw new Error('tiempo agotado');
         },
         closeModal() {
             this.pdfUrl = '';

@@ -1,10 +1,22 @@
 {
     "notificaciones": {
-        "recomendacion": { "titulo": "New recommendation!", "cuerpo": "The teacher <strong>{profesor}</strong> recommended a resource to you." },
-        "invitacion": { "titulo": "New forum invitation!", "cuerpo": "The teacher <strong>{profesor}</strong> invited you to a forum." },
-        "reaccion": { "titulo": "New reaction!" },
-        "comentarioForo": { "titulo": "New comment in forum!" },
-        "comentario": { "titulo": "New comment!" }
+        "recomendacion": {
+            "titulo": "New recommendation!",
+            "cuerpo": "The teacher <strong>{profesor}</strong> recommended a resource to you."
+        },
+        "invitacion": {
+            "titulo": "New forum invitation!",
+            "cuerpo": "The teacher <strong>{profesor}</strong> invited you to a forum."
+        },
+        "reaccion": {
+            "titulo": "New reaction!"
+        },
+        "comentarioForo": {
+            "titulo": "New comment in forum!"
+        },
+        "comentario": {
+            "titulo": "New comment!"
+        }
     },
     "busqueda": {
         "quisisteDecir": "Did you mean {sugerido}?"
@@ -12,5 +24,33 @@
     "uso": {
         "titulo": "Usage statistics",
         "vacio": "No data yet"
+    },
+    "comun": {
+        "foros": "Forums",
+        "inicio": "Home",
+        "docente": "Teacher",
+        "titulo": "Title",
+        "opciones": "Options",
+        "seleccioneUnGrado": "Select a grade",
+        "seleccioneUnGrupo": "Select a group",
+        "grupo1": "Group 1",
+        "grupo2": "Group 2",
+        "grupo3": "Group 3",
+        "grupo4": "Group 4",
+        "grupo5": "Group 5",
+        "grupo6": "Group 6",
+        "grupo7": "Group 7",
+        "grupo8": "Group 8",
+        "grupo9": "Group 9",
+        "grupo10": "Group 10",
+        "jornada": "Shift",
+        "manana": "Morning",
+        "tarde": "Afternoon",
+        "continua": "Full day",
+        "nombre": "Name",
+        "grupo": "Group",
+        "grado": "Grade",
+        "cerrar": "Close",
+        "cancelar": "Cancel"
     }
 }

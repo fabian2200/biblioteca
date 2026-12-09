@@ -19,6 +19,18 @@ class PublicacionRepositorio extends Repositorio
         return $this->col()->countDocuments([]);
     }
 
+    /** Comentarios de todas las publicaciones que no escribió este usuario (para saber si hay actividad nueva sin contar la propia). */
+    public function comentariosAjenos(string $idUsuario): int
+    {
+        $g = $this->col()->aggregate([
+            ['$unwind' => '$comentarios'],
+            ['$match' => ['comentarios.id_usuario' => ['$nin' => $this->dueno($idUsuario)['$in']]]],
+            ['$count' => 'n'],
+        ])->toArray()[0] ?? null;
+
+        return (int) ($g->n ?? 0);
+    }
+
     public function crear(string $idUsuario, string $detalle, string $imagen): string
     {
         $ahora = new \DateTime('now', new \DateTimeZone('America/Bogota'));

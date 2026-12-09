@@ -158,4 +158,36 @@ class NovedadesTest extends TestCase
         $this->flushSession();
         $this->assertArrayNotHasKey('tiempo_real', $this->getJson('/api/v1/sesion')->json());
     }
+
+    private function comunidad(array $sesion): array
+    {
+        $r = $this->como($sesion)->getJson('/api/v1/novedades')->assertOk();
+
+        return [$r->json('actividad'), $r->json('huella')];
+    }
+
+    public function test_los_comentarios_y_respuestas_ajenos_cambian_comunidad_y_los_propios_no(): void
+    {
+        $pub = new ObjectId;
+        $this->col('publicaciones')->insertOne(['_id' => $pub, 'id_usuario' => $this->d['id'], 'detalle' => 'x', 'imagen' => '', 'likes' => [], 'comentarios' => []]);
+        [$base, $huella] = $this->comunidad($this->a);
+
+        $propio = ['_id' => new ObjectId, 'id_usuario' => new ObjectId($this->a['id']), 'comentarioTexto' => 'mío', 'likes' => []];
+        $this->col('publicaciones')->updateOne(['_id' => $pub], ['$push' => ['comentarios' => $propio]]);
+        $this->assertSame([$base, $huella], $this->comunidad($this->a), 'mi propio comentario no cambia mi resumen');
+
+        $ajeno = ['_id' => new ObjectId, 'id_usuario' => new ObjectId($this->b['id']), 'comentarioTexto' => 'ajeno', 'likes' => []];
+        $this->col('publicaciones')->updateOne(['_id' => $pub], ['$push' => ['comentarios' => $ajeno]]);
+        [$n1, $h1] = $this->comunidad($this->a);
+        $this->assertSame($base + 1, $n1);
+        $this->assertNotSame($huella, $h1);
+
+        $this->col('respuesta_comentario_post')->insertOne(['id_usuario' => new ObjectId($this->b['id']), 'comentarioTexto' => 'r', 'idComentario' => (string) $ajeno['_id'], 'idPublicacion' => (string) $pub]);
+        [$n2, $h2] = $this->comunidad($this->a);
+        $this->assertSame($n1 + 1, $n2);
+        $this->assertNotSame($h1, $h2);
+
+        $this->col('respuesta_comentario_post')->deleteMany([]);
+        $this->assertSame($n1, $this->comunidad($this->a)[0], 'borrar también se nota');
+    }
 }

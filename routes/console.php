@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\ApuntesService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -23,3 +24,9 @@ if (config('respaldos.programado')) {
     Schedule::command('mongo:respaldar')->weeklyOn(0, '02:00')->withoutOverlapping();
     Schedule::command('mongo:rotar-respaldos')->weeklyOn(0, '03:00')->withoutOverlapping();
 }
+
+if (config('tareas.segundo_plano')) {
+    Schedule::command('tareas:procesar --una --max=20')->everyMinute()->withoutOverlapping();
+}
+
+Schedule::call(fn () => app(ApuntesService::class)->purgarPdf((int) config('tareas.retencion_dias')))->daily()->name('purgar-pdf');

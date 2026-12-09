@@ -264,11 +264,43 @@ paths:
                 id: { type: string, pattern: "^[0-9a-f]{24}$" }
                 titulo: { type: string }
       responses:
-        "200": { description: "Nombre del archivo generado (texto); se abre en `/pdfgenerados/<archivo>`." }
+        "200": { description: "Nombre del archivo generado (texto); se descarga en `GET /apuntes/pdf/{archivo}`." }
+        "202": { description: "Con TAREAS_SEGUNDO_PLANO: tarea en cola `{id, estado}`; se consulta en `GET /tareas/{id}`." }
         "401": { $ref: "#/components/responses/NoAutenticado" }
         "403": { $ref: "#/components/responses/Prohibido" }
         "404": { description: "No encontrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
         "422": { $ref: "#/components/responses/DatosNoValidos" }
+  /apuntes/pdf/{archivo}:
+    get:
+      operationId: descargarApuntePdf
+      summary: Descargar un PDF propio (solo el dueño; otro caso es 404)
+      parameters:
+        - { name: archivo, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "El PDF.", content: { application/pdf: { schema: { type: string, format: binary } } } }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "404": { description: "No encontrado., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
+  /tareas/{id}:
+    get:
+      operationId: estadoTarea
+      summary: Estado de una tarea propia en segundo plano
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
+      responses:
+        "200":
+          description: "Estado de la tarea."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  tipo: { type: string }
+                  estado: { type: string, enum: [pendiente, en_proceso, completada, fallida] }
+                  resultado: { type: object, nullable: true }
+                  error: { type: string, nullable: true }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "404": { description: "No encontrada., content: { application/problem+json: { schema: { $ref: \"#/components/schemas/Problema\" } } }" }
   /apuntes/{id}:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{24}$" } }
@@ -1152,7 +1184,7 @@ paths:
     get:
       operationId: verNovedades
       summary: Resumen de novedades del usuario (sondeo con ETag)
-      description: Notificaciones pendientes, total de publicaciones de la comunidad y, con `foro`, la huella de ese foro. Con `If-None-Match` igual al ETag responde 304 sin cuerpo.
+      description: Notificaciones pendientes, total de publicaciones de la comunidad, `actividad` (comentarios y respuestas de otras personas) y, con `foro`, la huella de ese foro. Con `If-None-Match` igual al ETag responde 304 sin cuerpo.
       parameters:
         - { name: foro, in: query, schema: { type: string } }
       responses:

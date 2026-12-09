@@ -5,7 +5,7 @@
             <div class="content-wrapper">
                 <div class="content-header row">
                     <div class="content-header-left col-md-6 col-12 mb-2">
-                        <h3 class="content-header-title mb-0">CONFIGURACIÓN DE CUENTA</h3>
+                        <h3 class="content-header-title mb-0">{{ $t('perfil.configuracionDeCuenta') }}</h3>
                     </div>
                 </div>
                 <div class="content-body">
@@ -18,13 +18,13 @@
                                     <li class="nav-item">
                                         <a class="nav-link d-flex active" id="account-pill-general" data-toggle="pill" href="#account-vertical-general" aria-expanded="true">
                                             <i class="feather icon-globe"></i>
-                                            General
+                                            {{ $t('perfil.general') }}
                                         </a>
                                     </li>
                                     <li class="nav-item">
                                         <a class="nav-link d-flex" id="account-pill-password" data-toggle="pill" href="#account-vertical-password" aria-expanded="false">
                                             <i class="feather icon-lock"></i>
-                                            Cambiar la contraseña
+                                            {{ $t('perfil.cambiarLaContrasena') }}
                                         </a>
                                     </li>
                                 </ul>
@@ -45,11 +45,9 @@
                                                         </a>
                                                         <div class="media-body mt-75">
                                                             <div class="col-12 px-0 d-flex flex-sm-row flex-column justify-content-start">
-                                                                <label data-toggle="modal" data-target="#modal_avatar_2" class="btn btn-sm btn-primary ml-50 mb-50 mb-sm-0 cursor-pointer" for="account-upload">Cambiar de avatar</label>
+                                                                <label data-toggle="modal" data-target="#modal_avatar_2" class="btn btn-sm btn-primary ml-50 mb-50 mb-sm-0 cursor-pointer" for="account-upload">{{ $t('perfil.cambiarDeAvatar') }}</label>
                                                             </div>
-                                                            <p class="text-muted ml-75 mt-50"><small>Permitido JPG, GIF o PNG. máx.
-                                                                    tamaño de
-                                                                    800kB</small></p>
+                                                            <p class="text-muted ml-75 mt-50"><small>{{ $t('perfil.permitidoJpgGifOPng') }}</small></p>
                                                         </div>
                                                     </div>
                                                     <hr>
@@ -65,9 +63,9 @@
                                                         <div class="col-6">
                                                             <fieldset class="form-group position-relative has-icon-left">
                                                                 <select v-model="datos.sexo" name="sexo" class="form-control">
-                                                                    <option value="">Seleccione su sexo</option>
-                                                                    <option value="Masculino">Masculino</option>
-                                                                    <option value="Femenino">Femenino</option>
+                                                                    <option value="">{{ $t('perfil.seleccioneSuSexo') }}</option>
+                                                                    <option value="Masculino">{{ $t('perfil.masculino') }}</option>
+                                                                    <option value="Femenino">{{ $t('perfil.femenino') }}</option>
                                                                 </select>
                                                                 <div class="form-control-position">
                                                                     <i class="fas fa-user"></i>
@@ -79,18 +77,18 @@
                                                         <div class="col-6">
                                                             <fieldset class="form-group position-relative has-icon-left">
                                                                 <select v-model="datos.grado" name="grado" class="form-control">
-                                                                    <option value="">Seleccione su grado</option>
-                                                                    <option value="1">Grado 1º</option>
-                                                                    <option value="2">Grado 2º</option>
-                                                                    <option value="3">Grado 3º</option>
-                                                                    <option value="4">Grado 4º</option>
-                                                                    <option value="5">Grado 5º</option>
-                                                                    <option value="6">Grado 6º</option>
-                                                                    <option value="7">Grado 7º</option>
-                                                                    <option value="8">Grado 8º</option>
-                                                                    <option value="9">Grado 9º</option>
-                                                                    <option value="10">Grado 10º</option>
-                                                                    <option value="11">Grado 11º</option>
+                                                                    <option value="">{{ $t('perfil.seleccioneSuGrado') }}</option>
+                                                                    <option value="1">{{ $t('perfil.grado1o') }}</option>
+                                                                    <option value="2">{{ $t('perfil.grado2o') }}</option>
+                                                                    <option value="3">{{ $t('perfil.grado3o') }}</option>
+                                                                    <option value="4">{{ $t('perfil.grado4o') }}</option>
+                                                                    <option value="5">{{ $t('perfil.grado5o') }}</option>
+                                                                    <option value="6">{{ $t('perfil.grado6o') }}</option>
+                                                                    <option value="7">{{ $t('perfil.grado7o') }}</option>
+                                                                    <option value="8">{{ $t('perfil.grado8o') }}</option>
+                                                                    <option value="9">{{ $t('perfil.grado9o') }}</option>
+                                                                    <option value="10">{{ $t('perfil.grado10o') }}</option>
+                                                                    <option value="11">{{ $t('perfil.grado11o') }}</option>
                                                                 </select>
                                                                 <div class="form-control-position">
                                                                     <i class="fas fa-graduation-cap"></i>
@@ -100,17 +98,17 @@
                                                         <div class="col-6">
                                                             <fieldset class="form-group position-relative has-icon-left">
                                                                 <select v-model="datos.grupo" name="grupo" class="form-control">
-                                                                    <option value="">Seleccione su grupo</option>
-                                                                    <option value="Grupo 1">Grupo 1</option>
-                                                                    <option value="Grupo 2">Grupo 2</option>
-                                                                    <option value="Grupo 3">Grupo 3</option>
-                                                                    <option value="Grupo 4">Grupo 4</option>
-                                                                    <option value="Grupo 5">Grupo 5</option>
-                                                                    <option value="Grupo 6">Grupo 6</option>
-                                                                    <option value="Grupo 7">Grupo 7</option>
-                                                                    <option value="Grupo 8">Grupo 8</option>
-                                                                    <option value="Grupo 9">Grupo 9</option>
-                                                                    <option value="Grupo 10">Grupo 10</option>
+                                                                    <option value="">{{ $t('perfil.seleccioneSuGrupo') }}</option>
+                                                                    <option value="Grupo 1">{{ $t('comun.grupo1') }}</option>
+                                                                    <option value="Grupo 2">{{ $t('comun.grupo2') }}</option>
+                                                                    <option value="Grupo 3">{{ $t('comun.grupo3') }}</option>
+                                                                    <option value="Grupo 4">{{ $t('comun.grupo4') }}</option>
+                                                                    <option value="Grupo 5">{{ $t('comun.grupo5') }}</option>
+                                                                    <option value="Grupo 6">{{ $t('comun.grupo6') }}</option>
+                                                                    <option value="Grupo 7">{{ $t('comun.grupo7') }}</option>
+                                                                    <option value="Grupo 8">{{ $t('comun.grupo8') }}</option>
+                                                                    <option value="Grupo 9">{{ $t('comun.grupo9') }}</option>
+                                                                    <option value="Grupo 10">{{ $t('comun.grupo10') }}</option>
                                                                 </select>
                                                                 <div class="form-control-position">
                                                                     <i class="fas fa-users"></i>
@@ -130,10 +128,10 @@
                                                         <div class="col-6">
                                                             <fieldset class="form-group position-relative has-icon-left">
                                                                 <select v-model="datos.jornada" name="jornada" class="form-control">
-                                                                    <option value="">Jornada</option>
-                                                                    <option value="Mañana">Jornada Mañana</option>
-                                                                    <option value="Tarde">Jornada Tarde</option>
-                                                                    <option value="Continua">Jornada Continua</option>
+                                                                    <option value="">{{ $t('comun.jornada') }}</option>
+                                                                    <option value="Mañana">{{ $t('perfil.jornadaManana') }}</option>
+                                                                    <option value="Tarde">{{ $t('perfil.jornadaTarde') }}</option>
+                                                                    <option value="Continua">{{ $t('perfil.jornadaContinua') }}</option>
                                                                 </select>
                                                                 <div class="form-control-position">
                                                                     <i class="fas fa-sun"></i>
@@ -143,8 +141,8 @@
                                                     </div>
                                                     <hr>
                                                     <div class="col-12 d-flex flex-sm-row flex-column justify-content-end" style="padding: 0">
-                                                        <button @click="editarUsuarioEstudiante" type="button" class="btn btn-primary mr-sm-1 mb-1 mb-sm-0"><i class="fas fa-save"></i> Guardar Cambios</button>
-                                                        <button type="reset" class="btn btn-light"><i class="fas fa-times"></i> Cancelar</button>
+                                                        <button @click="editarUsuarioEstudiante" type="button" class="btn btn-primary mr-sm-1 mb-1 mb-sm-0"><i class="fas fa-save"></i> {{ $t('perfil.guardarCambios') }}</button>
+                                                        <button type="reset" class="btn btn-light"><i class="fas fa-times"></i> {{ $t('comun.cancelar') }}</button>
                                                     </div>
                                                 </div>
                                                 <div class="tab-pane fade " id="account-vertical-password" role="tabpanel" aria-labelledby="account-pill-password" aria-expanded="false">
@@ -153,7 +151,7 @@
                                                             <div class="col-12">
                                                                 <div class="form-group">
                                                                     <div class="controls">
-                                                                        <label for="account-old-password">Contraseña anterior</label>
+                                                                        <label for="account-old-password">{{ $t('perfil.contrasenaAnterior') }}</label>
                                                                         <input v-model="passwordOld" type="password" class="form-control" id="account-old-password" required placeholder="Contraseña anterior" data-validation-required-message="This old password field is required">
                                                                     </div>
                                                                 </div>
@@ -161,7 +159,7 @@
                                                             <div class="col-12">
                                                                 <div class="form-group">
                                                                     <div class="controls">
-                                                                        <label for="account-new-password">Nueva contraseña</label>
+                                                                        <label for="account-new-password">{{ $t('perfil.nuevaContrasena') }}</label>
                                                                         <input v-model="passwordNew" type="password" name="password" id="account-new-password" class="form-control" placeholder="Nueva contraseña" required data-validation-required-message="The password field is required" minlength="6">
                                                                     </div>
                                                                 </div>
@@ -169,14 +167,14 @@
                                                             <div class="col-12">
                                                                 <div class="form-group">
                                                                     <div class="controls">
-                                                                        <label for="account-retype-new-password">Reescriba la nueva contraseña</label>
+                                                                        <label for="account-retype-new-password">{{ $t('perfil.reescribaLaNuevaContrasena') }}</label>
                                                                         <input v-model="passwordNew2" type="password" name="con-password" class="form-control" required id="account-retype-new-password" data-validation-match-match="password" placeholder="Reescriba la nueva contraseña" data-validation-required-message="The Confirm password field is required" minlength="6">
                                                                     </div>
                                                                 </div>
                                                             </div>
                                                             <div class="col-12 d-flex flex-sm-row flex-column justify-content-end">
-                                                                <button @click="cambiarPassword" type="button" class="btn btn-primary mr-sm-1 mb-1 mb-sm-0"><i class="fas fa-save"></i> Guardar Cambios</button>
-                                                                <button type="reset" class="btn btn-light"><i class="fas fa-times"></i> Cancelar</button>
+                                                                <button @click="cambiarPassword" type="button" class="btn btn-primary mr-sm-1 mb-1 mb-sm-0"><i class="fas fa-save"></i> {{ $t('perfil.guardarCambios') }}</button>
+                                                                <button type="reset" class="btn btn-light"><i class="fas fa-times"></i> {{ $t('comun.cancelar') }}</button>
                                                             </div>
                                                         </div>
                                                     </form>
@@ -219,9 +217,9 @@
                                                         <div class="col-6">
                                                             <fieldset class="form-group position-relative has-icon-left">
                                                                 <select v-model="datos.sexo" name="sexo" class="form-control">
-                                                                    <option value="">Seleccione su sexo</option>
-                                                                    <option value="Masculino">Masculino</option>
-                                                                    <option value="Femenino">Femenino</option>
+                                                                    <option value="">{{ $t('perfil.seleccioneSuSexo') }}</option>
+                                                                    <option value="Masculino">{{ $t('perfil.masculino') }}</option>
+                                                                    <option value="Femenino">{{ $t('perfil.femenino') }}</option>
                                                                 </select>
                                                                 <div class="form-control-position">
                                                                     <i class="fas fa-user"></i>
@@ -257,8 +255,8 @@
                                                     </div>
                                                     <hr>
                                                     <div class="col-12 d-flex flex-sm-row flex-column justify-content-end" style="padding: 0">
-                                                        <button @click="editarUsuarioEstudiante" type="button" class="btn btn-primary mr-sm-1 mb-1 mb-sm-0"><i class="fas fa-save"></i> Guardar Cambios</button>
-                                                        <button type="reset" class="btn btn-light"><i class="fas fa-times"></i> Cancelar</button>
+                                                        <button @click="editarUsuarioEstudiante" type="button" class="btn btn-primary mr-sm-1 mb-1 mb-sm-0"><i class="fas fa-save"></i> {{ $t('perfil.guardarCambios') }}</button>
+                                                        <button type="reset" class="btn btn-light"><i class="fas fa-times"></i> {{ $t('comun.cancelar') }}</button>
                                                     </div>
                                                 </div>
                                                 <div class="tab-pane fade " id="account-vertical-password" role="tabpanel" aria-labelledby="account-pill-password" aria-expanded="false">
@@ -267,7 +265,7 @@
                                                             <div class="col-12">
                                                                 <div class="form-group">
                                                                     <div class="controls">
-                                                                        <label for="account-old-password">Contraseña anterior</label>
+                                                                        <label for="account-old-password">{{ $t('perfil.contrasenaAnterior') }}</label>
                                                                         <input v-model="passwordOld" type="password" class="form-control" id="account-old-password" required placeholder="Contraseña anterior" data-validation-required-message="This old password field is required">
                                                                     </div>
                                                                 </div>
@@ -275,7 +273,7 @@
                                                             <div class="col-12">
                                                                 <div class="form-group">
                                                                     <div class="controls">
-                                                                        <label for="account-new-password">Nueva contraseña</label>
+                                                                        <label for="account-new-password">{{ $t('perfil.nuevaContrasena') }}</label>
                                                                         <input v-model="passwordNew" type="password" name="password" id="account-new-password" class="form-control" placeholder="Nueva contraseña" required data-validation-required-message="The password field is required" minlength="6">
                                                                     </div>
                                                                 </div>
@@ -283,14 +281,14 @@
                                                             <div class="col-12">
                                                                 <div class="form-group">
                                                                     <div class="controls">
-                                                                        <label for="account-retype-new-password">Reescriba la nueva contraseña</label>
+                                                                        <label for="account-retype-new-password">{{ $t('perfil.reescribaLaNuevaContrasena') }}</label>
                                                                         <input v-model="passwordNew2" type="password" name="con-password" class="form-control" required id="account-retype-new-password" data-validation-match-match="password" placeholder="Reescriba la nueva contraseña" data-validation-required-message="The Confirm password field is required" minlength="6">
                                                                     </div>
                                                                 </div>
                                                             </div>
                                                             <div class="col-12 d-flex flex-sm-row flex-column justify-content-end">
-                                                                <button @click="cambiarPassword" type="button" class="btn btn-primary mr-sm-1 mb-1 mb-sm-0"><i class="fas fa-save"></i> Guardar Cambios</button>
-                                                                <button type="reset" class="btn btn-light"><i class="fas fa-times"></i> Cancelar</button>
+                                                                <button @click="cambiarPassword" type="button" class="btn btn-primary mr-sm-1 mb-1 mb-sm-0"><i class="fas fa-save"></i> {{ $t('perfil.guardarCambios') }}</button>
+                                                                <button type="reset" class="btn btn-light"><i class="fas fa-times"></i> {{ $t('comun.cancelar') }}</button>
                                                             </div>
                                                         </div>
                                                     </form>
@@ -313,7 +311,7 @@
             <div class="modal-dialog modal-lg" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title" id="myModalLabel17">Selecciona tu avatar favorito</h4>
+                        <h4 class="modal-title" id="myModalLabel17">{{ $t('perfil.seleccionaTuAvatarFavorito') }}</h4>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
@@ -321,10 +319,10 @@
                     <div class="modal-body">
                         <ul class="nav nav-tabs" role="tablist">
                             <li class="nav-item">
-                                <a class="nav-link active" id="base-tab1" data-toggle="tab" aria-controls="tab11" href="#tab11" role="tab" aria-selected="true">Primaria</a>
+                                <a class="nav-link active" id="base-tab1" data-toggle="tab" aria-controls="tab11" href="#tab11" role="tab" aria-selected="true">{{ $t('perfil.primaria') }}</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" id="base-tab2" data-toggle="tab" aria-controls="tab22" href="#tab22" role="tab" aria-selected="false">Secundaria</a>
+                                <a class="nav-link" id="base-tab2" data-toggle="tab" aria-controls="tab22" href="#tab22" role="tab" aria-selected="false">{{ $t('perfil.secundaria') }}</a>
                             </li>
                         </ul>
                         <div class="tab-content px-1 pt-1">

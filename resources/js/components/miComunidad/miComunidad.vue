@@ -448,6 +448,9 @@
 
         <comentario-edit-modal :comentario="comentarioSeleccionado" :tipo="tipoeditarComentario" @emojis="mostrarEmojis" @emoji="onSelectEmoji" @guardar-comentario="guardarEdicionComentario" @guardar-respuesta="guardarEdicionRespuesta" />
 
+        <div @click="scrollToTop" v-if="actividad_nueva && !nuevas_publicaciones" role="status" class="alert alert-warning" style="background-color: #0098d0 !important; width: fit-content;position: fixed;top: 92px;z-index: 20000;left: 45%;color: white !important;border-radius: 20px;border: 4px solid white !important;font-weight: bold; cursor: pointer">
+            <i class="fas fa-comments"></i> Hay comentarios nuevos
+        </div>
         <div @click="scrollToTop" v-if="nuevas_publicaciones" class="alert alert-warning" style="background-color: #0098d0 !important; width: fit-content;position: fixed;top: 92px;z-index: 20000;left: 45%;color: white !important;border-radius: 20px;border: 4px solid white !important;font-weight: bold; cursor: pointer">
             <i class="fas fa-arrow-up"></i> Hay ({{numero_nuevas_publicaciones}}) nuevas publicaciones
         </div>

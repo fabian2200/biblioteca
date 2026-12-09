@@ -5,13 +5,13 @@
             <div class="content-wrapper" style="padding: 0.8rem">
                 <div class="content-header row">
                     <div class="content-header-left col-md-6 col-12 mb-2">
-                        <h3 class="content-header-title mb-0">Foros</h3>
+                        <h3 class="content-header-title mb-0">{{ $t('comun.foros') }}</h3>
                         <div class="row breadcrumbs-top">
                             <div class="breadcrumb-wrapper col-12">
                                 <ol class="breadcrumb">
-                                    <li class="breadcrumb-item"><a href="/">Inicio</a>
+                                    <li class="breadcrumb-item"><a href="/">{{ $t('comun.inicio') }}</a>
                                     </li>
-                                    <li class="breadcrumb-item"><a href="/foros-profesor">Foros</a>
+                                    <li class="breadcrumb-item"><a href="/foros-profesor">{{ $t('comun.foros') }}</a>
                                     </li>
                                     
                                 </ol>
@@ -23,7 +23,7 @@
                     <!-- Search form-->
                     <section id="search-website" class="card overflow-hidden">
                         <div class="card-header">
-                            <h4 class="card-title">Lista de foros que ha creado</h4>
+                            <h4 class="card-title">{{ $t('forosProfesor.listaDeForosQueHa') }}</h4>
                             <a class="heading-elements-toggle"><i class="fa fa-ellipsis-v font-medium-3"></i></a>
                             <div class="heading-elements">
                                 <ul class="list-inline mb-0">
@@ -38,7 +38,7 @@
                                     <SkeletonTabla :mensaje="'Obteniendo datos...'"></SkeletonTabla>
                                 </div>
                                 <br>
-                                <button @click="tipoRegistroEditar = 1" data-toggle="modal" data-target="#modalForoCrear" style="font-size: 20px" class="btn btn-success">Crear foro <i class="fas fa-plus"></i></button>
+                                <button @click="tipoRegistroEditar = 1" data-toggle="modal" data-target="#modalForoCrear" style="font-size: 20px" class="btn btn-success">{{ $t('forosProfesor.crearForo') }} <i class="fas fa-plus"></i></button>
                                 <hr>
                                 <div style="margin-top: 30px">
                                     <div class="table-responsive">
@@ -46,12 +46,12 @@
                                             <thead>
                                                 <tr>
                                                     <th style="width: 20px"></th>
-                                                    <th>Docente</th>
-                                                    <th style="width: 400px">Título</th>
-                                                    <th style="width: 100px; text-align: center"># Participantes</th>
-                                                    <th style="width: 100px; text-align: center"># Comentarios</th>
-                                                    <th style="width: 100px; text-align: center">Creado</th>
-                                                    <th style="width: 150px; text-align: center">Opciones</th>
+                                                    <th>{{ $t('comun.docente') }}</th>
+                                                    <th style="width: 400px">{{ $t('comun.titulo') }}</th>
+                                                    <th style="width: 100px; text-align: center">{{ $t('forosProfesor.participantes') }}</th>
+                                                    <th style="width: 100px; text-align: center">{{ $t('forosProfesor.comentarios') }}</th>
+                                                    <th style="width: 100px; text-align: center">{{ $t('forosProfesor.creado') }}</th>
+                                                    <th style="width: 150px; text-align: center">{{ $t('comun.opciones') }}</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -83,16 +83,16 @@
             <div class="modal-dialog modal-lg" role="document">
                 <div class="modal-content">
                     <div class="modal-header" style="background-color: #1976d2; color: white;">
-                        <h4 class="modal-title" id="myModalLabel17">Agregar personas a foro</h4>
+                        <h4 class="modal-title" id="myModalLabel17">{{ $t('forosProfesor.agregarPersonasAForo') }}</h4>
                     </div>
                     <div class="modal-body">
-                        <h3 style="color: #ff425c;">Selecciona los estudiantes que deseas agregar a este foro</h3>
+                        <h3 style="color: #ff425c;">{{ $t('forosProfesor.seleccionaLosEstudiantesQueDes') }}</h3>
                         <br>
                         <div class="row">
                             <div class="col-4">
                                 <fieldset class="form-group position-relative has-icon-left">
                                     <select v-model="gradoSelectEdit" name="grado" class="form-control">
-                                        <option value="">Seleccione un grado</option>
+                                        <option value="">{{ $t('comun.seleccioneUnGrado') }}</option>
                                         <option value="1">1º</option>
                                         <option value="2">2º</option>
                                         <option value="3">3º</option>
@@ -113,17 +113,17 @@
                             <div class="col-4">
                                 <fieldset class="form-group position-relative has-icon-left">
                                     <select v-model="grupoSelectEdit" name="grupo" class="form-control">
-                                        <option value="">Seleccione un grupo</option>
-                                        <option value="Grupo 1">Grupo 1</option>
-                                        <option value="Grupo 2">Grupo 2</option>
-                                        <option value="Grupo 3">Grupo 3</option>
-                                        <option value="Grupo 4">Grupo 4</option>
-                                        <option value="Grupo 5">Grupo 5</option>
-                                        <option value="Grupo 6">Grupo 6</option>
-                                        <option value="Grupo 7">Grupo 7</option>
-                                        <option value="Grupo 8">Grupo 8</option>
-                                        <option value="Grupo 9">Grupo 9</option>
-                                        <option value="Grupo 10">Grupo 10</option>
+                                        <option value="">{{ $t('comun.seleccioneUnGrupo') }}</option>
+                                        <option value="Grupo 1">{{ $t('comun.grupo1') }}</option>
+                                        <option value="Grupo 2">{{ $t('comun.grupo2') }}</option>
+                                        <option value="Grupo 3">{{ $t('comun.grupo3') }}</option>
+                                        <option value="Grupo 4">{{ $t('comun.grupo4') }}</option>
+                                        <option value="Grupo 5">{{ $t('comun.grupo5') }}</option>
+                                        <option value="Grupo 6">{{ $t('comun.grupo6') }}</option>
+                                        <option value="Grupo 7">{{ $t('comun.grupo7') }}</option>
+                                        <option value="Grupo 8">{{ $t('comun.grupo8') }}</option>
+                                        <option value="Grupo 9">{{ $t('comun.grupo9') }}</option>
+                                        <option value="Grupo 10">{{ $t('comun.grupo10') }}</option>
                                     </select>
                                     <div class="form-control-position">
                                         <i class="fas fa-users"></i>
@@ -133,10 +133,10 @@
                             <div class="col-3" style="padding: 0">
                                 <fieldset class="form-group position-relative has-icon-left">
                                     <select v-model="jornadaSelectEdit" name="jornada" class="form-control">
-                                        <option value="">Jornada</option>
-                                        <option value="Mañana">Mañana</option>
-                                        <option value="Tarde">Tarde</option>
-                                        <option value="Continua">Continua</option>
+                                        <option value="">{{ $t('comun.jornada') }}</option>
+                                        <option value="Mañana">{{ $t('comun.manana') }}</option>
+                                        <option value="Tarde">{{ $t('comun.tarde') }}</option>
+                                        <option value="Continua">{{ $t('comun.continua') }}</option>
                                     </select>
                                     <div class="form-control-position">
                                         <i class="fas fa-sun"></i>
@@ -155,10 +155,10 @@
                                 <thead>
                                     <tr>
                                         <th><input type="checkbox" id="select-all-foro" /></th>
-                                        <th>Nombre</th>
-                                        <th>Grupo</th>
-                                        <th>Grado</th>
-                                        <th>Jornada</th>
+                                        <th>{{ $t('comun.nombre') }}</th>
+                                        <th>{{ $t('comun.grupo') }}</th>
+                                        <th>{{ $t('comun.grado') }}</th>
+                                        <th>{{ $t('comun.jornada') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -174,8 +174,8 @@
                         </div>                       
                     </div>
                     <div class="modal-footer">
-                        <button type="button" @click="editarForo" class="btn btn-outline-primary"><i class="fas fa-user-plus"></i> Agregar Estudiantes</button>
-                        <button type="button" @click="vaciarArray('#modalForo')" class="btn grey btn-outline-secondary" data-dismiss="modal"><i class="fas fa-times"></i> Cerrar</button>
+                        <button type="button" @click="editarForo" class="btn btn-outline-primary"><i class="fas fa-user-plus"></i> {{ $t('forosProfesor.agregarEstudiantes') }}</button>
+                        <button type="button" @click="vaciarArray('#modalForo')" class="btn grey btn-outline-secondary" data-dismiss="modal"><i class="fas fa-times"></i> {{ $t('comun.cerrar') }}</button>
                     </div>
                 </div>
             </div>
@@ -185,7 +185,7 @@
             <div class="modal-dialog modal-lg" role="document">
                 <div class="modal-content">
                     <div class="modal-header" style="background-color: #1976d2; color: white;">
-                        <h4 class="modal-title" id="myModalLabel17">Lista de estudiantes que pertenecen a este foro</h4>
+                        <h4 class="modal-title" id="myModalLabel17">{{ $t('forosProfesor.listaDeEstudiantesQuePertenece') }}</h4>
                     </div>
                     <div class="modal-body">
                         <br>
@@ -193,10 +193,10 @@
                             <table id="estudiantes_filtrados_foro" class="table">
                                 <thead>
                                     <tr style="background-color: #16d39a94">
-                                        <th>Nombre</th>
-                                        <th>Grupo</th>
-                                        <th>Grado</th>
-                                        <th>Jornada</th>
+                                        <th>{{ $t('comun.nombre') }}</th>
+                                        <th>{{ $t('comun.grupo') }}</th>
+                                        <th>{{ $t('comun.grado') }}</th>
+                                        <th>{{ $t('comun.jornada') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -211,7 +211,7 @@
                         </div>                       
                     </div>
                     <div class="modal-footer">
-                        <button type="button"  class="btn red btn-outline-danger" data-dismiss="modal"><i class="fas fa-times"></i> Cerrar</button>
+                        <button type="button"  class="btn red btn-outline-danger" data-dismiss="modal"><i class="fas fa-times"></i> {{ $t('comun.cerrar') }}</button>
                     </div>
                 </div>
             </div>
@@ -221,32 +221,32 @@
             <div class="modal-dialog modal-xl" role="document">
                 <div class="modal-content">
                     <div class="modal-header" style="background-color: #1976d2; color: white;">
-                        <h4 class="modal-title" id="myModalLabel17">Crear/Editar Foro</h4>
+                        <h4 class="modal-title" id="myModalLabel17">{{ $t('forosProfesor.crearEditarForo') }}</h4>
                     </div>
                     <div class="modal-body">
                         <div class="row">
                             <div class="col-lg-6">
-                                <h3 style="color: #ff425c;"><strong>1. </strong>Información general del foro</h3>
+                                <h3 style="color: #ff425c;"><strong>1. </strong>{{ $t('forosProfesor.informacionGeneralDelForo') }}</h3>
                                 <hr>
                                 <div class="row" style="margin: 0px">
-                                    <label for="pregunta"><strong>Título de tu foro</strong></label>
+                                    <label for="pregunta"><strong>{{ $t('forosProfesor.tituloDeTuForo') }}</strong></label>
                                     <input type="text" v-model="tituloForo" class="form-control" name="titulo_foro" id="titulo_foro">
                                 </div>
                                 <br>
                                 <div class="row" style="margin: 0px">
-                                    <label for="pregunta"><strong>Describe el tema de tu foto</strong></label>
+                                    <label for="pregunta"><strong>{{ $t('forosProfesor.describeElTemaDeTu') }}</strong></label>
                                     <QuillEditor  style="height: 300px; width: 100%" theme="snow" toolbar="full" />
                                 </div>
                             </div>  
                             <div class="col-lg-6">
-                                <h3 style="color: #ff425c;"><strong>2. </strong>Selecciona los estudiantes para los cuales estará dirigido este foro</h3>
+                                <h3 style="color: #ff425c;"><strong>2. </strong>{{ $t('forosProfesor.seleccionaLosEstudiantesParaLo') }}</h3>
                                 <hr>
                                 <br>
                                 <div class="row">
                                     <div class="col-4">
                                         <fieldset class="form-group position-relative has-icon-left">
                                             <select :disabled="tipoRegistroEditar == 2" v-model="gradoSelect" name="grado" class="form-control">
-                                                <option value="">Seleccione un grado</option>
+                                                <option value="">{{ $t('comun.seleccioneUnGrado') }}</option>
                                                 <option value="1">1º</option>
                                                 <option value="2">2º</option>
                                                 <option value="3">3º</option>
@@ -267,17 +267,17 @@
                                     <div class="col-4">
                                         <fieldset class="form-group position-relative has-icon-left">
                                             <select :disabled="tipoRegistroEditar == 2" v-model="grupoSelect" name="grupo" class="form-control">
-                                                <option value="">Seleccione un grupo</option>
-                                                <option value="Grupo 1">Grupo 1</option>
-                                                <option value="Grupo 2">Grupo 2</option>
-                                                <option value="Grupo 3">Grupo 3</option>
-                                                <option value="Grupo 4">Grupo 4</option>
-                                                <option value="Grupo 5">Grupo 5</option>
-                                                <option value="Grupo 6">Grupo 6</option>
-                                                <option value="Grupo 7">Grupo 7</option>
-                                                <option value="Grupo 8">Grupo 8</option>
-                                                <option value="Grupo 9">Grupo 9</option>
-                                                <option value="Grupo 10">Grupo 10</option>
+                                                <option value="">{{ $t('comun.seleccioneUnGrupo') }}</option>
+                                                <option value="Grupo 1">{{ $t('comun.grupo1') }}</option>
+                                                <option value="Grupo 2">{{ $t('comun.grupo2') }}</option>
+                                                <option value="Grupo 3">{{ $t('comun.grupo3') }}</option>
+                                                <option value="Grupo 4">{{ $t('comun.grupo4') }}</option>
+                                                <option value="Grupo 5">{{ $t('comun.grupo5') }}</option>
+                                                <option value="Grupo 6">{{ $t('comun.grupo6') }}</option>
+                                                <option value="Grupo 7">{{ $t('comun.grupo7') }}</option>
+                                                <option value="Grupo 8">{{ $t('comun.grupo8') }}</option>
+                                                <option value="Grupo 9">{{ $t('comun.grupo9') }}</option>
+                                                <option value="Grupo 10">{{ $t('comun.grupo10') }}</option>
                                             </select>
                                             <div class="form-control-position">
                                                 <i class="fas fa-users"></i>
@@ -287,10 +287,10 @@
                                     <div class="col-3" style="padding: 0">
                                         <fieldset class="form-group position-relative has-icon-left">
                                             <select :disabled="tipoRegistroEditar == 2" v-model="jornadaSelect" name="jornada" class="form-control">
-                                                <option value="">Jornada</option>
-                                                <option value="Mañana">Mañana</option>
-                                                <option value="Tarde">Tarde</option>
-                                                <option value="Continua">Continua</option>
+                                                <option value="">{{ $t('comun.jornada') }}</option>
+                                                <option value="Mañana">{{ $t('comun.manana') }}</option>
+                                                <option value="Tarde">{{ $t('comun.tarde') }}</option>
+                                                <option value="Continua">{{ $t('comun.continua') }}</option>
                                             </select>
                                             <div class="form-control-position">
                                                 <i class="fas fa-sun"></i>
@@ -309,10 +309,10 @@
                                         <thead>
                                             <tr>
                                                 <th><input type="checkbox" id="select-all-foro-crear" /></th>
-                                                <th>Nombre</th>
-                                                <th>Grupo</th>
-                                                <th>Grado</th>
-                                                <th>Jornada</th>
+                                                <th>{{ $t('comun.nombre') }}</th>
+                                                <th>{{ $t('comun.grupo') }}</th>
+                                                <th>{{ $t('comun.grado') }}</th>
+                                                <th>{{ $t('comun.jornada') }}</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -330,8 +330,8 @@
                         </div>                      
                     </div>
                     <div class="modal-footer">
-                        <button type="button" @click="crearForo" class="btn btn-outline-primary"><i class="fas fa-save"></i> Guardar Información Foro</button>
-                        <button type="button" @click="vaciarArray2('#modalForoCrear')" class="btn grey btn-outline-danger" data-dismiss="modal"><i class="fas fa-times"></i> Cerrar</button>
+                        <button type="button" @click="crearForo" class="btn btn-outline-primary"><i class="fas fa-save"></i> {{ $t('forosProfesor.guardarInformacionForo') }}</button>
+                        <button type="button" @click="vaciarArray2('#modalForoCrear')" class="btn grey btn-outline-danger" data-dismiss="modal"><i class="fas fa-times"></i> {{ $t('comun.cerrar') }}</button>
                     </div>
                 </div>
             </div>

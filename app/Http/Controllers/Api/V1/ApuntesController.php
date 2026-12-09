@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Exceptions\ErrorDeNegocio;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ExportarApunteRequest;
 use App\Http\Requests\GuardarApunteRequest;
@@ -11,6 +12,7 @@ use App\Support\Propiedad;
 use App\Support\SesionActual;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ApuntesController extends Controller
 {
@@ -55,10 +57,21 @@ class ApuntesController extends Controller
         return response()->noContent();
     }
 
+    /** 200 con el nombre del archivo (en línea) o 202 con la tarea (en segundo plano). */
     public function exportarPdf(ExportarApunteRequest $request): JsonResponse
     {
         $id = Propiedad::oid($request->input('id'))->__toString();
+        $t = $this->apuntes->exportarPdf(SesionActual::id(), $id, (string) $request->input('titulo', ''));
 
-        return response()->json($this->apuntes->exportarPdf(SesionActual::id(), $id, (string) $request->input('titulo', '')));
+        return match ($t['estado']) {
+            'completada' => response()->json($t['resultado']['archivo']),
+            'fallida' => throw new ErrorDeNegocio(500, 'No se pudo generar el PDF.'),
+            default => response()->json(['id' => $t['id'], 'estado' => $t['estado']], 202),
+        };
+    }
+
+    public function descargarPdf(string $archivo): BinaryFileResponse
+    {
+        return response()->file($this->apuntes->rutaPdf(SesionActual::id(), $archivo), ['Content-Type' => 'application/pdf']);
     }
 }
