@@ -21,7 +21,7 @@ module.exports = defineConfig({
     testMatch: /.*\.spec\.js/,
     timeout: 60000,
     workers: 1,
-    reporter: [['list']],
+    reporter: process.env.CI ? [['list'], ['github']] : [['list']],
     use: { baseURL: `http://127.0.0.1:${PUERTO}`, viewport: { width: 1366, height: 800 }, locale: 'es-CO', channel: process.env.E2E_CANAL || 'chrome' },
     projects: [
         { name: 'principal', testIgnore: /(pwa|dosfactores)\.spec\.js/ },
