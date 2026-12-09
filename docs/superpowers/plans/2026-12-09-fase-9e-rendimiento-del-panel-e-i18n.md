@@ -119,3 +119,16 @@
 - [ ] **Step 3: Documentar** `tareas:estado` en el README (usarlo en el monitoreo: código de salida 1 = revisar), la entrada «Fase 9E» en `REGISTRO_CAMBIOS.md` con decisiones y abiertos.
 - [ ] **Step 4: Abiertos que se quedan, y por qué:** los iconos PWA de 142 px (**necesitan un logo en alta resolución del cliente**, no se puede inventar), el p95 de la búsqueda semántica con consulta nueva (~300 ms es la llamada a Ollama; las repetidas ya salen de la caché de 1 h), SSE solo con PHP-FPM/Apache, el job `e2e` del CI y Docker sin ejecutar, y el Markdown del asistente (el prompt exige HTML y el saneador ya lo limpia).
 - [ ] **Step 5: Autorevisión** del diff completo y commit único `perf(panel): Fase 9E de panel de estadísticas, i18n y estado de la cola` con el trailer; sin push.
+
+---
+
+## Ampliación acordada (2026-12-09) y alcance de esta ejecución
+
+Se suman al plan, como tareas 6–10 (el cierre sigue siendo el último paso):
+
+- **T6 — Guardia de SSE:** con `PHP_SAPI === 'cli-server'` `GET /api/v1/eventos` responde 404 aunque `TIEMPO_REAL_SSE=true` y `/sesion` no anuncia `tiempo_real` (el cliente usa el sondeo). Prueba: con la bandera encendida bajo `cli-server` simulado, `/eventos` da 404 y `/sesion` no trae `tiempo_real`.
+- **T7 — E2E contra base vacía (CI en local):** `tests/E2E/servidor.php` y `playwright.config.js` aceptan `E2E_BASE` (por defecto `ped_biblioteca_dev`; debe terminar en `_dev`); se crea `ped_ci_dev`, se corre `e2e:sembrar --base=ped_ci_dev` y `npx playwright test`; lo que falle por datos ausentes se arregla sembrando lo mínimo en la propia prueba o en `e2e:sembrar`.
+- **T8 — E2E de 2FA:** tercer servidor `php -S` en el puerto +2 con `AUTH_2FA=true`; el test activa el segundo factor por API, calcula el TOTP en el propio test (RFC 6238, SHA-1, 30 s) e inicia sesión desde el modal con el campo `codigo`.
+- **T9 — `busqueda:calentar`**, **T10 — iconos PWA maskable** y el **inglés** de los textos migrados: *aplazados*.
+
+**Se ejecuta ahora** (lo que puede afectar de verdad): T1 (panel), T4 (`tareas:estado`), T6, T7, T8 y el cierre. **Aplazados:** T2 (índices de `uso()`), T3 (segundo lote de i18n), T9, T10 e inglés; quedan descritos aquí para una fase posterior.
