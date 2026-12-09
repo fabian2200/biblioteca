@@ -314,3 +314,11 @@ Plan: `docs/superpowers/plans/2026-12-07-fase-9c1-estadisticas-estado-e-i18n.md`
 - `public/pdfgenerados` conserva PDF viejos accesibles por URL: vaciar a mano. En esta máquina quedó un `storage/app/pdf` bloqueado por Windows (borrado pendiente); no afecta al código.
 - Los iconos PWA siguen siendo de 142 px (falta un logo en alta resolución). El p95 de búsqueda y `uso(30)` no se tocaron. Quedan 507 textos por migrar (los 10 archivos con más textos son el siguiente lote).
 - Con la cola encendida hace falta que el Scheduler (o `tareas:procesar`) esté corriendo; si no, los PDF quedan pendientes.
+
+## Fase 9E — Panel de estadísticas, estado de la cola y E2E (cerrada)
+
+- **Panel de estadísticas:** `calcularEstadisticas` recorre `busquedas_globales` en una sola pasada con cursor y proyección (antes: toda la colección en memoria y 7 consultas extra). Salida idéntica, fijada por `EstadisticasPanelTest`. Con 50 000 registros: 662 → 611 ms y memoria pico 108 → 28 MB (`scripts/bench_panel.php`).
+- **Cola:** `php artisan tareas:estado` (código 1 si atascada o con fallidas) y aviso en el log desde `tareas:procesar`.
+- **SSE:** con `php -S` (cli-server) el canal se desactiva solo (`/eventos` 404 y `/sesion` sin `tiempo_real`).
+
+- **Aplazado:** índices de `uso()`, segundo lote de i18n, `busqueda:calentar`, iconos PWA maskable, inglés de textos migrados.

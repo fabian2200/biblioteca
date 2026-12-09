@@ -8,6 +8,7 @@ use App\Http\Requests\RegistroEstudianteRequest;
 use App\Services\DosFactoresService;
 use App\Services\SesionService;
 use App\Support\SesionActual;
+use App\Support\TiempoReal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Session;
 
@@ -39,7 +40,7 @@ class SesionController extends Controller
         if (config('ia.asistente') && Session::get('logueado') === 'ok') {
             $datos['asistente'] = true;
         }
-        if (config('tiempo_real.sse') && Session::get('logueado') === 'ok') {
+        if (TiempoReal::sse() && Session::get('logueado') === 'ok') {
             $datos['tiempo_real'] = true;
         }
 

@@ -52,8 +52,11 @@ test('cerrar sesión devuelve al inicio anónimo (con una sesión propia, para n
     test.skip(resp.status() === 429, 'límite de intentos de login alcanzado en esta ventana');
     await expect(page.locator('body')).toContainText('Usuario estudiante', { timeout: 10000 });
     await page.waitForLoadState('networkidle'); // el módulo del shell se engancha tras el HTML renderizado por Blade
-    await page.locator('#btnCerrarSesion').evaluate(el => el.click());
-    await expect(page.locator('[data-target="#modalLoginForm"]').first()).toBeVisible({ timeout: 10000 });
+    // El login recarga la página a los 2 s y el botón se engancha tras la carga: se repite el clic hasta que el cierre surta efecto.
+    await expect(async () => {
+        await page.locator('#btnCerrarSesion').evaluate(el => el.click());
+        await expect(page.locator('[data-target="#modalLoginForm"]').first()).toBeVisible({ timeout: 3000 });
+    }).toPass({ timeout: 25000 });
     expect((await page.request.get('/api/v1/sesion')).status()).toBe(200);
 });
 

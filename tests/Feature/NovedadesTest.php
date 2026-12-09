@@ -190,4 +190,15 @@ class NovedadesTest extends TestCase
         $this->col('respuesta_comentario_post')->deleteMany([]);
         $this->assertSame($n1, $this->comunidad($this->a)[0], 'borrar también se nota');
     }
+
+    public function test_con_el_servidor_de_desarrollo_de_php_el_canal_sse_se_desactiva_solo(): void
+    {
+        config(['tiempo_real.sse' => true, 'tiempo_real.sapi' => 'cli-server']);
+
+        $this->como($this->a)->get('/api/v1/eventos')->assertStatus(404);
+        $this->assertArrayNotHasKey('tiempo_real', $this->como($this->a)->getJson('/api/v1/sesion')->json(), 'el cliente no debe intentar SSE');
+
+        config(['tiempo_real.sapi' => 'fpm-fcgi']);
+        $this->assertTrue($this->como($this->a)->getJson('/api/v1/sesion')->json('tiempo_real'));
+    }
 }

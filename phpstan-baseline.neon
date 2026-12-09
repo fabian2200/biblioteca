@@ -79,12 +79,6 @@ parameters:
 			path: app/Repositories/VectoresRepositorio.php
 
 		-
-			message: '#^Variable \$word on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.variable
-			count: 1
-			path: app/Services/EstadisticasService.php
-
-		-
 			message: '#^PHPDoc tag @var for constant App\\Support\\IndicesMongo\:\:LISTA with type array\<string, array\<string, array\{0\: array\<string, int\>, 1\?\: array\<string, mixed\>\}\>\> is not subtype of value array\{contenido_busqueda\: array\{asignatura_grado\: array\{array\{asignatura\: 1, grado\: 1\}\}, id\: array\{array\{id\: 1\}\}\}, busqueda_texto\: array\{texto\: array\{array\{titulo\: ''text'', contenido_texto\: ''text''\}, array\{weights\: array\{titulo\: 10, contenido_texto\: 1\}, default_language\: ''spanish''\}\}, id\: array\{array\{id\: 1\}\}\}, busqueda_vectores\: array\{id\: array\{array\{id\: 1\}\}\}, consultas_contenido\: array\{fecha\: array\{array\{fecha\: 1\}\}, contenido\: array\{array\{tipo\: 1, id_contenido\: 1\}\}\}, busquedas_globales\: array\{fecha\: array\{array\{fecha\: 1\}\}\}, usuarios\: array\{correo\: array\{array\{correo\: 1\}\}\}, favoritos\: array\{usuario_contenido\: array\{array\{id_usuario\: 1, id_contenido\: 1\}\}\}, busquedas\: array\{usuario_dia\: array\{array\{id_usuario\: 1, dia\: 1\}\}\}, \.\.\.\}\.$#'
 			identifier: classConstant.phpDocType
 			count: 1

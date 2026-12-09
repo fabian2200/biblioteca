@@ -20,6 +20,23 @@ class TareaRepositorio extends Repositorio
         ]);
     }
 
+    /** @return array{pendientes: int, en_proceso: int, fallidas: int, mas_antigua_s: ?int} */
+    public function resumen(): array
+    {
+        $r = ['pendientes' => 0, 'en_proceso' => 0, 'fallidas' => 0, 'mas_antigua_s' => null];
+        foreach ($this->col()->aggregate([['$group' => ['_id' => '$estado', 'n' => ['$sum' => 1], 'primera' => ['$min' => '$creada']]]])->toArray() as $fila) {
+            $g = (object) $fila;
+            match ($g->_id) {
+                'pendiente' => [$r['pendientes'], $r['mas_antigua_s']] = [(int) $g->n, max(0, time() - (int) $g->primera)],
+                'en_proceso' => $r['en_proceso'] = (int) $g->n,
+                'fallida' => $r['fallidas'] = (int) $g->n,
+                default => null,
+            };
+        }
+
+        return $r;
+    }
+
     /** Id de una tarea pendiente de ese tipo (para no encolar dos iguales), o null. */
     public function pendienteDeTipo(string $tipo): ?string
     {

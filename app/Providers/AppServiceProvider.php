@@ -49,7 +49,7 @@ class AppServiceProvider extends ServiceProvider
             $correo = $request->input('correo');
             $clave = mb_strtolower(is_string($correo) ? $correo : '').'|'.$request->ip();
 
-            return Limit::perMinute(5)->by($clave)->response(function (Request $request, array $cabeceras) {
+            return Limit::perMinute(max(1, (int) config('seguridad.login_por_minuto')))->by($clave)->response(function (Request $request, array $cabeceras) {
                 return response()->json(['mensaje' => 'Demasiados intentos. Espera un minuto.'], 429, $cabeceras);
             });
         });

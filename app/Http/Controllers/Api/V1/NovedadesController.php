@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Services\NovedadesService;
 use App\Support\Entrada;
 use App\Support\SesionActual;
+use App\Support\TiempoReal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -34,7 +35,7 @@ class NovedadesController extends Controller
 
     public function eventos(Request $request): StreamedResponse|JsonResponse
     {
-        if (! config('tiempo_real.sse')) {
+        if (! TiempoReal::sse()) {
             throw new ErrorDeNegocio(404, 'El canal de eventos está desactivado.');
         }
 

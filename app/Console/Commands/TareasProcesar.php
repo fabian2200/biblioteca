@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Repositories\TareaRepositorio;
 use App\Services\TareasService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 
 class TareasProcesar extends Command
 {
@@ -14,6 +15,10 @@ class TareasProcesar extends Command
 
     public function handle(TareasService $tareas, TareaRepositorio $repo): int
     {
+        $r = $repo->resumen();
+        if (($r['mas_antigua_s'] ?? 0) > TareasEstado::ATASCADA_S) {
+            Log::warning('Cola atascada: hay tareas pendientes desde hace '.$r['mas_antigua_s'].' s', $r);
+        }
         $liberadas = $repo->liberarCaducadas((int) config('tareas.caducidad'));
         $purgadas = $repo->purgar((int) config('tareas.retencion_dias'));
         $max = (int) $this->option('max');

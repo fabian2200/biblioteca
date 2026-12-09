@@ -5,9 +5,10 @@
  * (`artisan serve` y `php -S` no heredan MONGO_DATABASE). Nunca debe apuntar a la base real.
  */
 $base = 'ped_biblioteca_dev';
-// Para revisar a mano con una copia (nunca la real): E2E_BASE=ped_biblioteca_copia_test. Cualquier otro nombre se ignora.
+// Para revisar a mano con una copia o reproducir el CI con una base vacía (nunca la real): E2E_BASE=ped_biblioteca_copia_test o ped_ci_dev.
+// Solo se aceptan nombres ped_*_dev o ped_*_copia_test; cualquier otro se ignora.
 $pedida = getenv('E2E_BASE') ?: '';
-if ($pedida !== '' && (str_ends_with($pedida, '_copia_test') || $pedida === 'ped_biblioteca_dev')) {
+if ($pedida !== '' && preg_match('/^ped_[a-z0-9_]*(_dev|_copia_test)$/', $pedida)) {
     $base = $pedida;
 }
 putenv('E2E_SIN_VITE_HOT=1');
