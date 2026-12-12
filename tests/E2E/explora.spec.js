@@ -99,14 +99,16 @@ test.describe('pantallas interiores (body.ev)', () => {
 });
 
 test.describe('administración (body.ev-admin): estilo reducido', () => {
-    test('sin píldora ni fondo crema; títulos en Fredoka y tablas legibles', async ({ page }) => {
+    test('fondo crema, tarjetas redondas, menú en píldoras y sin píldora flotante; tablas legibles', async ({ page }) => {
         await entrar(page, 'administrador');
         await page.goto('/admin');
         await expect(page.locator('body.ev-admin')).toBeAttached();
         await expect(page.locator('body.ev')).toHaveCount(0);
         expect((await estilo(page, '.header-navbar ul.float-right', ['position'])).position).not.toBe('fixed');
         expect((await estilo(page, 'h1, h2, h3, h4', ['fontFamily'])).fontFamily).toContain('Fredoka');
-        expect((await estilo(page, 'body', ['backgroundColor'])).backgroundColor).not.toBe('rgb(246, 236, 210)');
+        expect((await estilo(page, 'body', ['backgroundColor'])).backgroundColor).toBe('rgb(246, 236, 210)');
+        expect((await estilo(page, '#app .card', ['borderRadius'])).borderRadius).toBe('16px');
+        expect(parseFloat((await estilo(page, '.main-menu .navigation > li > a', ['borderRadius'])).borderRadius)).toBeGreaterThanOrEqual(999);
         const celdas = await page.locator('table td').count();
         if (celdas) expect(parseFloat((await estilo(page, 'table td', ['fontSize'])).fontSize)).toBeGreaterThanOrEqual(14);
     });

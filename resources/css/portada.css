@@ -300,3 +300,6 @@ body.portada-3d.portada-enfocada.portada-resultados .portada-escena canvas { fil
 
 /* El contenedor del tema recorta lo que sale de él: el logo y el buscador viajan a la barra superior */
 body.portada-buscando #pagina_busqueda, body.portada-resultados #pagina_busqueda { overflow: visible; }
+
+/* La lista desplegable del selector la dibuja el navegador (no admite esquinas ni el azul de selección): se afinan tipografía y relleno */
+body.portada #tipoBusqueda option { font-family: "Fredoka", system-ui, sans-serif; font-weight: 500; padding: 8px 14px; background: #fff; color: #14213D; }
