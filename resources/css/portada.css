@@ -310,3 +310,7 @@ body.portada #tipoBusqueda option { font-family: "Fredoka", system-ui, sans-seri
 .hoja-tabs button, .filtros-aplicar, .filtros-limpiar { display: inline-flex; align-items: center; gap: 8px; }
 .hoja-tabs button i, .filtros-aplicar i, .filtros-limpiar i { font-size: .9em; }
 .filtros-busqueda label span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Alineación de los filtros: sin el margen inferior de <label> (Bootstrap) y con la misma altura en selectores y botones */
+.filtros-busqueda label { margin: 0; }
+.filtros-busqueda select, .filtros-aplicar, .filtros-limpiar { box-sizing: border-box; height: 44px; min-height: 44px; }

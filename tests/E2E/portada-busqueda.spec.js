@@ -373,3 +373,16 @@ test('las píldoras de tipo y los filtros llevan icono (decorativo, sin cambiar 
     // El icono no se come el texto de la píldora
     expect((await hoja(page).getByRole('tab', { name: 'Contenido' }).boundingBox()).width).toBeGreaterThan(90);
 });
+
+test('filtros: selectores y botones comparten la misma línea base y altura', async ({ page }) => {
+    await simularBusqueda(page);
+    await page.goto('/?q=celulas');
+    await expect(hoja(page)).toBeVisible();
+    await page.waitForTimeout(1200);
+    const cajas = await hoja(page).locator('.filtros-busqueda').evaluate(f => [...f.querySelectorAll('select, .filtros-aplicar')].map(e => { const r = e.getBoundingClientRect(); return { y: r.y, b: r.bottom, h: r.height }; }));
+    expect(cajas.length).toBeGreaterThanOrEqual(3);
+    for (const c of cajas) {
+        expect(Math.abs(c.b - cajas[0].b), 'mismo borde inferior').toBeLessThanOrEqual(1);
+        expect(Math.abs(c.h - cajas[0].h), 'misma altura').toBeLessThanOrEqual(1);
+    }
+});
