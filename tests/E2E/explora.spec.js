@@ -122,3 +122,13 @@ test('navegar portada → interior → portada no deja clases residuales', async
     await expect(page.locator('body.ev')).toHaveCount(0);
     await page.evaluate(() => document.querySelector('.bp-logo-compacto') && 0);
 });
+
+test('sin esperar al JS: la primera imagen de una pantalla interior ya lleva clase, crema y fuentes (sin salto)', async ({ page }) => {
+    await page.route('**/build/assets/*.js', route => route.abort());
+    for (const [ruta, clase] of [['/manuales', 'ev'], ['/admin', 'ev-admin']]) {
+        await page.goto(ruta, { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('body.' + clase)).toBeAttached();
+        expect((await estilo(page, 'body', ['backgroundColor'])).backgroundColor, ruta).toBe('rgb(246, 236, 210)');
+        expect((await estilo(page, 'body', ['fontFamily'])).fontFamily, ruta).toContain('Nunito');
+    }
+});

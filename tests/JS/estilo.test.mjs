@@ -21,3 +21,44 @@ test('aplicarClase quita ev/ev-admin previas, añade la nueva y respeta el resto
     aplicarClase(body, 'portada');
     assert.deepEqual([...clases].sort(), ['otra', 'portada-3d']);
 });
+
+import { readFileSync } from 'node:fs';
+import { ADMIN } from '../../resources/js/shell/estilo.js';
+const blade = readFileSync(new URL('../../resources/views/vue.blade.php', import.meta.url), 'utf8');
+
+test('el CSS de la app se enlaza en el <head> (antes del primer pintado), no al final del body', () => {
+    const cabeza = blade.slice(0, blade.indexOf('</head>'));
+    assert.ok(cabeza.includes('@vite($entradas)') && cabeza.includes("'resources/js/app.js'"), '@vite debe estar en el head');
+    assert.equal(blade.split('@vite(').length - 1, 1);
+});
+
+test('la clase ev/ev-admin se pone al abrir el body, con la misma lista que estilo.js', () => {
+    const inicio = blade.indexOf('<body');
+    const tras = blade.slice(inicio, blade.indexOf('<!-- BEGIN: Header-->'));
+    const m = tras.match(/<script>([^]*?)<\/script>/);
+    assert.ok(m, 'falta el script de clase al abrir el body');
+    const rutas = [...m[1].matchAll(/'(\/[a-z0-9-]+)'/gi)].map(x => x[1]).filter(r => r !== '/');
+    assert.deepEqual(rutas.sort(), [...ADMIN].sort());
+    // Ejecutarlo contra un body falso da lo mismo que claseDeRuta
+    for (const path of ['/historial', '/admin', '/admin/x', '/administrador-falso', '/']) {
+        const clases = new Set();
+        const body = { classList: { add: c => clases.add(c) } };
+        new Function('location', 'document', m[1])({ pathname: path }, { body });
+        const esperada = claseDeRuta(path);
+        assert.deepEqual([...clases], esperada === 'portada' ? [] : [esperada], path);
+    }
+});
+
+test('las fuentes del estilo se precargan para que el texto no salte al cambiar de tipografía', () => {
+    for (const f of ['fredoka-latin-wght-normal', 'nunito-latin-wght-normal']) {
+        assert.match(blade, new RegExp(`rel="preload"[^>]*${f}\\.woff2`));
+    }
+});
+
+test('con el servidor de desarrollo (public/hot) el CSS también se enlaza en el head para no ver un instante el estilo anterior', () => {
+    const cabeza = blade.slice(0, blade.indexOf('</head>'));
+    assert.match(cabeza, /isRunningHot\(\)/, 'el head debe distinguir el modo desarrollo');
+    for (const css of ['tokens', 'explora-tokens', 'explora-cabecera', 'explora-base', 'explora-visor', 'explora-admin', 'explora-modales']) {
+        assert.ok(cabeza.includes(`'${css}'`) && cabeza.includes('resources/css/{$css}.css'), css);
+    }
+});

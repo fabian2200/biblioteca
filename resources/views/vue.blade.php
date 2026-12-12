@@ -159,11 +159,26 @@
             color: #1b2942 !important;
         }
     </style>
+    {{-- Estilo Explora: el CSS y las fuentes van en el head para que la primera imagen ya salga con el estilo final (sin salto al arrancar el JS). --}}
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ asset('fonts/ev/fredoka-latin-wght-normal.woff2') }}">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ asset('fonts/ev/nunito-latin-wght-normal.woff2') }}">
+    {{-- Con `npm run dev` Vite inyecta el CSS desde JS y se vería un instante el estilo anterior: en desarrollo se enlazan además como hojas (en producción ya van en el manifiesto de app.js, sin duplicar). --}}
+    @php
+        $entradas = ['resources/js/app.js'];
+        if (app(\Illuminate\Foundation\Vite::class)->isRunningHot()) {
+            foreach (['tokens', 'explora-tokens', 'explora-cabecera', 'explora-base', 'explora-visor', 'explora-admin', 'explora-modales'] as $css) {
+                $entradas[] = "resources/css/{$css}.css";
+            }
+        }
+    @endphp
+    @vite($entradas)
 </head>
 
 <body class="vertical-layout vertical-menu 2-columns menu-expanded fixed-navbar" data-open="click"
     data-menu="vertical-menu" data-col="content-left-sidebar"data-col="2-columns"
     style="background-color: #f5f7fa; overflow-y: auto">
+    {{-- Misma lista que resources/js/shell/estilo.js (lo vigila tests/JS/estilo.test.mjs): la clase llega antes del primer pintado. --}}
+    <script>(function(){var p=location.pathname,A=['/admin','/dashboard','/sitioProhibido','/estadisticas-uso','/lista-contenido','/agregar-contenido','/editar-contenido','/modulo-3d','/foros-profesor'];if(p==='/')return;document.body.classList.add(A.some(function(x){return p===x||p.indexOf(x+'/')===0})?'ev-admin':'ev')})()</script>
     <a class="bp-saltar" href="#app">Saltar al contenido</a>
     <!-- BEGIN: Header-->
     <nav
@@ -848,7 +863,6 @@
     </footer>
     <!-- END: Footer-->
 
-    @vite('resources/js/app.js')
 
     <script src="{{ asset('tema/'.($tema['js'] ?? 'tema.js')) }}"></script>
     <!-- BEGIN: Vendor JS-->

@@ -1,7 +1,7 @@
 // Estilo Explora por ruta: la portada tiene el suyo (paginaBusqueda.vue gestiona `portada*`); el resto de la SPA usa `ev`,
 // y las pantallas de administración `ev-admin` (solo tipografía y botones, sin píldora ni fondo crema).
 
-const ADMIN = ['/admin', '/dashboard', '/sitioProhibido', '/estadisticas-uso', '/lista-contenido', '/agregar-contenido', '/editar-contenido', '/modulo-3d', '/foros-profesor'];
+export const ADMIN = ['/admin', '/dashboard', '/sitioProhibido', '/estadisticas-uso', '/lista-contenido', '/agregar-contenido', '/editar-contenido', '/modulo-3d', '/foros-profesor'];
 
 /** 'portada' | 'ev' | 'ev-admin' según la ruta (coincide con el prefijo completo, no con parte de un segmento). */
 export function claseDeRuta(path) {
