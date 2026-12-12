@@ -405,3 +405,59 @@ test('al recargar con ?q= el logo y el buscador quedan arriba, visibles y sin ta
         expect(campo.y + campo.height, 'el campo queda sobre la hoja').toBeLessThanOrEqual(hojaCaja.y + 2);
     }
 });
+
+test.describe('selector de tipo propio', () => {
+    const combo = page => page.getByRole('combobox', { name: 'Tipo de búsqueda' });
+
+    test('se abre con un clic, la lista es redonda y elegir «Videos» busca videos', async ({ page }) => {
+        const sim = await simularBusqueda(page);
+        await page.goto('/');
+        await expect(combo(page)).toHaveText(/Buscar Contenido/);
+        await combo(page).click();
+        const lista = page.getByRole('listbox', { name: 'Tipo de búsqueda' });
+        await expect(lista).toBeVisible();
+        await expect(lista.getByRole('option')).toHaveCount(4);
+        expect(parseFloat(await lista.evaluate(e => getComputedStyle(e).borderRadius))).toBeGreaterThanOrEqual(16);
+        expect(await lista.getByRole('option', { name: 'Buscar Contenido' }).evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(10, 127, 114)');
+        await lista.getByRole('option', { name: 'Buscar Videos' }).click();
+        await expect(lista).toHaveCount(0);
+        await expect(combo(page)).toHaveText(/Buscar Videos/);
+        await page.getByPlaceholder('Ingresa la palabra clave...').fill('celulas');
+        await page.getByRole('button', { name: /^Buscar$/ }).click();
+        await expect(page).toHaveURL(/tipo=videos/);
+        await expect.poll(() => sim.peticiones.some(p => p.startsWith('busqueda:videos'))).toBe(true);
+    });
+
+    test('teclado: Flecha abajo abre y mueve, Intro elige, Esc cierra sin cambiar y devuelve el foco', async ({ page }) => {
+        await simularBusqueda(page);
+        await page.goto('/');
+        await combo(page).focus();
+        await page.keyboard.press('ArrowDown');
+        const lista = page.getByRole('listbox', { name: 'Tipo de búsqueda' });
+        await expect(lista).toBeVisible();
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('Enter');
+        await expect(combo(page)).toHaveText(/Buscar Imagenes/);
+        await expect(lista).toHaveCount(0);
+        await expect(combo(page)).toBeFocused();
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('End');
+        await page.keyboard.press('Escape');
+        await expect(lista).toHaveCount(0);
+        await expect(combo(page)).toHaveText(/Buscar Imagenes/);
+        await expect(combo(page)).toBeFocused();
+    });
+
+    test('un clic fuera cierra la lista y el selector refleja el tipo de la URL al volver a la portada', async ({ page }) => {
+        await simularBusqueda(page);
+        await page.goto('/');
+        await combo(page).click();
+        await page.mouse.click(20, 400);
+        await expect(page.getByRole('listbox')).toHaveCount(0);
+        await page.goto('/?q=celulas&tipo=videos');
+        await expect(hoja(page)).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(hoja(page)).toHaveCount(0);
+        await expect(combo(page)).toHaveText(/Buscar Videos/);
+    });
+});

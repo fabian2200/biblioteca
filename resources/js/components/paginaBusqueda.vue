@@ -35,12 +35,7 @@
                                         @click.prevent="BuscarConTexto" class="btn btn-primary btn-md" :class="{ hundido }" aria-label="Buscar"><i
                                                 class="feather icon-search"></i> Buscar</button>
                                         <div class="btn-group mr-1" style="margin-left: 10px">
-                                            <select id="tipoBusqueda" name="tipoBusqueda" aria-label="Tipo de búsqueda" style="width: 208px;    background-color: var(--bp-aviso-fondo) !important;width: 208px;border-color: var(--bp-aviso-fondo) !important;" class="btn btn-warning" @change="precargarTipo">
-                                                <option class="text-left" value="contenido">Buscar Contenido</option>
-                                                <option class="text-left" value="imagenes">Buscar Imagenes</option>
-                                                <option class="text-left" value="videos">Buscar Videos</option>
-                                                <option class="text-left" value="metafactos">Buscar Mentefactos</option>
-                                            </select>
+                                            <SelectorTipo v-model="tipoSel" @update:modelValue="precargarTipo" />
                                         </div>
                                     </div>
                                 </div>
@@ -70,6 +65,7 @@ import * as busquedaService from "../services/busqueda";
 import { modoPortada, modoViaje, calendarioBusqueda } from "../portada/decidir.js";
 import { leerConsulta, aQuery, claveCache, esCanonica, TIPOS_CON_FILTRO } from "../portada/busqueda.js";
 import { useBusqueda, cacheBusqueda } from "../stores/busqueda.ts";
+import SelectorTipo from "./busqueda/SelectorTipo.vue";
 import "../../css/portada.css";
 
 const CLAVE_INTRO = 'portada.introVista';
@@ -88,9 +84,10 @@ const LISTAS = { contenido: asincrono(cargadores.contenido), imagenes: asincrono
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 
 export default {
-    components: { HojaResultados: asincrono(cargadores.hoja), Paginador: asincrono(cargadores.paginador) },
+    components: { SelectorTipo, HojaResultados: asincrono(cargadores.hoja), Paginador: asincrono(cargadores.paginador) },
     data() {
         return {
+        tipoSel: 'contenido',
         text: '',
         correctedText: '',
         hunspell: null,
@@ -208,7 +205,7 @@ export default {
         // ---------- Búsqueda dentro de la portada ----------
         listaDe(tipo) { return LISTAS[tipo] || LISTAS.contenido; },
         precargar() { cargadores.hoja(); cargadores.paginador(); cargadores.contenido(); },
-        precargarTipo(e) { const c = cargadores[e.target.value]; if (c) c(); },
+        precargarTipo(valor) { const c = cargadores[valor]; if (c) c(); },
         // Lee ?q= y deja la portada en el estado que corresponde (cerrada, buscando o con la hoja abierta).
         async sincronizar() {
             const c = leerConsulta(this.$route.query);
@@ -305,9 +302,8 @@ export default {
         },
         sincronizarCampos(c) {
             const campo = document.getElementById('speechToText');
-            const tipo = document.getElementById('tipoBusqueda');
             if (campo) campo.value = c.texto;
-            if (tipo) tipo.value = c.tipo;
+            this.tipoSel = c.tipo;
         },
         // Logo a la esquina (y el buscador arriba cuando la hoja ya está): solo transform, sin tocar el layout.
         // Espera a la imagen del logo y a las fuentes (con tope de 1,5 s) y a un fotograma: solo entonces las medidas son las finales.
@@ -382,14 +378,14 @@ export default {
                 var resultadovoz = document.getElementById('speechToText').value = event.results[0][0].transcript;
                 elemento.style.color = "#404e67";
                 if (resultadovoz != "") {
-                    var tipo = document.getElementById("tipoBusqueda").value;
+                    var tipo = self.tipoSel;
                     setTimeout(() => self.lanzar(resultadovoz, tipo), 1000);
                 }
             }
             recognition.start();
         },
         async BuscarConTexto() {
-            await this.lanzar(document.getElementById("speechToText").value, document.getElementById("tipoBusqueda").value);
+            await this.lanzar(document.getElementById("speechToText").value, this.tipoSel);
         },
         async verificarConexion() {
             await busquedaService.verificarConexion().then(response => { 

@@ -110,14 +110,11 @@ body.portada #pagina_busqueda .col-lg-6.col-10 { flex: 0 0 auto; width: min(740p
 body.portada #img_logo_biblioped { left: 0; width: min(570px, 84%) !important; padding-top: 0 !important; }
 body.portada #speechToText { height: auto; padding: 18px 56px 18px 28px; font-size: 20px; }
 body.portada #pagina_busqueda .btn-md,
-body.portada #tipoBusqueda { font-size: 17px; }
 body.portada #pagina_busqueda .btn-md { height: 52px !important; padding: 0 !important; line-height: 1 !important; display: inline-flex; align-items: center; justify-content: center; gap: 8px; vertical-align: top; }
 body.portada #pagina_busqueda .btn-md i { line-height: 1; }
 body.portada #pagina_busqueda .btn-group { vertical-align: top; }
-body.portada #tipoBusqueda { height: 52px; border-radius: 999px; }
 /* Botones y selector al estilo Explora: píldora y Fredoka */
-body.portada #pagina_busqueda .btn-md, body.portada #tipoBusqueda { border-radius: 999px; font-family: "Fredoka", system-ui, sans-serif; font-weight: 600; font-size: 16px; }
-body.portada #tipoBusqueda { padding: 0 34px 0 20px !important; }
+body.portada #pagina_busqueda .btn-md { border-radius: 999px; font-family: "Fredoka", system-ui, sans-serif; font-weight: 600; font-size: 16px; }
 body.portada #speechToText { font-family: "Nunito", system-ui, sans-serif; }
 
 /* ---------- Fondo 3D ---------- */
@@ -303,8 +300,6 @@ body.portada-3d.portada-enfocada.portada-resultados .portada-escena canvas { fil
 /* El contenedor del tema recorta lo que sale de él: el logo y el buscador viajan a la barra superior */
 body.portada-buscando #pagina_busqueda, body.portada-resultados #pagina_busqueda { overflow: visible; }
 
-/* La lista desplegable del selector la dibuja el navegador (no admite esquinas ni el azul de selección): se afinan tipografía y relleno */
-body.portada #tipoBusqueda option { font-family: "Fredoka", system-ui, sans-serif; font-weight: 500; padding: 8px 14px; background: #fff; color: #14213D; }
 
 /* Iconos de las píldoras de tipo y de los filtros */
 .hoja-tabs button, .filtros-aplicar, .filtros-limpiar { display: inline-flex; align-items: center; gap: 8px; }
@@ -314,3 +309,15 @@ body.portada #tipoBusqueda option { font-family: "Fredoka", system-ui, sans-seri
 /* Alineación de los filtros: sin el margen inferior de <label> (Bootstrap) y con la misma altura en selectores y botones */
 .filtros-busqueda label { margin: 0; }
 .filtros-busqueda select, .filtros-aplicar, .filtros-limpiar { box-sizing: border-box; height: 44px; min-height: 44px; }
+
+/* Selector de tipo de búsqueda propio (lista redondeada, selección verde) */
+.selector-tipo { position: relative; display: inline-block; vertical-align: top; }
+#tipoBusqueda.selector-tipo-boton { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; width: 232px; height: 52px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--bp-aviso-fondo); color: #fff; font: 600 16px/1 "Fredoka", system-ui, sans-serif; cursor: pointer; }
+#tipoBusqueda.selector-tipo-boton i { font-size: .8em; transition: transform .2s ease; }
+#tipoBusqueda.selector-tipo-boton[aria-expanded="true"] i { transform: rotate(180deg); }
+.selector-tipo-lista { position: absolute; top: calc(100% + 8px); left: 0; z-index: 20; min-width: 100%; margin: 0; padding: 8px; list-style: none; background: #fff; border-radius: 22px; box-shadow: 0 14px 40px rgba(20, 33, 61, .28); }
+.selector-tipo-lista li { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-radius: 999px; color: #14213D; font: 600 15px/1 "Fredoka", system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.selector-tipo-lista li i { width: 18px; text-align: center; font-size: .95em; }
+.selector-tipo-lista li.activa { background: rgba(10, 127, 114, .13); }
+.selector-tipo-lista li.elegida { background: #0A7F72; color: #fff; }
+
