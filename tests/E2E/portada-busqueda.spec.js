@@ -125,9 +125,12 @@ test.describe('animación y logo', () => {
         await page.goto('/');
         await expect(page.locator('.portada-escena canvas')).toBeAttached({ timeout: 20000 });
         await buscar(page, 'células');
-        await expect(page.locator('.portada-libro')).toHaveCount(3);
+        // La hoja se abre en cuanto se busca y los libros saltan DENTRO de ella (no flotan sobre la portada)
+        await expect(hoja(page)).toBeVisible();
+        await expect(hoja(page).locator('.portada-libro')).toHaveCount(3);
+        await expect(page.locator('#fondo > .portada-libros')).toHaveCount(0);
         await expect(page.locator('body')).toHaveClass(/portada-buscando/);
-        await expect(hoja(page)).toBeVisible({ timeout: 10000 });
+        await expect(hoja(page).getByText('Título de contenido 1')).toBeVisible({ timeout: 10000 });
         await expect(page.locator('.portada-libro')).toHaveCount(0);
         await expect(page.locator('body')).toHaveClass(/portada-resultados/);
         const caja = await page.locator('#img_logo_biblioped').boundingBox();

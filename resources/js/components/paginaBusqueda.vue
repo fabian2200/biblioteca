@@ -4,9 +4,6 @@
         <div class="portada-ctl" v-if="escenaLista && !enfocada && fase === 'portada'">
             <button type="button" @click="saltarIntro">{{ $t('portada.saltar') }} ▸</button>
         </div>
-        <div class="portada-libros" v-if="fase === 'buscando' && cal.libros" aria-hidden="true">
-            <span class="portada-libro libro-a"></span><span class="portada-libro libro-b"></span><span class="portada-libro libro-c"></span>
-        </div>
         <div class="app-content container center-layout mt-2" id="pagina_busqueda">
         <div class="content-overlay"></div>
         <div class="content-wrapper" style="padding: 0rem">
@@ -54,7 +51,7 @@
             </div>
         </div>
     </div>
-        <HojaResultados v-if="hojaMontada" ref="hoja" :abierta="hojaAbierta" :simple="modoV === 'simple'" :corta="corta" :instantanea="restaurada"
+        <HojaResultados v-if="hojaMontada" ref="hoja" :abierta="hojaAbierta" :esperando="fase === 'buscando'" :libros="cal.libros" :simple="modoV === 'simple'" :corta="corta" :instantanea="restaurada"
             :tipo="consulta.tipo" :estado="busq.estado" :texto="busq.texto" :total="busq.total" :tiempo="busq.tiempo" :sugerido="busq.sugerido"
             :corregido="busq.corregido" :error="busq.error" :grado="consulta.grado" :asignatura="consulta.asignatura" :vacio="vacio"
             :contados="busq.datos.length" :arriba="arriba" :tiempo-agotado="busq.tiempoAgotado"
@@ -243,12 +240,17 @@ export default {
             this.restaurada = origen === 'restaurar';
             const t0 = origen === 'envio' && this.t0Envio ? this.t0Envio : performance.now();
             this.fase = 'buscando';
+            // La hoja se abre ya, con la espera (libros o esqueleto) dentro; el viaje de cámara y el logo en la esquina ocurren a la vez.
+            clearTimeout(this.tCierre);
+            this.hojaMontada = true;
+            this.hojaAbierta = true;
             document.body.classList.toggle('portada-buscando', this.cal.viaje);
+            document.body.classList.add('portada-resultados');
             if (this.escena3d) {
                 this.escena3d.ambiente(c.tipo);
                 if (this.cal.viaje) this.escena3d.viajar(true);
             }
-            if (this.cal.viaje) this.colocarLogo(true);
+            this.colocarLogo(origen === 'envio' && this.cal.viaje, true);
             let tope = 0;
             const limite = new Promise(res => { tope = setTimeout(() => res('tope'), Math.max(0, this.cal.maxMs - (performance.now() - t0))); });
             const r = await Promise.race([b.buscar(c), limite]);
@@ -258,17 +260,14 @@ export default {
             const falta = this.cal.minMs - (performance.now() - t0);
             if (falta > 0) await esperar(falta);
             if (mio !== this.turno) return;
-            this.abrirHoja(origen);
+            this.mostrarResultados();
             this.despues(c);
         },
-        abrirHoja(origen) {
-            clearTimeout(this.tCierre);
-            this.hojaMontada = true;
-            this.hojaAbierta = true;
+        // Termina la espera: la hoja (ya abierta) deja paso a los resultados y la escena baja a reposo.
+        mostrarResultados() {
             this.fase = 'resultados';
             document.body.classList.remove('portada-buscando');
             document.body.classList.add('portada-resultados');
-            this.colocarLogo(origen === 'envio' && this.cal.viaje, true);
             if (this.escena3d) this.escena3d.reposo(true);
         },
         // Si el corrector cambió el texto, la URL pasa al texto corregido (sin añadir historial) y se precarga la página siguiente.

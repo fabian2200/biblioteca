@@ -204,7 +204,9 @@ body.portada-3d.portada-enfocada.portada-resultados .portada-escena canvas { fil
 @keyframes portada-pulso { from { transform: scale(1); opacity: .9; } to { transform: scale(1.06); opacity: 0; } }
 
 /* Tres libros saltan mientras dura la espera */
-.portada-libros { position: fixed; left: 50%; top: 60%; transform: translateX(-50%); z-index: 3; display: flex; gap: 22px; pointer-events: none; }
+/* Los libros saltan dentro de la hoja de resultados mientras se busca */
+.hoja-libros-carga { display: flex; justify-content: center; padding: 72px 0 96px; }
+.portada-libros-hoja { display: flex; gap: 22px; align-items: flex-end; height: 90px; }
 .portada-libro { display: block; width: 34px; height: 46px; border-radius: 3px 5px 5px 3px; box-shadow: inset 5px 0 0 rgba(0, 0, 0, .25), 0 6px 10px rgba(0, 0, 0, .35); animation: portada-salto .7s cubic-bezier(.3, 0, .4, 1) infinite alternate; }
 .portada-libro::after { content: ""; display: block; margin: 12px 6px 0 10px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .7); }
 .libro-a { background: #b8381c; }

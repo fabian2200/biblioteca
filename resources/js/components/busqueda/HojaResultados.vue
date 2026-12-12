@@ -5,7 +5,7 @@
         <div class="hoja-cuerpo" ref="cuerpo">
             <header class="hoja-cabecera">
                 <h2 ref="titulo" tabindex="-1">{{ $t('busqueda.titulo') }}</h2>
-                <p v-if="estado === 'listo' && total" class="hoja-contador">{{ $t('busqueda.cerca', { registros: total.numero_registros, segundos: tiempo }) }}</p>
+                <p v-if="estado === 'listo' && total && !esperando" class="hoja-contador">{{ $t('busqueda.cerca', { registros: total.numero_registros, segundos: tiempo }) }}</p>
                 <button type="button" class="hoja-cerrar" :aria-label="$t('busqueda.cerrar')" @click="$emit('cerrar')">✕</button>
             </header>
             <div class="hoja-tabs" role="tablist" :aria-label="$t('busqueda.tipos')" @keydown.left.prevent="mover(-1)" @keydown.right.prevent="mover(1)"
@@ -16,8 +16,12 @@
             <i18n-t v-if="corregido && estado === 'listo'" keypath="busqueda.quizasQuerias" tag="h3" class="hoja-aviso"><template #texto><strong>{{ texto }}</strong></template></i18n-t>
             <i18n-t v-else-if="sugerido && estado === 'listo'" keypath="busqueda.quisisteDecir" tag="h3" class="hoja-aviso" id="sugerencia-ortografica"><template #sugerido><a href="#" @click.prevent="$emit('usar-sugerencia')"><strong>{{ sugerido }}</strong></a></template></i18n-t>
             <FiltrosBusqueda v-if="conFiltros" :grado="grado" :asignatura="asignatura" @aplicar="$emit('aplicar-filtros', $event)" @limpiar="$emit('aplicar-filtros', { grado: 'no', asignatura: 'no' })" />
-            <div class="hoja-lista" id="panel-resultados" role="tabpanel" :aria-labelledby="'tab-' + tipo" :aria-busy="estado === 'cargando'">
-                <div v-if="estado === 'cargando'" class="esqueleto" aria-hidden="true"><span v-for="n in 3" :key="n"></span></div>
+            <div class="hoja-lista" id="panel-resultados" role="tabpanel" :aria-labelledby="'tab-' + tipo"                 :aria-busy="esperando || estado === 'cargando'">
+                <div v-if="esperando && libros" class="hoja-libros-carga" role="status">
+                    <div class="portada-libros-hoja" aria-hidden="true"><span class="portada-libro libro-a"></span><span class="portada-libro libro-b"></span><span class="portada-libro libro-c"></span></div>
+                    <span class="solo-lectores">{{ $t('busqueda.cargando') }}</span>
+                </div>
+                <div v-else-if="esperando || estado === 'cargando'" class="esqueleto" aria-hidden="true"><span v-for="n in 3" :key="n"></span></div>
                 <div v-else-if="estado === 'error'" class="hoja-error" role="alert">
                     <p>{{ tiempoAgotado ? $t('busqueda.tardo') : $t('busqueda.error') }}</p>
                     <p v-if="error" class="hoja-detalle">{{ error }}</p>
@@ -54,7 +58,7 @@ import { urlSegura } from '../../portada/busqueda.js';
 export default {
     components: { FiltrosBusqueda },
     props: {
-        abierta: Boolean, simple: Boolean, corta: Boolean, instantanea: Boolean,
+        abierta: Boolean, esperando: Boolean, libros: Boolean, simple: Boolean, corta: Boolean, instantanea: Boolean,
         tipo: { type: String, default: 'contenido' }, estado: { type: String, default: 'cargando' },
         texto: String, total: Object, tiempo: Number, sugerido: String, corregido: Boolean, error: String,
         grado: { type: String, default: 'no' }, asignatura: { type: String, default: 'no' },
