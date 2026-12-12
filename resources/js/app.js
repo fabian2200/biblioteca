@@ -5,6 +5,7 @@ import '../css/explora-cabecera.css';
 import '../css/explora-base.css';
 import '../css/explora-visor.css';
 import '../css/explora-admin.css';
+import '../css/explora-modales.css';
 
 import { createApp } from 'vue'
 import App from './components/App.vue'

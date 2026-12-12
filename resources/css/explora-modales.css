@@ -1,0 +1,20 @@
+/* Modales globales de la vista (login/registro, avatar, diccionario) y menú «Accesos directos» al estilo Explora.
+   Van fuera de #app, así que se identifican por id; el tema heredado no se edita. */
+#modalLoginForm .modal-content, #modal_avatar .modal-content, #modal_diccionario .modal-content {
+    border: 0; border-radius: 24px; font-family: "Nunito", system-ui, sans-serif;
+    box-shadow: 0 24px 64px rgba(20, 33, 61, .28); overflow: hidden;
+}
+#modalLoginForm .modal-title, #modal_avatar .modal-title, #modal_diccionario .modal-title { font-family: "Fredoka", system-ui, sans-serif; font-weight: 600; color: var(--ev-text); }
+#modalLoginForm .card { border: 0; }
+/* Pestañas «Inicia sesión / Regístrate»: píldora con el verde de la marca (el naranja con blanco no llegaba a AA) */
+#modalLoginForm .slide-controls { border-radius: 999px; border-color: rgba(20, 33, 61, .18); }
+#modalLoginForm .slide-controls .slide { font-family: "Fredoka", system-ui, sans-serif; font-weight: 600; }
+#modalLoginForm .slide-controls .slider-tab { border-radius: 999px; background-image: none; background-color: var(--ev-primary); }
+#modalLoginForm .form-control { border-radius: 999px; }
+#modalLoginForm .card-link { color: var(--ev-primary); font-weight: 600; }
+#modalLoginForm .btn, #modal_avatar .btn, #modal_diccionario .btn { border-radius: 999px; font-family: "Fredoka", system-ui, sans-serif; font-weight: 600; min-height: 44px; }
+
+/* Menú «Accesos directos»: elementos en píldora con Fredoka (portada y pantallas interiores) */
+body.portada .header-navbar ul.float-right .dropdown-menu .btn,
+body.ev .header-navbar ul.float-right .dropdown-menu .btn { border-radius: 999px; font-family: "Fredoka", system-ui, sans-serif; font-weight: 600; }
+body.portada .header-navbar ul.float-right .dropdown-menu, body.ev .header-navbar ul.float-right .dropdown-menu { border-radius: 24px; }
