@@ -1,38 +1,26 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { pinia } from './pinia'
 import { useSesion } from './stores/sesion'
+import { queryDesdeRutaVieja } from './portada/busqueda.js'
 
+
+// Las pantallas de resultados ya no existen: la búsqueda vive en la portada (/?q=...). Las URL viejas redirigen.
+const aBusqueda = to => ({ path: '/', query: queryDesdeRutaVieja(to.params) })
 
 const routes = [
+  { path: '/resultado-busqueda/:texto/:tipo/:pagina', redirect: aBusqueda },
+  { path: '/resultado-imagenes/:texto/:tipo', redirect: aBusqueda },
+  { path: '/resultado-videos/:texto/:tipo/:pagina', redirect: aBusqueda },
+  { path: '/resultado-metafactos/:texto/:tipo/:pagina', redirect: aBusqueda },
   {
     path: '/',
     name: 'paginaBusqueda',
     component: () => import('./components/paginaBusqueda.vue')
   },
   {
-    path: '/resultado-busqueda/:texto/:tipo/:pagina',
-    name: 'ResultadoBusqueda',
-    component: () => import('./components/resultadoBusqueda.vue')
-  },
-  {
     path: '/contenido/:id/:tipo',
     name: 'ContenidoBusqueda',
     component: () => import('./components/contenido.vue')
-  },
-  {
-    path: '/resultado-imagenes/:texto/:tipo',
-    name: 'ResultadoImagenes',
-    component: () => import('./components/imagenes.vue')
-  },
-  {
-    path: '/resultado-videos/:texto/:tipo/:pagina',
-    name: 'ResultadoVideos',
-    component: () => import('./components/resultadoVideos.vue')
-  },
-  {
-    path: '/resultado-metafactos/:texto/:tipo/:pagina',
-    name: 'ResultadoMetafactos',
-    component: () => import('./components/resultadoMetafactos.vue')
   },
   {
     path: '/historial',
@@ -158,6 +146,10 @@ const routes = [
     name: 'adminModulo3d',
     component: () => import('./components/modulo3d/adminModulo3d.vue'),
   },
+  // /inicio fue el nombre antiguo de la portada; cualquier otra ruta desconocida también vuelve a ella
+  // (antes quedaba el armazón de la página con el contenido vacío).
+  { path: '/inicio', redirect: '/' },
+  { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 
 const router = createRouter({

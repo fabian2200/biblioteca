@@ -19,7 +19,27 @@
         }
     },
     "busqueda": {
-        "quisisteDecir": "Did you mean {sugerido}?"
+        "quisisteDecir": "Did you mean {sugerido}?",
+        "hoja": "Search results",
+        "titulo": "Results",
+        "cerrar": "Close results",
+        "volver": "Back to the home page",
+        "tipos": "Result type",
+        "tipo": {
+            "contenido": "Content",
+            "imagenes": "Images",
+            "videos": "Videos",
+            "metafactos": "Mind maps"
+        },
+        "anuncio": "{n} results",
+        "vacio": "No results found for your search ({texto})",
+        "error": "The search could not be completed.",
+        "tardo": "The search took too long.",
+        "reintentar": "Try again",
+        "masResultados": "Show more...",
+        "final": "Looks like you reached the end...",
+        "escribe": "Please type something to search!",
+        "cargando": "Searching…"
     },
     "uso": {
         "titulo": "Usage statistics",

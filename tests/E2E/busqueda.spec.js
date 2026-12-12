@@ -9,7 +9,8 @@ test('búsqueda anónima: escribe, busca y llega a resultados sin errores', asyn
     const campo = page.getByPlaceholder('Ingresa la palabra clave...');
     await campo.fill('mitosis');
     await campo.press('Enter');
-    await expect(page).toHaveURL(/resultado-busqueda\/mitosis/);
+    await expect(page).toHaveURL(/\?q=mitosis/);
+    await expect(page.getByRole('region', { name: /Resultados/ })).toBeVisible();
     await page.waitForLoadState('networkidle');
     await expect(page.locator('body')).not.toContainText('undefined');
     expect(fallos).toEqual([]);
@@ -25,7 +26,7 @@ test('«¿Quisiste decir…?»: ante un empate propone la palabra y repite la b�
     const consultas = [];
     page.on('request', r => { if (r.url().includes('/api/v1/busqueda?')) consultas.push(new URL(r.url()).searchParams.get('texto')); });
 
-    await page.goto('/resultado-busqueda/suello/contenido/1');
+    await page.goto('/?q=suello');
     const sugerencia = page.locator('#sugerencia-ortografica');
     await expect(sugerencia).toContainText('¿Quisiste decir sello?');
 

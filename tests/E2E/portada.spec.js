@@ -16,9 +16,10 @@ test('portada: píldora flotante sin cabecera, fondo 3D y buscador utilizable du
     // el buscador responde aunque la intro no haya terminado
     await page.locator('#speechToText').fill('prueba');
     await page.locator('#speechToText').press('Enter');
-    await expect(page).toHaveURL(/busqueda|resultado/i);
-    // al salir de la portada se limpian las clases y el canvas
-    await expect(page.locator('body.portada')).toHaveCount(0);
+    // buscar no cambia de pantalla: la hoja de resultados se abre sobre la portada
+    await expect(page).toHaveURL(/\?q=prueba/);
+    await expect(page.getByRole('region', { name: /Resultados/ })).toBeVisible();
+    await expect(page.locator('body.portada')).toBeAttached();
     expect(fallos.filter(f => f.startsWith('pageerror'))).toEqual([]);
 });
 
@@ -39,4 +40,13 @@ test('portada: la intro se ve una sola vez por sesión', async ({ page }) => {
     await page.reload();
     await expect(page.locator('body.portada-3d-sin-intro')).toBeAttached({ timeout: 20000 });
     await expect(page.locator('body.portada-intro')).toHaveCount(0);
+});
+
+test('portada: /inicio y las rutas desconocidas vuelven a la portada en vez de quedar vacías', async ({ page }) => {
+    for (const ruta of ['/inicio', '/esta-ruta-no-existe']) {
+        await page.goto(ruta);
+        await expect(page).toHaveURL(/\/$/);
+        await expect(page.locator('#speechToText')).toBeVisible();
+        await expect(page.locator('body.portada')).toBeAttached();
+    }
 });

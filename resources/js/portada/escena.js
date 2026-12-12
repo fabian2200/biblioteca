@@ -1,16 +1,17 @@
 // Portada 3D de BiblioPED: pasillo de estanterías con intro de cámara. Se carga con import() solo en la portada.
 // Texturas generadas en canvas (sin imágenes) y libros con InstancedMesh: ~200 mil triángulos, 1 llamada por variante.
 import * as THREE from '../vendor/three/three.module.js';
-import { progresoIntro, pixelRatio } from './decidir.js';
+import { progresoIntro, pixelRatio, tinteDe, mezclarColor, debeRenderizar } from './decidir.js';
 
 const DURACION_INTRO = 2.6;
 
 /**
  * @param {HTMLElement} padre  contenedor donde se inserta el canvas
- * @param {{modo:'estatica'|'intro'|'sin-intro', alEnfocar:(enfocado:boolean)=>void}} opc
- * @returns {{destruir:()=>void, saltar:()=>void}}
+ * @param {{modo:'estatica'|'intro'|'sin-intro', alEnfocar:(enfocado:boolean)=>void, adelantada?:boolean}} opc
+ *   adelantada: la escena nace ya avanzada (búsqueda directa con ?q=): sin intro y con la cámara dentro.
+ * @returns {{destruir:()=>void, saltar:()=>void, viajar:(dentro:boolean)=>void, ambiente:(tipo:string)=>void, reposo:(activo:boolean)=>void}}
  */
-export function crearEscena(padre, { modo, alEnfocar }) {
+export function crearEscena(padre, { modo, alEnfocar, adelantada = false }) {
 const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.setPixelRatio(pixelRatio(devicePixelRatio));R.setSize(innerWidth,innerHeight,false);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.92;padre.appendChild(R.domElement);
 const S=new THREE.Scene();const FOG=0xf2e4c2;S.background=new THREE.Color(FOG);S.fog=new THREE.Fog(FOG,24,100);
 const cam=new THREE.PerspectiveCamera(44,1,.1,120);
@@ -71,7 +72,7 @@ const wc=canvas(256,256),wg=wc.getContext('2d');const gg=wg.createRadialGradient
 const win=new THREE.Mesh(new THREE.PlaneGeometry(3.6,3.6),new THREE.MeshBasicMaterial({map:tex(wc),fog:false,toneMapped:false}));win.position.set(0,2.3,Z1+.1);S.add(win);
 function glowTex(){const c=canvas(128,128),g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,230,170,1)');r.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
 const GT=glowTex();const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:GT,blending:THREE.AdditiveBlending,fog:false,depthWrite:false,opacity:.9}));gl.scale.set(22,22,1);gl.position.set(0,2.3,Z1+1);S.add(gl);
-S.add(new THREE.HemisphereLight(0xfff1d6,0xc98a4b,1.0));
+const HL=new THREE.HemisphereLight(0xfff1d6,0xc98a4b,1.0);S.add(HL);
 const lamps=[];for(let z=-2;z>Z1+4;z-=7){const pl=new THREE.PointLight(0xfff0d0,34,18,1.4);pl.position.set(0,3.5,z);S.add(pl);lamps.push(pl)}
 // techo de PedNia: paneles hexagonales mates con tiras LED blancas en algunos bordes, sombra suave y vigas crema
 {const HC=[0x2f8f26,0xb8381c,0x0e5a85,0x857a6c,0x2f8f26,0xb8381c,0x0e5a85,0x0e5a85],led=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false});
@@ -98,19 +99,30 @@ function pick_(){pend=false;if(enfocado)return;ray.setFromCamera(mp,cam);const h
 function peek(){const im=pick(meshes),l=im.userData.list;if(!l.length)return;for(let n=0;n<40;n++){const i=Math.floor(Math.random()*l.length),it=l[i];if(it.z<cam.position.z-3&&it.z>cam.position.z-14){it.tout=.14;active.add({im,i,it});setTimeout(()=>{it.tout=0;active.add({im,i,it})},2200);return}}}
 const intervaloPeek=setInterval(peek,3800);
 let cx=0,cy=0,t0=performance.now(),vivo=true,raf=0;const clock=new THREE.Clock();
-if(modo==='sin-intro')t0=performance.now()-DURACION_INTRO*1000;
+if(modo==='sin-intro'||adelantada)t0=performance.now()-DURACION_INTRO*1000;
+// ---- búsqueda: viaje de cámara, ambiente por tipo y reposo (~12 fps con la hoja abierta)
+const DIST_VIAJE=6,T_VIAJE=1.2,T_AMBIENTE=.6;let vjObj=adelantada?1:0,vj=vjObj,reposoOn=false,ultimo=0,cuadros=0,tCuadros=performance.now();
+let amb=null;const colFondo=new THREE.Color(),colHL=new THREE.Color();
+let tinteActual=tinteDe('contenido');
+padre.dataset.reposo='0';padre.dataset.cuadros='0';
 function enfocar(){if(!enfocado){enfocado=true;alEnfocar(true)}}
-function frame(){if(!vivo)return;const t=clock.getElapsedTime();
- const ts=(performance.now()-t0)/1000,e=progresoIntro(ts,DURACION_INTRO),z=1-5*e+(ts>DURACION_INTRO?Math.sin((ts-DURACION_INTRO)*.045)*2.2:0);cam.fov=47-3*e;cam.updateProjectionMatrix();if(ts>DURACION_INTRO-.5)enfocar();cx+=(mx-cx)*.03;cy+=(my-cy)*.03;cam.position.set(Math.sin(t*.1)*.15+cx*.6,1.65+Math.sin(t*.5)*.01-cy*.15,z);cam.lookAt(cx*2.2,1.8-cy*.7,z-15);
+function frame(){if(!vivo)return;raf=requestAnimationFrame(frame);const ahoraMs=performance.now();if(!debeRenderizar({msDesdeUltimo:ahoraMs-ultimo,reposo:reposoOn}))return;const dt=Math.min((ahoraMs-(ultimo||ahoraMs))/1000,.25);ultimo=ahoraMs;const t=clock.getElapsedTime();
+ vj+=(vjObj-vj)*Math.min(1,dt*3/T_VIAJE);if(Math.abs(vjObj-vj)<.002)vj=vjObj;
+ if(amb){amb.t=Math.min(1,amb.t+dt/T_AMBIENTE);aplicarAmbiente(amb.t);if(amb.t>=1)amb=null}
+ const ts=(performance.now()-t0)/1000,e=progresoIntro(ts,DURACION_INTRO),z=1-5*e+(ts>DURACION_INTRO?Math.sin((ts-DURACION_INTRO)*.045)*2.2:0);cam.fov=47-3*e;cam.updateProjectionMatrix();if(ts>DURACION_INTRO-.5)enfocar();cx+=(mx-cx)*.03;cy+=(my-cy)*.03;const zc=z-DIST_VIAJE*vj;cam.position.set(Math.sin(t*.1)*.15+cx*.6,1.65+Math.sin(t*.5)*.01-cy*.15,zc);cam.lookAt(cx*2.2,1.8-cy*.7,zc-15);
  shafts.forEach(m=>m.material.opacity=.045+Math.sin(t*.25+m.userData.ph)*.025);
  const a=dg.attributes.position;for(let i=0;i<N;i++){a.array[i*3+1]+=.0007+Math.sin(t*.5+i)*.0003;a.array[i*3]+=Math.sin(t*.15+i)*.0003;if(a.array[i*3+1]>4.1)a.array[i*3+1]=.2}a.needsUpdate=true;
  active.forEach(o=>{const it=o.it;it.out+=(it.tout-it.out)*.07;setM(o.im,o.i,it);o.im.instanceMatrix.needsUpdate=true;if(Math.abs(it.tout-it.out)<.002){it.out=it.tout;setM(o.im,o.i,it);active.delete(o)}});
- R.render(S,cam);raf=requestAnimationFrame(frame)}
+ R.render(S,cam);cuadros++;if(ahoraMs-tCuadros>=1000){padre.dataset.cuadros=String(cuadros);cuadros=0;tCuadros=ahoraMs}}
+function aplicarAmbiente(k){const h=amb.hasta,d=amb.desde;colFondo.setHex(mezclarColor(d.fondo,h.fondo,k));S.background.copy(colFondo);S.fog.color.copy(colFondo);colHL.setHex(mezclarColor(d.luz,h.luz,k));HL.color.copy(colHL)}
 function ajustar(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(modo==='estatica')R.render(S,cam)}
 addEventListener('resize',ajustar);ajustar();
 if(modo==='estatica'){enfocar();cam.position.set(0,1.75,-6);cam.lookAt(0,1.8,-20);R.render(S,cam)}else frame();
 return {
  saltar(){t0=performance.now()-DURACION_INTRO*1000},
+ viajar(dentro){vjObj=dentro?1:0;if(modo==='estatica'){vj=vjObj}},
+ ambiente(tipo){const hasta=tinteDe(tipo);padre.dataset.tinte=tipo;if(hasta===tinteActual&&!amb)return;const desde=amb?{fondo:mezclarColor(amb.desde.fondo,amb.hasta.fondo,amb.t),luz:mezclarColor(amb.desde.luz,amb.hasta.luz,amb.t)}:tinteActual;tinteActual=hasta;amb={desde,hasta,t:0};if(modo==='estatica'){amb.t=1;aplicarAmbiente(1);amb=null;R.render(S,cam)}},
+ reposo(activo){reposoOn=!!activo;padre.dataset.reposo=activo?'1':'0'},
  destruir(){vivo=false;cancelAnimationFrame(raf);clearInterval(intervaloPeek);removeEventListener('pointermove',alMover);removeEventListener('resize',ajustar);
   S.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;(Array.isArray(m)?m:m?[m]:[]).forEach(x=>{x.map&&x.map.dispose();x.dispose()})});R.dispose();R.domElement.remove()}
 }}

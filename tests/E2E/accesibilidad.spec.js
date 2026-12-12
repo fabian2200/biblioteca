@@ -42,8 +42,9 @@ test('accesibilidad: inicio, resultados, contenido y login (anónimo)', async ({
     await esperar(page);
     await analizar(page, 'inicio');
 
-    await page.goto('/resultado-busqueda/mitosis/contenido/1');
-    await esperar(page);
+    await page.goto('/?q=mitosis');
+    await page.getByRole('region', { name: /Resultados/ }).waitFor();
+    await page.waitForTimeout(1200); // la hoja termina de subir
     await analizar(page, 'resultados');
 
     // Contenido propio de la prueba (se borra al terminar)
@@ -88,17 +89,15 @@ test('accesibilidad: pantallas del docente', async ({ page }) => {
 test('móvil 375 px: sin desplazamiento horizontal en las pantallas públicas', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
     const page = await ctx.newPage();
-    for (const ruta of ['/', '/resultado-busqueda/mitosis/contenido/1']) {
+    for (const ruta of ['/', '/?q=mitosis']) {
         await page.goto(ruta);
         await esperar(page);
         // Lo que importa: que la página no se pueda desplazar de lado (el contenido recortado fuera de pantalla no cuenta).
         const desplazamiento = await page.evaluate(() => { window.scrollTo(200, 0); document.scrollingElement.scrollLeft = 200; return Math.max(window.scrollX, document.scrollingElement.scrollLeft); });
         expect(desplazamiento, `${ruta}: se desplaza ${desplazamiento}px a los lados`).toBe(0);
-        if (ruta.startsWith('/resultado')) {
-            await page.locator('#boton_filtro').evaluate(el => el.click());
-            await expect(page.locator('.todo-new-task-sidebar')).toBeVisible();
-            const caja = await page.locator('.todo-new-task-sidebar').boundingBox();
-            expect(caja.x + caja.width, 'el panel de filtros abierto cabe en la pantalla').toBeLessThanOrEqual(376);
+        if (ruta.includes('q=')) {
+            const caja = await page.getByRole('region', { name: /Resultados/ }).boundingBox();
+            expect(caja.x + caja.width, 'la hoja de resultados cabe en la pantalla').toBeLessThanOrEqual(376);
         }
     }
     await ctx.close();

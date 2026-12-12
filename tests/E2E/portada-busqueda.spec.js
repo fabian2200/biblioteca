@@ -1,0 +1,279 @@
+const { test, expect } = require('@playwright/test');
+const AxeBuilder = require('@axe-core/playwright').default;
+const { vigilar } = require('./ayudas');
+const { simularBusqueda, cuentaBusquedas, contenido } = require('./ayudas-busqueda');
+
+const EXTERNOS = [/192\.168\./, /envato/];
+const hoja = page => page.getByRole('region', { name: /Resultados/ });
+
+async function buscar(page, texto) {
+    const campo = page.getByPlaceholder('Ingresa la palabra clave...');
+    await campo.fill(texto);
+    await campo.press('Enter');
+}
+
+test.describe('hoja de resultados en la portada', () => {
+    test('buscar no cambia de pantalla: la ruta sigue en / y la hoja lista los resultados', async ({ page }) => {
+        const fallos = vigilar(page, EXTERNOS);
+        await simularBusqueda(page);
+        await page.goto('/');
+        await buscar(page, 'células');
+        await expect(hoja(page)).toBeVisible();
+        await expect(hoja(page).getByText('Título de contenido 1')).toBeVisible();
+        await expect(hoja(page).getByText('Título de contenido 3')).toBeVisible();
+        expect(new URL(page.url()).pathname).toBe('/');
+        expect(new URL(page.url()).searchParams.get('q')).toBe('células');
+        await expect(hoja(page)).toContainText('3 resultados');
+        expect(fallos).toEqual([]);
+    });
+
+    test('texto vacío o solo espacios: aviso y la URL no cambia', async ({ page }) => {
+        const sim = await simularBusqueda(page);
+        await page.goto('/');
+        await buscar(page, '   ');
+        await expect(page.locator('.toast-message')).toContainText('¡Debe escribir algo para buscar!');
+        expect(new URL(page.url()).search).toBe('');
+        await expect(hoja(page)).toHaveCount(0);
+        expect(cuentaBusquedas(sim)).toBe(0);
+    });
+
+    test('sin resultados: mensaje de vacío dentro de la hoja', async ({ page }) => {
+        await simularBusqueda(page, { datos: { contenido: [], videos: [], imagenes: [], metafactos: [] }, total: { numero_registros: 0, paginas_consulta: 1 } });
+        await page.goto('/');
+        await buscar(page, 'zzz');
+        await expect(hoja(page)).toContainText('No se han encontrado resultados para tu búsqueda');
+        await expect(page.locator('.portada-libro')).toHaveCount(0);
+    });
+
+    test('paginación: pulsar 2 pide la página 2 y cambia p sin añadir historial', async ({ page }) => {
+        const sim = await simularBusqueda(page, { total: { numero_registros: 25, paginas_consulta: 3 } });
+        await page.goto('/');
+        await buscar(page, 'células');
+        const pag = hoja(page).getByRole('navigation');
+        await expect(pag).toBeVisible();
+        const largo = await page.evaluate(() => history.length);
+        await pag.getByRole('button', { name: '2', exact: true }).click();
+        await expect.poll(() => new URL(page.url()).searchParams.get('p')).toBe('2');
+        expect(sim.peticiones.some(p => p.startsWith('busqueda:contenido:2'))).toBe(true);
+        expect(await page.evaluate(() => history.length)).toBe(largo);
+        // el paginador y el contador siguen ahí para ir a la 3 o volver a la 1
+        await expect(pag.getByRole('button', { name: '3', exact: true })).toBeVisible();
+        await expect(hoja(page)).toContainText('25 resultados');
+    });
+});
+
+test.describe('tipos y filtros', () => {
+    test('cambiar a Imágenes pide tipo=imagenes, pinta la rejilla y «atrás» vuelve a contenido', async ({ page }) => {
+        const sim = await simularBusqueda(page);
+        await page.goto('/');
+        await buscar(page, 'células');
+        await expect(hoja(page).getByText('Título de contenido 1')).toBeVisible();
+        await hoja(page).getByRole('tab', { name: 'Imágenes' }).click();
+        await expect.poll(() => new URL(page.url()).searchParams.get('tipo')).toBe('imagenes');
+        await expect(hoja(page).locator('.imagen_busqueda')).toHaveCount(3);
+        expect(sim.peticiones.some(p => p.startsWith('busqueda:imagenes:1'))).toBe(true);
+        await page.goBack();
+        await expect(hoja(page).getByText('Título de contenido 1')).toBeVisible();
+        expect(new URL(page.url()).searchParams.get('tipo')).toBeNull();
+    });
+
+    test('videos con filtro de grado: va a busqueda y a total, y a la URL', async ({ page }) => {
+        const sim = await simularBusqueda(page);
+        await page.goto('/?q=celulas&tipo=videos');
+        await expect(hoja(page).getByText('Video 1')).toBeVisible();
+        await hoja(page).getByLabel('Grado').selectOption('7');
+        await hoja(page).getByRole('button', { name: 'Aplicar filtros' }).click();
+        await expect.poll(() => new URL(page.url()).searchParams.get('grado')).toBe('7');
+        await expect.poll(() => sim.peticiones.filter(p => p === 'busqueda:videos:1:7' || p === 'total:videos:7').length).toBe(2);
+        await hoja(page).getByRole('tab', { name: 'Imágenes' }).click();
+        await expect(hoja(page).getByLabel('Grado')).toHaveCount(0);
+        expect(sim.peticiones.filter(p => p.startsWith('busqueda:imagenes')).every(p => p.endsWith(':no'))).toBe(true);
+        expect(new URL(page.url()).searchParams.get('grado')).toBeNull();
+    });
+
+    test('«Mostrar más…» pide la página 2 sin llamar al corrector y mentefactos llega al final', async ({ page }) => {
+        const sim = await simularBusqueda(page, { pagina2: { metafactos: [] } });
+        await page.goto('/?q=celulas&tipo=metafactos');
+        await expect(hoja(page).locator('.imagen_busqueda')).toHaveCount(3);
+        const corrector = sim.peticiones.filter(p => p === 'corregir').length;
+        await hoja(page).getByRole('button', { name: 'Mostrar más...' }).click();
+        await expect(hoja(page)).toContainText('Parece que llegaste al final...');
+        expect(sim.peticiones.some(p => p.startsWith('busqueda:metafactos:2'))).toBe(true);
+        expect(sim.peticiones.filter(p => p === 'corregir').length).toBe(corrector);
+    });
+});
+
+test('teclado: las flechas mueven el foco entre pestañas y Intro activa, sin perder el foco al cargar', async ({ page }) => {
+    await simularBusqueda(page, { retrasoMs: 200 });
+    await page.goto('/?q=celulas');
+    await expect(hoja(page).getByText('Título de contenido 1')).toBeVisible();
+    await hoja(page).getByRole('tab', { name: 'Contenido' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(hoja(page).getByRole('tab', { name: 'Imágenes' })).toBeFocused();
+    expect(new URL(page.url()).searchParams.get('tipo')).toBeNull();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => new URL(page.url()).searchParams.get('tipo')).toBe('imagenes');
+    await expect(hoja(page).locator('.imagen_busqueda')).toHaveCount(3);
+    await expect(hoja(page).getByRole('tab', { name: 'Imágenes' })).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(hoja(page).getByRole('tab', { name: 'Videos' })).toBeFocused();
+});
+
+test.describe('animación y logo', () => {
+    test('durante la espera hay 3 libros; al llegar los datos desaparecen, el logo queda en la esquina y la escena en reposo', async ({ page }) => {
+        await simularBusqueda(page, { retrasoMs: 1500 });
+        await page.goto('/');
+        await expect(page.locator('.portada-escena canvas')).toBeAttached({ timeout: 20000 });
+        await buscar(page, 'células');
+        await expect(page.locator('.portada-libro')).toHaveCount(3);
+        await expect(page.locator('body')).toHaveClass(/portada-buscando/);
+        await expect(hoja(page)).toBeVisible({ timeout: 10000 });
+        await expect(page.locator('.portada-libro')).toHaveCount(0);
+        await expect(page.locator('body')).toHaveClass(/portada-resultados/);
+        const caja = await page.locator('#img_logo_biblioped').boundingBox();
+        expect(caja.x).toBeLessThan(200);
+        expect(caja.y).toBeLessThan(120);
+        await expect(page.locator('.portada-escena')).toHaveAttribute('data-reposo', '1');
+    });
+
+    test('con "reducir movimiento" no hay libros ni viaje y la hoja aparece sin esperar', async ({ browser }) => {
+        const contexto = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1366, height: 800 }, baseURL: test.info().project.use.baseURL });
+        const page = await contexto.newPage();
+        await simularBusqueda(page, { retrasoMs: 300 });
+        await page.goto('/');
+        await buscar(page, 'células');
+        await expect(page.locator('.portada-libro')).toHaveCount(0);
+        await expect(page.locator('body')).not.toHaveClass(/portada-buscando/);
+        await expect(hoja(page)).toBeVisible();
+        await contexto.close();
+    });
+
+    test('error de la API: la hoja muestra el error, «Reintentar» repite la petición y no quedan libros', async ({ page }) => {
+        const sim = await simularBusqueda(page, { estado: 500 });
+        await page.goto('/');
+        await buscar(page, 'células');
+        await expect(hoja(page)).toContainText('No se pudo completar la búsqueda.', { timeout: 10000 });
+        await expect(page.locator('.portada-libro')).toHaveCount(0);
+        const antes = cuentaBusquedas(sim);
+        sim.estado = 200;
+        await hoja(page).getByRole('button', { name: 'Reintentar' }).click();
+        await expect(hoja(page).getByText('Título de contenido 1')).toBeVisible();
+        expect(cuentaBusquedas(sim)).toBeGreaterThan(antes);
+    });
+
+    test('dos Enter seguidos generan una sola búsqueda', async ({ page }) => {
+        const sim = await simularBusqueda(page, { retrasoMs: 300 });
+        await page.goto('/');
+        const campo = page.getByPlaceholder('Ingresa la palabra clave...');
+        await campo.fill('células');
+        await campo.press('Enter');
+        await campo.press('Enter');
+        await expect(hoja(page).getByText('Título de contenido 1')).toBeVisible({ timeout: 10000 });
+        expect(cuentaBusquedas(sim)).toBe(1);
+    });
+
+    test('entrada directa con ?q= abre la hoja pronto y sin libros', async ({ page }) => {
+        await simularBusqueda(page);
+        const t0 = Date.now();
+        await page.goto('/?q=celulas');
+        await expect(hoja(page).getByText('Título de contenido 1')).toBeVisible({ timeout: 5000 });
+        expect(Date.now() - t0).toBeLessThan(5000);
+        await expect(page.locator('.portada-libro')).toHaveCount(0);
+    });
+});
+
+test.describe('identidad por tipo', () => {
+    test('la hoja cambia de patrón con el tipo y la escena de tinte', async ({ page }) => {
+        await simularBusqueda(page);
+        await page.goto('/?q=celulas');
+        await expect(hoja(page)).toHaveClass(/hoja-libros/);
+        await hoja(page).getByRole('tab', { name: 'Imágenes' }).click();
+        await expect(hoja(page)).toHaveClass(/hoja-fotos/);
+        await hoja(page).getByRole('tab', { name: 'Videos' }).click();
+        await expect(hoja(page)).toHaveClass(/hoja-cine/);
+        await hoja(page).getByRole('tab', { name: 'Mentefactos' }).click();
+        await expect(hoja(page)).toHaveClass(/hoja-fotos/);
+        await expect(page.locator('.portada-escena')).toHaveAttribute('data-tinte', 'metafactos');
+    });
+
+    for (const tipo of ['contenido', 'imagenes', 'videos', 'metafactos']) {
+        test(`axe sin violaciones serias en la hoja de ${tipo}`, async ({ page }) => {
+            await simularBusqueda(page);
+            await page.goto(`/?q=celulas&tipo=${tipo}`);
+            await expect(hoja(page)).toBeVisible();
+            await page.waitForTimeout(1200);
+            const r = await new AxeBuilder({ page }).include('[role="region"]').analyze();
+            expect(r.violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => v.id)).toEqual([]);
+        });
+    }
+});
+
+test.describe('URL, historial y cierre', () => {
+    test('las rutas viejas redirigen a la portada con ?q=', async ({ page }) => {
+        await simularBusqueda(page);
+        await page.goto('/resultado-busqueda/mitosis/contenido/2');
+        await expect(page).toHaveURL(/\/\?q=mitosis&p=2/);
+        await page.goto('/resultado-videos/x/videos/1');
+        await expect(page).toHaveURL(/tipo=videos/);
+    });
+
+    for (const via of ['Esc', 'cerrar', 'logo']) {
+        test(`${via} cierra la hoja y deja la URL en /`, async ({ page }) => {
+            await simularBusqueda(page);
+            await page.goto('/?q=celulas');
+            await expect(hoja(page)).toBeVisible();
+            if (via === 'Esc') await page.keyboard.press('Escape');
+            if (via === 'cerrar') await hoja(page).getByRole('button', { name: 'Cerrar resultados' }).click();
+            if (via === 'logo') await page.getByRole('button', { name: 'Volver a la portada' }).click();
+            await expect(hoja(page)).toHaveCount(0);
+            expect(new URL(page.url()).search).toBe('');
+            await expect(page.locator('.portada-escena')).toHaveAttribute('data-reposo', '0');
+        });
+    }
+
+    test('«atrás» y «adelante» no repiden lo ya buscado', async ({ page }) => {
+        const sim = await simularBusqueda(page);
+        await page.goto('/');
+        await buscar(page, 'células');
+        await expect(hoja(page).getByText('Título de contenido 1')).toBeVisible();
+        const n = cuentaBusquedas(sim);
+        await page.goBack();
+        await expect(hoja(page)).toHaveCount(0);
+        await page.goForward();
+        await expect(hoja(page).getByText('Título de contenido 1')).toBeVisible();
+        expect(cuentaBusquedas(sim)).toBe(n);
+    });
+
+    test('abrir un resultado y volver repinta la hoja desde caché sin nuevas peticiones', async ({ page }) => {
+        const sim = await simularBusqueda(page);
+        await page.goto('/');
+        await buscar(page, 'células');
+        await hoja(page).getByRole('link', { name: 'Título de contenido 1' }).click();
+        await expect(page).toHaveURL(/\/contenido\/c1\/N/);
+        const n = cuentaBusquedas(sim);
+        await page.goBack();
+        await expect(hoja(page).getByText('Título de contenido 1')).toBeVisible();
+        expect(cuentaBusquedas(sim)).toBe(n);
+    });
+
+    test('a 320 px no hay scroll horizontal con la hoja abierta y se anuncian los resultados', async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 700 });
+        await simularBusqueda(page);
+        await page.goto('/?q=celulas');
+        await expect(hoja(page).getByText('Título de contenido 1')).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+        await expect(page.locator('[role="status"]')).toContainText('resultados');
+    });
+
+    test('«¿Quisiste decir…?» sigue funcionando dentro de la hoja', async ({ page }) => {
+        await simularBusqueda(page);
+        await page.route('**/api/v1/corregir', route => route.fulfill({
+            status: 200, contentType: 'application/json',
+            body: JSON.stringify({ texto_corregido: 'suello', cambios: [{ original: 'suello', sugerencias: ['sello', 'suelo'], aplicado: false }] }),
+        }));
+        await page.goto('/?q=suello');
+        await expect(page.locator('#sugerencia-ortografica')).toContainText('¿Quisiste decir sello?');
+        await page.locator('#sugerencia-ortografica').getByRole('link').click();
+        await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('sello');
+    });
+});
