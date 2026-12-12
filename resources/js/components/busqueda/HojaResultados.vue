@@ -11,7 +11,7 @@
             <div class="hoja-tabs" role="tablist" :aria-label="$t('busqueda.tipos')" @keydown.left.prevent="mover(-1)" @keydown.right.prevent="mover(1)"
                 @keydown.home.prevent="irA(0)" @keydown.end.prevent="irA(TIPOS.length - 1)">
                 <button v-for="t in TIPOS" :key="t" type="button" role="tab" :id="'tab-' + t" :aria-selected="t === tipo" aria-controls="panel-resultados"
-                    :tabindex="t === tipo ? 0 : -1" @click="$emit('cambiar-tipo', t)">{{ $t('busqueda.tipo.' + t) }}</button>
+                    :tabindex="t === tipo ? 0 : -1" @click="$emit('cambiar-tipo', t)"><i class="fas" :class="ICONOS[t]" aria-hidden="true"></i>{{ $t('busqueda.tipo.' + t) }}</button>
             </div>
             <i18n-t v-if="corregido && estado === 'listo'" keypath="busqueda.quizasQuerias" tag="h3" class="hoja-aviso"><template #texto><strong>{{ texto }}</strong></template></i18n-t>
             <i18n-t v-else-if="sugerido && estado === 'listo'" keypath="busqueda.quisisteDecir" tag="h3" class="hoja-aviso" id="sugerencia-ortografica"><template #sugerido><a href="#" @click.prevent="$emit('usar-sugerencia')"><strong>{{ sugerido }}</strong></a></template></i18n-t>
@@ -65,7 +65,7 @@ export default {
         vacio: Boolean, tiempoAgotado: Boolean, contados: { type: Number, default: 0 }, arriba: { type: Number, default: 92 },
     },
     emits: ['cerrar', 'cambiar-tipo', 'reintentar', 'usar-sugerencia', 'aplicar-filtros'],
-    data() { return { TIPOS, zoom: null, anuncio: '', entro: this.instantanea, focoPrevio: null }; },
+    data() { return { TIPOS, ICONOS: { contenido: 'fa-book-open', imagenes: 'fa-image', videos: 'fa-video', metafactos: 'fa-sitemap' }, zoom: null, anuncio: '', entro: this.instantanea, focoPrevio: null }; },
     computed: {
         patron() { return tinteDe(this.tipo).patron; },
         conFiltros() { return TIPOS_CON_FILTRO.includes(this.tipo); },

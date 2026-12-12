@@ -359,3 +359,17 @@ test.describe('menores de la búsqueda', () => {
         await expect(hoja(page).locator('.contenedor_imagenes img').first()).toBeVisible();
     });
 });
+
+test('las píldoras de tipo y los filtros llevan icono (decorativo, sin cambiar el nombre accesible)', async ({ page }) => {
+    await simularBusqueda(page);
+    await page.goto('/?q=celulas');
+    await expect(hoja(page)).toBeVisible();
+    for (const [nombre, icono] of [['Contenido', 'fa-book-open'], ['Imágenes', 'fa-image'], ['Videos', 'fa-video'], ['Mentefactos', 'fa-sitemap']]) {
+        const pestana = hoja(page).getByRole('tab', { name: nombre, exact: true });
+        await expect(pestana.locator(`i.${icono}[aria-hidden="true"]`)).toHaveCount(1);
+    }
+    await expect(hoja(page).locator('.filtros-aplicar i.fa-filter[aria-hidden="true"]')).toHaveCount(1);
+    await expect(hoja(page).locator('.filtros-busqueda label i[aria-hidden="true"]')).toHaveCount(2);
+    // El icono no se come el texto de la píldora
+    expect((await hoja(page).getByRole('tab', { name: 'Contenido' }).boundingBox()).width).toBeGreaterThan(90);
+});

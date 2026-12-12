@@ -305,3 +305,8 @@ body.portada-buscando #pagina_busqueda, body.portada-resultados #pagina_busqueda
 
 /* La lista desplegable del selector la dibuja el navegador (no admite esquinas ni el azul de selección): se afinan tipografía y relleno */
 body.portada #tipoBusqueda option { font-family: "Fredoka", system-ui, sans-serif; font-weight: 500; padding: 8px 14px; background: #fff; color: #14213D; }
+
+/* Iconos de las píldoras de tipo y de los filtros */
+.hoja-tabs button, .filtros-aplicar, .filtros-limpiar { display: inline-flex; align-items: center; gap: 8px; }
+.hoja-tabs button i, .filtros-aplicar i, .filtros-limpiar i { font-size: .9em; }
+.filtros-busqueda label span { display: inline-flex; align-items: center; gap: 6px; }
