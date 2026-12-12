@@ -461,3 +461,22 @@ test.describe('selector de tipo propio', () => {
         await expect(combo(page)).toHaveText(/Buscar Videos/);
     });
 });
+
+test('menú «Accesos directos»: filas compactas en píldora, sin hueco arriba y con resalte verde al pasar', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#speechToText')).toBeVisible({ timeout: 20000 });
+    await page.getByText('Accesos directos').first().click();
+    const menu = page.locator('.header-navbar .dropdown-menu:visible').first();
+    await expect(menu).toBeVisible();
+    const filas = menu.locator('a.btn');
+    await expect(filas).toHaveCount(3);
+    const caja = await menu.boundingBox();
+    const primera = await filas.first().boundingBox();
+    expect(primera.y - caja.y, 'sin hueco arriba').toBeLessThanOrEqual(14);
+    expect(primera.height).toBeLessThanOrEqual(48);
+    expect(await filas.first().evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+    expect(parseFloat(await filas.first().evaluate(e => getComputedStyle(e).borderRadius))).toBeGreaterThanOrEqual(24);
+    await filas.nth(1).hover();
+    expect(await filas.nth(1).evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(10, 127, 114)');
+    for (const t of ['Diccionario', 'Banco de mentefactos', 'Manual de uso']) await expect(menu.getByText(t)).toBeVisible();
+});

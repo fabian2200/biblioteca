@@ -285,7 +285,8 @@
                             <a class="dropdown-toggle nav-link dropdown-user-link" href="#"
                                 data-toggle="dropdown">
                                 Accesos directos
-                                <div style="width: 250px; padding-left: 10px; padding-right: 10px;" class="dropdown-menu dropdown-menu-right">
+                            </a>
+                            <div style="width: 250px; padding-left: 10px; padding-right: 10px;" class="dropdown-menu dropdown-menu-right">
                                     <a style="margin-bottom: 10px; padding: 14px" data-toggle="modal" data-target="#modal_diccionario"
                                     style="padding: 0.6rem 0.8rem 0.6rem 0.9rem"
                                     class="nav-link nav-link-label btn btn-warning" href="/mi-comunidad"><i
@@ -304,7 +305,6 @@
                                     </a>
                                     -->
                                 </div>
-                            </a>
                         </li>
         
                         @if (Session::has('logueado'))
