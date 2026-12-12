@@ -250,6 +250,9 @@ export default {
                 this.escena3d.ambiente(c.tipo);
                 if (this.cal.viaje) this.escena3d.viajar(true);
             }
+            // En una recarga el logo y las fuentes aún pueden estar cargando: medir ahora dejaría el logo fuera de pantalla.
+            await this.layoutEstable();
+            if (mio !== this.turno) return;
             this.colocarLogo(origen === 'envio' && this.cal.viaje, true);
             let tope = 0;
             const limite = new Promise(res => { tope = setTimeout(() => res('tope'), Math.max(0, this.cal.maxMs - (performance.now() - t0))); });
@@ -265,6 +268,7 @@ export default {
         },
         // Termina la espera: la hoja (ya abierta) deja paso a los resultados y la escena baja a reposo.
         mostrarResultados() {
+            this.colocarLogo(false, true); // por si el diseño cambió durante la espera (imagen, fuentes, tamaño de ventana)
             this.fase = 'resultados';
             document.body.classList.remove('portada-buscando');
             document.body.classList.add('portada-resultados');
@@ -306,6 +310,15 @@ export default {
             if (tipo) tipo.value = c.tipo;
         },
         // Logo a la esquina (y el buscador arriba cuando la hoja ya está): solo transform, sin tocar el layout.
+        // Espera a la imagen del logo y a las fuentes (con tope de 1,5 s) y a un fotograma: solo entonces las medidas son las finales.
+        async layoutEstable() {
+            const logo = document.getElementById('img_logo_biblioped');
+            const esperas = [];
+            if (logo && !(logo.complete && logo.naturalWidth)) esperas.push(new Promise(res => { logo.addEventListener('load', res, { once: true }); logo.addEventListener('error', res, { once: true }); }));
+            if (document.fonts && document.fonts.status !== 'loaded') esperas.push(document.fonts.ready);
+            if (esperas.length) await Promise.race([Promise.all(esperas), esperar(1500)]);
+            await new Promise(res => requestAnimationFrame(() => res()));
+        },
         colocarLogo(animar, conBuscador = false) {
             const logo = document.getElementById('img_logo_biblioped');
             const campo = this.$refs.campo;

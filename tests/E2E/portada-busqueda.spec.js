@@ -351,6 +351,7 @@ test.describe('menores de la búsqueda', () => {
         const sim = await simularBusqueda(page, { total: { numero_registros: 30, paginas_consulta: 3 } });
         await page.goto('/?q=celulas&tipo=imagenes');
         await expect(hoja(page)).toBeVisible();
+        await expect(hoja(page).locator('.contenedor_imagenes img').first()).toBeVisible(); // la hoja abre al empezar: esperar a la primera página
         sim.estado = 500;
         const mas = hoja(page).getByRole('button', { name: /Mostrar más/ });
         await expect(mas).toBeVisible();
@@ -384,5 +385,23 @@ test('filtros: selectores y botones comparten la misma línea base y altura', as
     for (const c of cajas) {
         expect(Math.abs(c.b - cajas[0].b), 'mismo borde inferior').toBeLessThanOrEqual(1);
         expect(Math.abs(c.h - cajas[0].h), 'misma altura').toBeLessThanOrEqual(1);
+    }
+});
+
+test('al recargar con ?q= el logo y el buscador quedan arriba, visibles y sin tapar por la hoja', async ({ page }) => {
+    await simularBusqueda(page);
+    for (const recarga of [false, true]) {
+        await page.goto('/?q=celulas');
+        if (recarga) await page.reload();
+        await expect(hoja(page)).toBeVisible();
+        await expect(hoja(page).getByText('Título de contenido 1')).toBeVisible();
+        await page.waitForTimeout(1200);
+        const logo = await page.locator('#img_logo_biblioped').boundingBox();
+        const campo = await page.locator('#speechToText').boundingBox();
+        const hojaCaja = await hoja(page).boundingBox();
+        expect(logo.y, 'logo dentro de la pantalla').toBeGreaterThanOrEqual(0);
+        expect(logo.y + logo.height).toBeLessThan(hojaCaja.y);
+        expect(campo.y).toBeGreaterThanOrEqual(0);
+        expect(campo.y + campo.height, 'el campo queda sobre la hoja').toBeLessThanOrEqual(hojaCaja.y + 2);
     }
 });
