@@ -1,0 +1,26 @@
+/* Tokens y fuentes del estilo Explora vivo, compartidos por la portada y el resto de la SPA (body.ev / body.ev-admin). */
+@font-face {
+    font-family: "Fredoka";
+    font-style: normal;
+    font-weight: 300 700;
+    font-display: swap;
+    src: url("/fonts/ev/fredoka-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Nunito";
+    font-style: normal;
+    font-weight: 200 1000;
+    font-display: swap;
+    src: url("/fonts/ev/nunito-latin-wght-normal.woff2") format("woff2");
+}
+
+:root {
+    --ev-text: #14213D;
+    --ev-primary: #0A7F72;
+    --ev-glass-bg: rgba(255, 255, 255, .68);
+    --ev-glass-border: rgba(255, 255, 255, .7);
+    --ev-tint-hover: rgba(20, 33, 61, .07);
+    --ev-tint-press: rgba(20, 33, 61, .12);
+    --ev-crema: #f6ecd2;
+    --ev-radio: 16px;
+}

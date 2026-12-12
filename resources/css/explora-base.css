@@ -1,0 +1,21 @@
+/* Base visual Explora para las pantallas interiores (body.ev): tipografía, fondo crema, botones, tarjetas y campos.
+   El tema heredado no se edita; tokens.css conserva el contraste AA y el foco visible (los colores de botón siguen siendo --bp-*). */
+body.ev {
+    --bp-texto-atenuado: #4f636f; /* AA también sobre el crema (el gris del tema queda en 4,4:1 sobre él) */
+    font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background-color: var(--ev-crema) !important;
+}
+body.ev h1, body.ev h2, body.ev h3, body.ev h4, body.ev h5, body.ev h6,
+body.ev .content-header-title, body.ev .card-title, body.ev .modal-title { font-family: "Fredoka", system-ui, sans-serif; font-weight: 600; }
+body.ev .btn { border-radius: 999px; font-family: "Fredoka", system-ui, sans-serif; font-weight: 600; }
+body.ev .btn-sm { border-radius: 999px; }
+body.ev .card { border: 1px solid rgba(20, 33, 61, .08); border-radius: var(--ev-radio); box-shadow: 0 2px 10px rgba(20, 33, 61, .07); overflow-wrap: anywhere; }
+body.ev .form-control, body.ev .custom-select, body.ev select.form-control { border-radius: 12px; }
+body.ev .modal-content { border-radius: var(--ev-radio); }
+body.ev .dropdown-menu { border-radius: var(--ev-radio); }
+/* Varias pantallas pintan su propio gris (#f5f7fa, también en línea): sobre el crema se ve el fondo de la página. */
+body.ev .app-content, body.ev .content-wrapper, body.ev .content-body, body.ev .content-center,
+body.ev [style*="#f5f7fa" i], body.ev [style*="245, 247, 250"] { background: transparent !important; }
+body.ev .breadcrumb { background: transparent; }
+/* Mi comunidad y publicaciones llevan su propio fondo ilustrado (fondo_social.png): el crema no debe asomar sobre él */
+body.ev:has(#app [style*="fondo_social"]) { background-color: #f5f7fa !important; }

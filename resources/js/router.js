@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { pinia } from './pinia'
 import { useSesion } from './stores/sesion'
 import { queryDesdeRutaVieja } from './portada/busqueda.js'
+import { claseDeRuta, aplicarClase } from './shell/estilo.js'
 
 
 // Las pantallas de resultados ya no existen: la búsqueda vive en la portada (/?q=...). Las URL viejas redirigen.
@@ -169,5 +170,7 @@ router.beforeEach(async to => {
     return { path: '/' }
   }
 })
+
+router.afterEach(to => aplicarClase(document.body, claseDeRuta(to.path)))
 
 export default router

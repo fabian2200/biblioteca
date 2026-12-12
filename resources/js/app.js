@@ -1,5 +1,10 @@
 import './bootstrap';
 import '../css/tokens.css';
+import '../css/explora-tokens.css';
+import '../css/explora-cabecera.css';
+import '../css/explora-base.css';
+import '../css/explora-visor.css';
+import '../css/explora-admin.css';
 
 import { createApp } from 'vue'
 import App from './components/App.vue'

@@ -255,7 +255,7 @@
             <div class="navbar-container container center-layout" style="max-width: 100%;">
                 <div class="collapse navbar-collapse" id="navbar-mobile">
                     <div class="nav navbar-nav mr-auto float-left">
-                        <a href="/"><img class="brand-logo" alt="BiblioPED, inicio"
+                        <a href="/" class="bp-logo-compacto"><img class="brand-logo" alt="BiblioPED, inicio"
                                 src="{{ asset('img/letras.png') }}" height="40"></a>
                     </div>
                     <ul class="nav navbar-nav float-right">

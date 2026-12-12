@@ -1,0 +1,7 @@
+/* Administración (body.ev-admin): estilo reducido. Solo tipografía y botones; sin píldora flotante ni fondo crema,
+   para que las tablas densas y los formularios sigan igual de legibles. */
+body.ev-admin { font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; }
+body.ev-admin h1, body.ev-admin h2, body.ev-admin h3, body.ev-admin h4, body.ev-admin h5, body.ev-admin h6,
+body.ev-admin .content-header-title, body.ev-admin .card-title, body.ev-admin .modal-title { font-family: "Fredoka", system-ui, sans-serif; font-weight: 600; }
+body.ev-admin .btn { border-radius: 999px; font-family: "Fredoka", system-ui, sans-serif; font-weight: 600; }
+body.ev-admin table td, body.ev-admin table th { font-size: .9rem; }

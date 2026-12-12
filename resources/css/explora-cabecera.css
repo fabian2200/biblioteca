@@ -1,0 +1,118 @@
+/* Cabecera interior (body.ev): la barra clásica se convierte en la píldora flotante de vidrio de la portada (misma estructura HTML:
+   menús, modal de ingreso y campana no cambian) y el logo compacto queda arriba a la izquierda. */
+/* ---------- Barra superior -> píldora flotante ---------- */
+body.ev .header-navbar,
+body.ev .header-navbar * { transition: none !important; } /* sin fundido desde los colores del tema anterior */
+body.ev .header-navbar {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    pointer-events: none;
+}
+body.ev .header-navbar .navbar-header { display: none !important; }
+body.ev .header-navbar .navbar-container ul.float-right {
+    pointer-events: auto;
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 1031;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    min-height: 48px;
+    margin: 0;
+    padding: 2px;
+    border: 1px solid var(--ev-glass-border);
+    border-radius: 999px;
+    background: var(--ev-glass-bg);
+    box-shadow: 0 1px 2px rgba(20, 33, 61, .08), 0 2px 6px rgba(20, 33, 61, .06);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+}
+body.ev .header-navbar ul.float-right > li {
+    transition: none !important; /* sin fundido desde el naranja/colores del tema anterior */
+    display: flex;
+    align-items: center;
+    margin: 0 !important;
+    padding: 0;
+    height: auto !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+/* Textos con botón: «Accesos directos», «Mi Comunidad», usuario */
+body.ev .header-navbar ul.float-right > li > a,
+body.ev .header-navbar ul.float-right > li.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 18px !important;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    font: 600 .9375rem/1 "Fredoka", system-ui, sans-serif;
+    color: var(--ev-text) !important;
+    background: transparent;
+    transition: background-color .2s ease, transform .2s cubic-bezier(.34, 1.56, .64, 1);
+}
+body.ev .header-navbar ul.float-right > li.btn { padding: 0 !important; }
+body.ev .header-navbar ul.float-right > li.btn > a { color: var(--ev-text) !important; padding: 0 18px; min-height: 40px; display: inline-flex; align-items: center; font: inherit; }
+body.ev .header-navbar ul.float-right > li > a:hover,
+body.ev .header-navbar ul.float-right > li.btn:hover { background: var(--ev-tint-hover); }
+body.ev .header-navbar ul.float-right > li > a:active { background: var(--ev-tint-press); }
+/* «Ingresar» y «Mi Comunidad»: botón principal verde */
+body.ev .header-navbar ul.float-right > li > a.btn-primary { background: var(--ev-primary); color: #fff !important; }
+body.ev .header-navbar ul.float-right > li > a.btn-primary:hover { background: var(--ev-primary); transform: translateY(-1px); }
+/* Iconos sueltos (campana, tema, pantalla completa): redondos de 44 px */
+body.ev .header-navbar ul.float-right > li.dropdown-notification > a,
+body.ev .header-navbar ul.float-right > li > a.nav-link-expand {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 !important;
+    border-radius: 50%;
+}
+body.ev .header-navbar ul.float-right .ficon { color: var(--ev-text) !important; font-size: 1.25rem; }
+/* Flecha propia (la del tema cae dentro del menú desplegable) */
+body.ev .header-navbar ul.float-right .dropdown-toggle::after { display: none !important; }
+body.ev .header-navbar ul.float-right > li.btn > a::before {
+    content: ""; order: 2; width: 7px; height: 7px; margin: -3px 0 0 2px;
+    border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+body.ev .header-navbar a:focus-visible {
+    outline: 3px solid #FFC83D;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px #14213D;
+}
+@media (max-width: 560px) {
+    body.ev .header-navbar .navbar-container ul.float-right { top: 10px; right: 10px; }
+    body.ev .header-navbar ul.float-right > li > a,
+    body.ev .header-navbar ul.float-right > li.btn > a { padding: 0 12px !important; font-size: .85rem; }
+}
+
+/* En móvil el tema colapsa esa barra: la píldora debe seguir visible (si no, no hay «Ingresar») */
+body.ev .header-navbar .navbar-container > .navbar-collapse { display: block !important; height: auto !important; visibility: visible !important; }
+/* Estilo Explora: solo texto en «Ingresar» (sin el icono heredado) */
+body.ev .header-navbar ul.float-right .fa-sign-in-alt { display: none; }
+
+/* Menús desplegables de la píldora: redondeados y sin el hueco superior del tema */
+body.ev .header-navbar ul.float-right .dropdown-menu { margin-top: 10px; padding-top: 6px; border: 1px solid var(--ev-glass-border); border-radius: 16px; box-shadow: 0 8px 32px rgba(20, 33, 61, .16); }
+body.ev .header-navbar ul.float-right .dropdown-user .dropdown-menu { top: 100%; }
+
+
+/* Logo compacto arriba a la izquierda (en la portada no hace falta) */
+body.ev .header-navbar .navbar-container .float-left { pointer-events: auto; position: fixed; top: 12px; left: 16px; z-index: 1031; display: flex !important; align-items: center; margin: 0; }
+body.ev .header-navbar .bp-logo-compacto { display: inline-flex; align-items: center; min-height: 44px; padding: 2px 10px; border-radius: 999px; background: var(--ev-text); box-shadow: 0 1px 2px rgba(20, 33, 61, .18), 0 2px 8px rgba(20, 33, 61, .14); } /* el logo es blanco: va sobre azul oscuro */
+body.ev .header-navbar .bp-logo-compacto img { height: 32px; width: auto; }
+/* El contenido no queda debajo de la píldora */
+body.ev #app { padding-top: 64px; }
+body.ev .header-navbar { height: 0; min-height: 0; }
+
+/* Móvil: el logo queda arriba y la píldora (en dos filas si hace falta) justo debajo; el contenido empieza después de ambos */
+@media (max-width: 560px) {
+    body.ev .header-navbar .navbar-container ul.float-right { top: 64px; left: 10px; right: 10px; flex-wrap: wrap; justify-content: center; border-radius: 28px; }
+    body.ev .header-navbar ul.float-right .user-name { display: none; }
+    body.ev #app { padding-top: 170px; }
+}

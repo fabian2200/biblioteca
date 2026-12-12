@@ -1,0 +1,4 @@
+/* Visor de contenido (body.ev): columna de lectura cómoda. El HTML saneado no se toca; solo se estiliza su contenedor. */
+body.ev #content { max-width: 72ch; margin-inline: auto; line-height: 1.6; overflow-wrap: anywhere; }
+body.ev #content img { max-width: 100%; height: auto; }
+body.ev #content table { display: block; max-width: 100%; overflow-x: auto; }

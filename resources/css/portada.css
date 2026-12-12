@@ -6,23 +6,6 @@
    Sin WebGL / "reducir movimiento" / fallo de carga: no hay portada-3d y se ve la imagen de siempre.
    ========================================================================== */
 
-@font-face {
-    font-family: "Fredoka";
-    font-style: normal;
-    font-weight: 300 700;
-    font-display: swap;
-    src: url("/fonts/ev/fredoka-latin-wght-normal.woff2") format("woff2");
-}
-
-body.portada {
-    --ev-text: #14213D;
-    --ev-primary: #0A7F72;
-    --ev-glass-bg: rgba(255, 255, 255, .68);
-    --ev-glass-border: rgba(255, 255, 255, .7);
-    --ev-tint-hover: rgba(20, 33, 61, .07);
-    --ev-tint-press: rgba(20, 33, 61, .12);
-}
-
 /* ---------- Barra superior -> píldora flotante ---------- */
 body.portada:not(.portada-escena-lista) .header-navbar,
 body.portada:not(.portada-escena-lista) .header-navbar * { transition: none !important; } /* sin fundido desde los colores del tema anterior */
