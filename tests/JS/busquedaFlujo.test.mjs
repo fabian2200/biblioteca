@@ -121,3 +121,27 @@ test('tiempo con reloj inyectado', async () => {
     const r = await flujo.buscar(C());
     assert.equal(r.tiempo, 1.23);
 });
+
+test('una consulta idéntica en vuelo se comparte (precarga + clic) y no repite la petición', async () => {
+    const m = montar({ retraso: 20 });
+    const [a, b] = await Promise.all([m.flujo.buscar(C({ pagina: 2 })), m.flujo.buscar(C({ pagina: 2 }))]);
+    assert.equal(cuenta(m.log, 'b-ini'), 1);
+    assert.deepEqual(a.datos, b.datos);
+});
+test('si quien inició la petición compartida la aborta, el otro no se queda sin respuesta', async () => {
+    const m = montar({ retraso: 20 });
+    const ac = new AbortController();
+    const primera = m.flujo.buscar(C({ pagina: 2 }), { signal: ac.signal });
+    const segunda = m.flujo.buscar(C({ pagina: 2 }));
+    await espera(5); ac.abort();
+    await assert.rejects(primera, { name: 'AbortError' });
+    const r = await segunda;
+    assert.equal(r.datos.length, 1);
+});
+test('desde la caché el tiempo mostrado es 0, no el de la búsqueda original', async () => {
+    const m = montar({ retraso: 15 });
+    const r1 = await m.flujo.buscar(C());
+    assert.ok(r1.tiempo > 0);
+    const r2 = await m.flujo.buscar(C());
+    assert.equal(r2.tiempo, 0);
+});

@@ -2,6 +2,8 @@
 
 export const TIPOS = ['contenido', 'imagenes', 'videos', 'metafactos'];
 export const TIPOS_CON_FILTRO = ['contenido', 'videos'];
+/** La API rechaza (422) textos de más de 100 caracteres. */
+export const MAX_TEXTO = 100;
 
 const primero = v => (Array.isArray(v) ? v[0] : v);
 
@@ -13,7 +15,7 @@ export function leerConsulta(query = {}) {
     const tipo = TIPOS.includes(tipoCrudo) ? tipoCrudo : 'contenido';
     const p = Number.parseInt(primero(query.p), 10);
     return {
-        texto,
+        texto: texto.slice(0, MAX_TEXTO),
         tipo,
         pagina: Number.isInteger(p) && p >= 1 ? p : 1,
         grado: primero(query.grado) || 'no',
@@ -31,6 +33,27 @@ export function aQuery({ texto, tipo = 'contenido', pagina = 1, grado = 'no', as
         if (asignatura && asignatura !== 'no') q.asignatura = asignatura;
     }
     return q;
+}
+
+/** ¿La query ya está en su forma canónica? Si no (tipo o página inválidos, parámetros de más, texto largo), la página la reemplaza. */
+export function esCanonica(query = {}) {
+    const c = leerConsulta(query);
+    if (!c) return true;
+    const canon = aQuery(c);
+    const claves = Object.keys(query);
+    return claves.length === Object.keys(canon).length && claves.every(k => canon[k] === primero(query[k]));
+}
+
+/** Fragmento de un resultado: si el servidor no lo marcó (<mark>), se recorta a 70 palabras y se resalta la primera aparición. */
+export function resaltar(parrafo, texto) {
+    if (parrafo == null || parrafo.includes('<mark>')) return parrafo;
+    const corto = parrafo.split(' ').slice(0, 70).join(' ') + '...';
+    return texto ? corto.replace(texto, () => '<strong>' + texto + '</strong>') : corto;
+}
+
+/** Solo se descargan imágenes de http(s), rutas relativas o data:image (el src sale del HTML del contenido). */
+export function urlSegura(src) {
+    return typeof src === 'string' && /^(https?:\/\/|\/(?!\/)|data:image\/)/i.test(src);
 }
 
 export function claveCache({ texto, tipo = 'contenido', pagina = 1, grado = 'no', asignatura = 'no' }) {

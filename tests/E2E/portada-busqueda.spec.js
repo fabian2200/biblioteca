@@ -277,3 +277,82 @@ test.describe('URL, historial y cierre', () => {
         await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('sello');
     });
 });
+
+test.describe('menores de la búsqueda', () => {
+    test('una URL con tipo inválido o parámetros de más se reemplaza por la canónica', async ({ page }) => {
+        await simularBusqueda(page);
+        await page.goto('/?q=celulas&tipo=foo&p=abc&utm=x');
+        await expect(hoja(page)).toBeVisible();
+        await expect(page).toHaveURL(/\/\?q=celulas$/);
+    });
+
+    test('un texto de más de 100 caracteres se recorta (el campo limita y la URL también)', async ({ page }) => {
+        const sim = await simularBusqueda(page);
+        await page.goto('/?q=' + 'a'.repeat(150));
+        await expect(hoja(page)).toBeVisible();
+        expect(new URL(page.url()).searchParams.get('q').length).toBe(100);
+        expect(await page.getByPlaceholder('Ingresa la palabra clave...').getAttribute('maxlength')).toBe('100');
+        expect(sim.peticiones.length).toBeGreaterThan(0);
+    });
+
+    test('Esc durante la espera cancela la búsqueda y vuelve a la portada', async ({ page }) => {
+        await simularBusqueda(page, { retrasoMs: 1500 });
+        await page.goto('/');
+        await buscar(page, 'celulas');
+        await expect(page.locator('body.portada-buscando')).toBeAttached();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('body.portada-buscando')).toHaveCount(0);
+        expect(new URL(page.url()).search).toBe('');
+    });
+
+    test('el logo en la esquina responde a Espacio', async ({ page }) => {
+        await simularBusqueda(page);
+        await page.goto('/?q=celulas');
+        await expect(hoja(page)).toBeVisible();
+        await page.getByRole('button', { name: 'Volver a la portada' }).focus();
+        await page.keyboard.press('Space');
+        await expect(hoja(page)).toHaveCount(0);
+    });
+
+    test('el visor de imagen devuelve el foco al cerrar y atrapa el Tab', async ({ page }) => {
+        await simularBusqueda(page);
+        await page.goto('/?q=celulas&tipo=imagenes');
+        await expect(hoja(page)).toBeVisible();
+        const miniatura = hoja(page).locator('.contenedor_imagenes img').first();
+        await miniatura.focus().catch(() => {});
+        await miniatura.click();
+        const visor = page.getByRole('dialog');
+        await expect(visor).toBeVisible();
+        for (let i = 0; i < 6; i++) {
+            await page.keyboard.press('Tab');
+            expect(await visor.evaluate(el => el.contains(document.activeElement))).toBe(true);
+        }
+        await page.keyboard.press('Escape');
+        await expect(visor).toHaveCount(0);
+        expect(await page.evaluate(() => document.activeElement && document.activeElement.tagName)).not.toBe('BODY');
+    });
+
+    test('un resultado de videos se abre sin recargar la página', async ({ page }) => {
+        await simularBusqueda(page);
+        await page.goto('/?q=celulas&tipo=videos');
+        await expect(hoja(page)).toBeVisible();
+        const enlace = hoja(page).getByRole('link', { name: 'Video 1' });
+        await expect(enlace).toBeVisible();
+        await page.evaluate(() => { window.__marca = 1; });
+        await enlace.click();
+        await expect(hoja(page)).toHaveCount(0);
+        expect(await page.evaluate(() => window.__marca)).toBe(1);
+    });
+
+    test('«Mostrar más» que falla deja un aviso visible y conserva la lista', async ({ page }) => {
+        const sim = await simularBusqueda(page, { total: { numero_registros: 30, paginas_consulta: 3 } });
+        await page.goto('/?q=celulas&tipo=imagenes');
+        await expect(hoja(page)).toBeVisible();
+        sim.estado = 500;
+        const mas = hoja(page).getByRole('button', { name: /Mostrar más/ });
+        await expect(mas).toBeVisible();
+        await mas.click();
+        await expect(hoja(page).getByRole('alert')).toBeVisible();
+        await expect(hoja(page).locator('.contenedor_imagenes img').first()).toBeVisible();
+    });
+});

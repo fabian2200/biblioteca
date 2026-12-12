@@ -17,19 +17,14 @@
     </ul>
 </template>
 <script>
+import { resaltar } from '../../portada/busqueda.js';
+
 export default {
     props: { datos: { type: Array, required: true }, texto: { type: String, default: '' } },
     computed: {
         // Con la búsqueda moderna el servidor ya entrega el fragmento recortado y con <mark>; si no, se recorta a 70 palabras y se resalta.
         filas() {
-            return this.datos.map(item => {
-                let p = item.parrafo;
-                if (p != null && !p.includes('<mark>')) {
-                    p = p.split(' ').slice(0, 70).join(' ') + '...';
-                    if (this.texto) p = p.replace(this.texto, '<strong>' + this.texto + '</strong>');
-                }
-                return { ...item, parrafo: p };
-            });
+            return this.datos.map(item => ({ ...item, parrafo: resaltar(item.parrafo, this.texto) }));
         },
     },
 };

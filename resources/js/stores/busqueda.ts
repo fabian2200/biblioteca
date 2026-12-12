@@ -39,7 +39,7 @@ export const useBusqueda = defineStore('busqueda', {
         texto: '', tipo: 'contenido', pagina: 1, grado: 'no', asignatura: 'no',
         estado: 'inactivo' as EstadoBusqueda,
         datos: [] as any[], total: null as Resultado['total'], sugerido: '', corregido: false,
-        tiempo: 0, error: '', agotado: false, desdeCache: false, cargandoMas: false, tiempoAgotado: false,
+        tiempo: 0, error: '', agotado: false, desdeCache: false, cargandoMas: false, tiempoAgotado: false, errorMas: '',
     }),
     actions: {
         /** `topeMs`: pasado ese tiempo sin respuesta la búsqueda se cancela y queda en error (con «Reintentar»). */
@@ -51,7 +51,7 @@ export const useBusqueda = defineStore('busqueda', {
             controlador?.abort();
             controlador = new AbortController();
             const mio = ++turno;
-            Object.assign(this, { ...consulta, estado: 'cargando', error: '', agotado: false, cargandoMas: false, tiempoAgotado: false });
+            Object.assign(this, { ...consulta, estado: 'cargando', error: '', agotado: false, cargandoMas: false, tiempoAgotado: false, errorMas: '' });
             limpiarTope();
             temporizador = setTimeout(() => { if (mio === turno) this.agotarTiempo(''); }, topeMs);
             try {
@@ -66,7 +66,7 @@ export const useBusqueda = defineStore('busqueda', {
                 if (mio !== turno || (e as { name?: string })?.name === 'AbortError') return;
                 limpiarTope();
                 const err = e as { mensaje?: string; message?: string };
-                Object.assign(this, { estado: 'error', error: err.mensaje || err.message || 'Error al buscar.', datos: [] });
+                Object.assign(this, { estado: 'error', error: err.mensaje || err.message || '', datos: [] });
             }
         },
         /** Imágenes y mentefactos: «Mostrar más». Agrega la página siguiente; [] marca el final. */
@@ -75,6 +75,7 @@ export const useBusqueda = defineStore('busqueda', {
             const pagina = this.pagina + 1;
             const mio = turno;
             this.cargandoMas = true;
+            this.errorMas = '';
             try {
                 const r = await (await flujoActual()).buscar({ texto: this.texto, tipo: this.tipo, pagina, grado: this.grado, asignatura: this.asignatura });
                 if (mio !== turno) return; // cambió la consulta o se cerró la hoja mientras llegaba
@@ -84,7 +85,7 @@ export const useBusqueda = defineStore('busqueda', {
             } catch (e) {
                 if (mio !== turno) return;
                 const err = e as { mensaje?: string; message?: string };
-                this.error = err.mensaje || err.message || 'Error al buscar.';
+                this.errorMas = err.mensaje || err.message || 'x';
             } finally {
                 if (mio === turno) this.cargandoMas = false;
             }

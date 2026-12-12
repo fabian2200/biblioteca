@@ -22,11 +22,11 @@
                                 :src="`img/logo_1_2.png`" alt="BiblioPED, Tu biblioteca al alcance"
                                 :role="fase !== 'portada' ? 'button' : null" :tabindex="fase !== 'portada' ? 0 : null"
                                 :aria-label="fase !== 'portada' ? $t('busqueda.volver') : null"
-                                @click="fase !== 'portada' && cerrar()" @keydown.enter="fase !== 'portada' && cerrar()">
+                                @click="fase !== 'portada' && cerrar()" @keydown.enter="fase !== 'portada' && cerrar()" @keydown.space.prevent="fase !== 'portada' && cerrar()">
                                 <fieldset class="form-group position-relative" ref="campo" :class="{ 'busca-pulso': fase === 'buscando' }">
                                     <input id="speechToText" name="textoBusqueda" type="text"
                                         class="form-control form-control-lg input-lg round" 
-                                        placeholder="Ingresa la palabra clave..." @keydown.enter.prevent @keyup.enter="BuscarConTexto" @focus="precargar">
+                                        placeholder="Ingresa la palabra clave..." maxlength="100" @keydown.enter.prevent @keyup.enter="BuscarConTexto" @focus="precargar">
                                     <div class="form-control-position" style="right: 16px">
                                         <i ref="microfono" style="cursor: pointer" class="feather icon-mic font-medium-4" id="microfono"
                                         @click.prevent="BuscarConAudio"></i>
@@ -59,7 +59,7 @@
             :corregido="busq.corregido" :error="busq.error" :grado="consulta.grado" :asignatura="consulta.asignatura" :vacio="vacio"
             :contados="busq.datos.length" :arriba="arriba" :tiempo-agotado="busq.tiempoAgotado"
             @cerrar="cerrar" @cambiar-tipo="cambiarTipo" @reintentar="reintentar" @usar-sugerencia="usarSugerencia" @aplicar-filtros="aplicarFiltros">
-            <component :is="listaDe(consulta.tipo)" :datos="busq.datos" :texto="busq.texto" :agotado="busq.agotado" :cargando="busq.cargandoMas"
+            <component :is="listaDe(consulta.tipo)" :datos="busq.datos" :texto="busq.texto" :agotado="busq.agotado" :cargando="busq.cargandoMas" :error-mas="busq.errorMas"
                 @mas="busq.masResultados()" @abrir="$refs.hoja.abrirImagen($event)" />
             <template #pie>
                 <Paginador v-if="conPaginas" :pagina="consulta.pagina" :paginas="busq.total.paginas_consulta" @ir="irAPagina" />
@@ -71,7 +71,7 @@
 import { defineAsyncComponent } from 'vue';
 import * as busquedaService from "../services/busqueda";
 import { modoPortada, modoViaje, calendarioBusqueda } from "../portada/decidir.js";
-import { leerConsulta, aQuery, claveCache, TIPOS_CON_FILTRO } from "../portada/busqueda.js";
+import { leerConsulta, aQuery, claveCache, esCanonica, TIPOS_CON_FILTRO } from "../portada/busqueda.js";
 import { useBusqueda, cacheBusqueda } from "../stores/busqueda.ts";
 import "../../css/portada.css";
 
@@ -112,6 +112,10 @@ export default {
         arriba: 92,
         hundido: false,
         turno: 0,
+        tCierre: null,
+        tSoltar: null,
+        tHundido: null,
+        rafResize: 0,
         origenPendiente: null,
         t0Envio: 0,
         };
@@ -138,6 +142,7 @@ export default {
         document.removeEventListener('keydown', this.alTeclado);
         removeEventListener('resize', this.alRedimensionar);
         this.turno++;
+        clearTimeout(this.tCierre); clearTimeout(this.tSoltar); clearTimeout(this.tHundido); cancelAnimationFrame(this.rafResize);
         this.detenerPortada();
     },
     methods: {
@@ -211,6 +216,8 @@ export default {
         async sincronizar() {
             const c = leerConsulta(this.$route.query);
             if (!c) { this.cerrarVista(); return; }
+            // Tipo o página inválidos, parámetros de más o texto largo: se reemplaza la URL por la canónica y el cambio de ruta vuelve a sincronizar.
+            if (!esCanonica(this.$route.query)) { this.$router.replace({ path: '/', query: aQuery(c) }); return; }
             const b = this.busq;
             const igual = this.hojaAbierta && b.estado !== 'inactivo' && claveCache(c) === claveCache({ texto: b.texto, tipo: b.tipo, pagina: b.pagina, grado: b.grado, asignatura: b.asignatura });
             if (igual) { this.consulta = c; this.sincronizarCampos(c); return; } // p. ej. el texto corregido que acabamos de poner en la URL
@@ -255,6 +262,7 @@ export default {
             this.despues(c);
         },
         abrirHoja(origen) {
+            clearTimeout(this.tCierre);
             this.hojaMontada = true;
             this.hojaAbierta = true;
             this.fase = 'resultados';
@@ -281,13 +289,17 @@ export default {
             this.soltar();
             const campo = document.getElementById('speechToText');
             if (campo) campo.focus({ preventScroll: true });
-            setTimeout(() => { if (!this.hojaAbierta) this.hojaMontada = false; }, 600);
+            clearTimeout(this.tCierre);
+            this.tCierre = setTimeout(() => { if (!this.hojaAbierta) this.hojaMontada = false; }, 600);
         },
         cerrar() { this.$router.push({ path: '/' }); },
         alTeclado(e) {
-            if (e.key === 'Escape' && this.fase === 'resultados') this.cerrar();
+            if (e.key === 'Escape' && this.fase !== 'portada') this.cerrar(); // también durante la espera: cancela la búsqueda
         },
-        alRedimensionar() { if (this.fase !== 'portada') { this.colocarLogo(false, this.fase === 'resultados'); } },
+        alRedimensionar() {
+            if (this.rafResize) return;
+            this.rafResize = requestAnimationFrame(() => { this.rafResize = 0; if (this.fase !== 'portada') this.colocarLogo(false, this.fase === 'resultados'); });
+        },
         sincronizarCampos(c) {
             const campo = document.getElementById('speechToText');
             const tipo = document.getElementById('tipoBusqueda');
@@ -319,7 +331,8 @@ export default {
             const logo = document.getElementById('img_logo_biblioped');
             const campo = this.$refs.campo;
             [logo, campo].forEach(el => { if (el) { el.style.transition = 'transform .6s cubic-bezier(.2,.8,.2,1)'; el.style.transform = ''; } });
-            setTimeout(() => { [logo, campo].forEach(el => { if (el && this.fase === 'portada') { el.style.transition = ''; el.style.transformOrigin = ''; } }); }, 700);
+            clearTimeout(this.tSoltar);
+            this.tSoltar = setTimeout(() => { [logo, campo].forEach(el => { if (el && this.fase === 'portada') { el.style.transition = ''; el.style.transformOrigin = ''; } }); }, 700);
         },
         cambiarTipo(tipo) {
             const f = this.filtrosMemo;
@@ -341,7 +354,8 @@ export default {
             this.origenPendiente = this.hojaAbierta ? null : 'envio';
             this.t0Envio = performance.now();
             this.hundido = true;
-            setTimeout(() => { this.hundido = false; }, 220);
+            clearTimeout(this.tHundido);
+            this.tHundido = setTimeout(() => { this.hundido = false; }, 220);
             const fallo = await this.$router.push({ path: '/', query: aQuery({ texto, tipo }) });
             if (fallo) this.origenPendiente = null; // misma URL: no hay navegación, nada que animar
         },

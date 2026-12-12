@@ -113,3 +113,18 @@ test('sin pasar el tope, el temporizador no molesta', async () => {
     await new Promise(r => setTimeout(r, 30));
     assert.equal(s.estado, 'listo');
 });
+
+test('masResultados: un fallo deja errorMas (la lista sigue y el botón puede reintentar)', async () => {
+    const s = nuevo(async (c) => { if (c.pagina === 2) throw Object.assign(new Error('x'), { mensaje: 'sin red' }); return res({ datos: ['p1'] }); });
+    await s.buscar(C({ tipo: 'imagenes' }));
+    await s.masResultados();
+    assert.equal(s.errorMas, 'sin red');
+    assert.deepEqual(s.datos, ['p1']);
+    assert.equal(s.estado, 'listo');
+    assert.equal(s.cargandoMas, false);
+});
+test('un error sin texto no inventa mensaje: la hoja pone el suyo traducido', async () => {
+    const s = nuevo(async () => { throw new Error(''); });
+    await s.buscar(C());
+    assert.equal(s.error, '');
+});

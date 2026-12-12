@@ -33,7 +33,7 @@
             <slot name="pie"></slot>
         </div>
         <p class="solo-lectores" role="status" aria-live="polite">{{ anuncio }}</p>
-        <div v-if="zoom" class="zoom" role="dialog" aria-modal="true" :aria-label="zoom.titulo" @click.self="cerrarImagen">
+        <div v-if="zoom" class="zoom" role="dialog" aria-modal="true" :aria-label="zoom.titulo" @click.self="cerrarImagen" @keydown.tab="atrapar">
             <div class="zoom-caja">
                 <h3>{{ zoom.titulo }}</h3>
                 <img :src="zoom.src" :alt="zoom.titulo">
@@ -49,6 +49,7 @@
 import FiltrosBusqueda from './FiltrosBusqueda.vue';
 import { TIPOS, TIPOS_CON_FILTRO } from '../../portada/busqueda.js';
 import { tinteDe } from '../../portada/decidir.js';
+import { urlSegura } from '../../portada/busqueda.js';
 
 export default {
     components: { FiltrosBusqueda },
@@ -60,7 +61,7 @@ export default {
         vacio: Boolean, tiempoAgotado: Boolean, contados: { type: Number, default: 0 }, arriba: { type: Number, default: 92 },
     },
     emits: ['cerrar', 'cambiar-tipo', 'reintentar', 'usar-sugerencia', 'aplicar-filtros'],
-    data() { return { TIPOS, zoom: null, anuncio: '', entro: this.instantanea }; },
+    data() { return { TIPOS, zoom: null, anuncio: '', entro: this.instantanea, focoPrevio: null }; },
     computed: {
         patron() { return tinteDe(this.tipo).patron; },
         conFiltros() { return TIPOS_CON_FILTRO.includes(this.tipo); },
@@ -94,9 +95,26 @@ export default {
             const el = document.getElementById('tab-' + TIPOS[i]);
             if (el) { el.tabIndex = 0; el.focus(); }
         },
-        abrirImagen(z) { this.zoom = z; this.$nextTick(() => this.$refs.cancelarZoom?.focus()); },
-        cerrarImagen() { this.zoom = null; },
+        abrirImagen(z) {
+            this.focoPrevio = document.activeElement;
+            this.zoom = z;
+            this.$nextTick(() => this.$refs.cancelarZoom?.focus());
+        },
+        cerrarImagen() {
+            this.zoom = null;
+            this.$nextTick(() => { if (this.focoPrevio && document.contains(this.focoPrevio)) this.focoPrevio.focus(); this.focoPrevio = null; });
+        },
+        // El visor es modal: Tab no sale de él.
+        atrapar(e) {
+            const f = [...e.currentTarget.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])')];
+            if (!f.length) return;
+            const i = f.indexOf(document.activeElement);
+            const siguiente = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i === f.length - 1 ? 0 : i + 1);
+            e.preventDefault();
+            f[siguiente].focus();
+        },
         descargar() {
+            if (!urlSegura(this.zoom.src)) return;
             const a = document.createElement('a');
             a.href = this.zoom.src; a.download = this.zoom.titulo + '.png';
             document.body.appendChild(a); a.click(); document.body.removeChild(a);

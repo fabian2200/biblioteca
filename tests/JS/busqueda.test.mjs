@@ -14,7 +14,7 @@ test('valores por defecto y saneamiento de tipo y página', () => {
     assert.equal(leerConsulta({ q: 'a', p: '4' }).pagina, 4);
 });
 test('ida y vuelta conserva el texto', () => {
-    for (const texto of ['a&b=c', '100% real', '  espacios ', 'ñandú', 'x'.repeat(200)]) {
+    for (const texto of ['a&b=c', '100% real', '  espacios ', 'ñandú', 'x'.repeat(100)]) {
         const c = { texto, tipo: 'contenido', pagina: 1, grado: 'no', asignatura: 'no' };
         const q = aQuery(c);
         assert.equal(leerConsulta(q) === null, texto.trim() === '');
@@ -50,4 +50,35 @@ test('CacheBusqueda: LRU, vencimiento, alias y clear', () => {
     assert.equal(v.get('x'), undefined);
     assert.equal(v.get('orig'), undefined);
     c.clear(); assert.equal(c.size, 0);
+});
+
+import { esCanonica, resaltar, urlSegura, MAX_TEXTO } from '../../resources/js/portada/busqueda.js';
+
+test('el texto se recorta a 100 caracteres (la API rechaza más)', () => {
+    assert.equal(MAX_TEXTO, 100);
+    assert.equal(leerConsulta({ q: 'x'.repeat(200) }).texto.length, 100);
+});
+test('esCanonica: detecta tipo o página inválidos y parámetros de más', () => {
+    assert.equal(esCanonica({ q: 'a' }), true);
+    assert.equal(esCanonica({ q: 'a', tipo: 'videos', p: '2' }), true);
+    assert.equal(esCanonica({ q: 'a', tipo: 'foo' }), false);
+    assert.equal(esCanonica({ q: 'a', p: 'abc' }), false);
+    assert.equal(esCanonica({ q: 'a', p: '1' }), false);
+    assert.equal(esCanonica({ q: 'a', utm: 'x' }), false);
+});
+test('resaltar: recorta a 70 palabras, resalta la primera aparición y no interpreta $ del texto', () => {
+    const largo = Array.from({ length: 100 }, (_, i) => 'palabra' + i).join(' ');
+    assert.equal(resaltar(largo, 'zzz').split(' ').length, 70);
+    assert.ok(resaltar(largo, 'zzz').endsWith('...'));
+    assert.equal(resaltar('el costo es $& hoy', '$&'), 'el costo es <strong>$&</strong> hoy...');
+    assert.equal(resaltar('algo <mark>ya</mark> marcado', 'algo'), 'algo <mark>ya</mark> marcado');
+    assert.equal(resaltar(null, 'a'), null);
+});
+test('urlSegura: solo http(s), rutas relativas y data:image', () => {
+    assert.equal(urlSegura('https://x.test/a.png'), true);
+    assert.equal(urlSegura('/img/a.png'), true);
+    assert.equal(urlSegura('data:image/png;base64,AAA'), true);
+    assert.equal(urlSegura('javascript:alert(1)'), false);
+    assert.equal(urlSegura('data:text/html,<script>'), false);
+    assert.equal(urlSegura(''), false);
 });

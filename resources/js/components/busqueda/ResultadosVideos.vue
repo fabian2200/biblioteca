@@ -2,7 +2,7 @@
     <ul class="lista-resultados">
         <li v-for="(item, i) in datos" :key="i" class="fila fila-video" :style="{ '--i': i }">
             <div class="fila-texto">
-                <p class="fila-titulo"><a :href="destino(item)" @click.prevent="abrir(item)">{{ item.contenido_busqueda.tema }}</a></p>
+                <p class="fila-titulo"><router-link :to="destino(item)">{{ item.contenido_busqueda.tema }}</router-link></p>
             </div>
             <video :key="'v' + i" controls preload="none" height="190">
                 <source :src="'/videos/' + item.contenido_busqueda.ruta" type="video/mp4">
@@ -25,7 +25,6 @@ export default {
     methods: {
         tipoDe(item) { return item.contenido_busqueda.tipo_contenido == 'asignatura' ? 'N' : 'T'; },
         destino(item) { return '/contenido-video/' + item.contenido_busqueda.id_original + '/' + this.tipoDe(item) + '/' + item.contenido_busqueda.ruta; },
-        abrir(item) { location.href = this.destino(item); },
     },
 };
 </script>

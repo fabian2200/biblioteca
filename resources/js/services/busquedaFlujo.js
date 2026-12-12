@@ -7,12 +7,36 @@ const norm = t => String(t).trim().toLowerCase();
 const abortado = () => new DOMException('Búsqueda cancelada', 'AbortError');
 
 export function crearFlujo({ busqueda, total, corregir, cache, ahora = Date.now }) {
-    async function buscar(consulta, { signal } = {}) {
+    const enVuelo = new Map(); // consultas idénticas en curso (p. ej. la precarga de la página 2 y el clic en «2»): una sola petición
+
+    // Espera `promesa` pero se rinde con AbortError en cuanto se aborta `signal` (quien comparte la petición no la cancela).
+    const conSenal = (promesa, signal) => (!signal ? promesa : new Promise((resolver, rechazar) => {
+        if (signal.aborted) return rechazar(abortado());
+        signal.addEventListener('abort', () => rechazar(abortado()), { once: true });
+        promesa.then(resolver, rechazar);
+    }));
+
+    async function buscar(consulta, opciones = {}) {
+        const { signal } = opciones;
+        const clave = claveCache(consulta);
+        const compartida = enVuelo.get(clave);
+        if (compartida) {
+            try { return await conSenal(compartida, signal); } catch (e) {
+                if (e?.name === 'AbortError' && !signal?.aborted) return buscar(consulta, opciones); // abortó quien la inició, no nosotros
+                throw e;
+            }
+        }
+        const propia = ejecutar(consulta, opciones);
+        enVuelo.set(clave, propia);
+        try { return await propia; } finally { enVuelo.delete(clave); }
+    }
+
+    async function ejecutar(consulta, { signal } = {}) {
         const clave = claveCache(consulta);
         const guardado = cache.get(clave);
         if (guardado) {
             // «corregido» solo si se llegó por el alias (texto distinto del guardado), no al buscar el texto ya corregido.
-            return { ...guardado, corregido: guardado.corregido && norm(consulta.texto) !== norm(guardado.texto), desdeCache: true };
+            return { ...guardado, tiempo: 0, corregido: guardado.corregido && norm(consulta.texto) !== norm(guardado.texto), desdeCache: true };
         }
 
         const inicio = ahora();

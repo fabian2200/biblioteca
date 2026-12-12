@@ -8,6 +8,7 @@
                 <figcaption class="texto_imagen">{{ m.datos.tema }}</figcaption>
             </figure>
         </div>
+        <p v-if="errorMas" class="hoja-detalle" role="alert">{{ $t('busqueda.error') }}</p>
         <div class="mas" v-if="!agotado && datos.length > 0">
             <button type="button" class="btn-mas" :disabled="cargando" @click="$emit('mas')">{{ $t('busqueda.masResultados') }}</button>
         </div>
@@ -16,7 +17,7 @@
 </template>
 <script>
 export default {
-    props: { datos: { type: Array, required: true }, agotado: Boolean, cargando: Boolean },
+    props: { datos: { type: Array, required: true }, agotado: Boolean, cargando: Boolean, errorMas: { type: String, default: '' } },
     emits: ['mas', 'abrir'],
 };
 </script>
