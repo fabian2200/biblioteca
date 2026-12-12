@@ -114,7 +114,11 @@ body.portada #tipoBusqueda { font-size: 17px; }
 body.portada #pagina_busqueda .btn-md { height: 52px !important; padding: 0 !important; line-height: 1 !important; display: inline-flex; align-items: center; justify-content: center; gap: 8px; vertical-align: top; }
 body.portada #pagina_busqueda .btn-md i { line-height: 1; }
 body.portada #pagina_busqueda .btn-group { vertical-align: top; }
-body.portada #tipoBusqueda { height: 52px; border-radius: 7px; }
+body.portada #tipoBusqueda { height: 52px; border-radius: 999px; }
+/* Botones y selector al estilo Explora: píldora y Fredoka */
+body.portada #pagina_busqueda .btn-md, body.portada #tipoBusqueda { border-radius: 999px; font-family: "Fredoka", system-ui, sans-serif; font-weight: 600; font-size: 16px; }
+body.portada #tipoBusqueda { padding: 0 34px 0 20px !important; }
+body.portada #speechToText { font-family: "Nunito", system-ui, sans-serif; }
 
 /* ---------- Fondo 3D ---------- */
 .portada-escena { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -139,7 +143,7 @@ body.portada-3d #pagina_busqueda fieldset { transition: opacity .6s ease .55s, t
 body.portada-3d #pagina_busqueda .row.py-2 { transition: opacity .6s ease .75s, transform .6s ease .75s; }
 body.portada-3d #speechToText { box-shadow: 0 14px 36px rgba(0, 0, 0, .45); border: 0; background: #fff !important; color: #14213D !important; }
 body.portada-3d #speechToText::placeholder { color: #a9b6cc !important; opacity: 1; }
-body.portada-3d #pagina_busqueda .btn-md, body.portada-3d #tipoBusqueda { box-shadow: 0 6px 16px rgba(0, 0, 0, .4); border-radius: 7px; }
+body.portada-3d #pagina_busqueda .btn-md, body.portada-3d #tipoBusqueda { box-shadow: 0 6px 16px rgba(0, 0, 0, .4); border-radius: 999px; }
 /* viñeta suave como en la maqueta */
 body.portada-3d .portada-escena:has(canvas)::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(90, 58, 20, .33) 100%); }
 
