@@ -62,3 +62,12 @@ test('con el servidor de desarrollo (public/hot) el CSS también se enlaza en el
         assert.ok(cabeza.includes(`'${css}'`) && cabeza.includes('resources/css/{$css}.css'), css);
     }
 });
+
+test('las fuentes se declaran en la vista con asset() (origen de la página), no en un CSS que Vite puede servir desde otro puerto', () => {
+    const cabeza = blade.slice(0, blade.indexOf('</head>'));
+    for (const f of ['fredoka-latin-wght-normal', 'nunito-latin-wght-normal']) {
+        assert.match(cabeza, new RegExp(`@font-face[^}]*asset\\('fonts/ev/${f}\\.woff2'\\)`), f);
+    }
+    const tokens = readFileSync(new URL('../../resources/css/explora-tokens.css', import.meta.url), 'utf8');
+    assert.ok(!tokens.includes('@font-face'), 'explora-tokens.css no debe declarar @font-face (en dev se serviría desde el puerto de Vite y daría 404)');
+});

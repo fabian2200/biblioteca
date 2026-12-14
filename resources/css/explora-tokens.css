@@ -1,18 +1,4 @@
-/* Tokens y fuentes del estilo Explora vivo, compartidos por la portada y el resto de la SPA (body.ev / body.ev-admin). */
-@font-face {
-    font-family: "Fredoka";
-    font-style: normal;
-    font-weight: 300 700;
-    font-display: swap;
-    src: url("/fonts/ev/fredoka-latin-wght-normal.woff2") format("woff2");
-}
-@font-face {
-    font-family: "Nunito";
-    font-style: normal;
-    font-weight: 200 1000;
-    font-display: swap;
-    src: url("/fonts/ev/nunito-latin-wght-normal.woff2") format("woff2");
-}
+/* Tokens del estilo Explora vivo (las fuentes se declaran en la vista, con asset(): ver vue.blade.php), compartidos por la portada y el resto de la SPA (body.ev / body.ev-admin). */
 
 :root {
     --ev-text: #14213D;

@@ -160,6 +160,11 @@
         }
     </style>
     {{-- Estilo Explora: el CSS y las fuentes van en el head para que la primera imagen ya salga con el estilo final (sin salto al arrancar el JS). --}}
+    {{-- Fuentes Explora: se declaran aquí (origen de la página) y no en el CSS, que con `npm run dev` se sirve desde el puerto de Vite y no encuentra /fonts. --}}
+    <style>
+        @font-face { font-family: "Fredoka"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("{{ asset('fonts/ev/fredoka-latin-wght-normal.woff2') }}") format("woff2"); }
+        @font-face { font-family: "Nunito"; font-style: normal; font-weight: 200 1000; font-display: swap; src: url("{{ asset('fonts/ev/nunito-latin-wght-normal.woff2') }}") format("woff2"); }
+    </style>
     <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ asset('fonts/ev/fredoka-latin-wght-normal.woff2') }}">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ asset('fonts/ev/nunito-latin-wght-normal.woff2') }}">
     {{-- Con `npm run dev` Vite inyecta el CSS desde JS y se vería un instante el estilo anterior: en desarrollo se enlazan además como hojas (en producción ya van en el manifiesto de app.js, sin duplicar). --}}
