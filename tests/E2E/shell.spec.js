@@ -90,3 +90,22 @@ test('sesión compartida: una sola petición a /sesion por carga de página (con
     await page.waitForLoadState('networkidle');
     expect(peticiones - antes).toBe(1);
 });
+
+test('diccionario sin sesión: el modal pide iniciar sesión, no ofrece el buscador y no lanza peticiones que den 401', async ({ page }) => {
+    const peticiones = [];
+    page.on('request', r => { if (/\/diccionario\/palabra/.test(r.url())) peticiones.push(r.url()); });
+    await page.goto('/');
+    await expect(page.locator('#speechToText')).toBeVisible({ timeout: 20000 });
+    await page.getByText('Accesos directos').first().click();
+    await page.getByRole('link', { name: 'Diccionario' }).click();
+    const modal = page.locator('#modal_diccionario');
+    await expect(modal).toBeVisible();
+    await expect(modal.getByText(/Inicia sesión para consultar el diccionario/)).toBeVisible();
+    await expect(modal.locator('#palabra_buscar')).toHaveCount(0);
+    // La función global tampoco rompe ni llama a la API si alguien la invoca sin buscador
+    expect(await page.evaluate(() => window.buscarPablabraDiccionario('casa').then(() => 'ok', e => 'error: ' + e.message))).toBe('ok');
+    expect(peticiones).toEqual([]);
+    await modal.getByRole('button', { name: 'Ingresar' }).click();
+    await expect(page.locator('#modalLoginForm')).toBeVisible();
+    await expect(modal).toBeHidden();
+});

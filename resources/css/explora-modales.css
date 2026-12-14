@@ -16,26 +16,26 @@
 
 /* Menú «Accesos directos»: elementos en píldora con Fredoka (portada y pantallas interiores) */
 body.portada .header-navbar ul.float-right .dropdown-menu .btn,
-body.ev .header-navbar ul.float-right .dropdown-menu .btn { border-radius: 999px; font-family: "Fredoka", system-ui, sans-serif; font-weight: 600; }
-body.portada .header-navbar ul.float-right .dropdown-menu, body.ev .header-navbar ul.float-right .dropdown-menu { border-radius: 24px; }
+body.ev .header-navbar ul.float-right .dropdown-menu .btn , body.ev-admin .header-navbar ul.float-right .dropdown-menu .btn { border-radius: 999px; font-family: "Fredoka", system-ui, sans-serif; font-weight: 600; }
+body.portada .header-navbar ul.float-right .dropdown-menu, body.ev .header-navbar ul.float-right .dropdown-menu , body.ev-admin .header-navbar ul.float-right .dropdown-menu { border-radius: 24px; }
 
 /* «Accesos directos»: mismo lenguaje que el selector de tipo (tarjeta blanca, filas compactas en píldora, resalte verde).
    Los colores de marca de cada acceso pasan al icono. */
 body.portada .header-navbar ul.float-right .dropdown-menu.dropdown-menu-right,
-body.ev .header-navbar ul.float-right .dropdown-menu.dropdown-menu-right { padding: 8px !important; width: auto !important; min-width: 240px; background: #fff; }
+body.ev .header-navbar ul.float-right .dropdown-menu.dropdown-menu-right , body.ev-admin .header-navbar ul.float-right .dropdown-menu.dropdown-menu-right { padding: 8px !important; width: auto !important; min-width: 240px; background: #fff; }
 body.portada .header-navbar ul.float-right .dropdown-menu a.btn,
-body.ev .header-navbar ul.float-right .dropdown-menu a.btn { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 44px; margin: 0 0 4px !important; padding: 0 16px !important;
+body.ev .header-navbar ul.float-right .dropdown-menu a.btn , body.ev-admin .header-navbar ul.float-right .dropdown-menu a.btn { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 44px; margin: 0 0 4px !important; padding: 0 16px !important;
     border: 0 !important; border-radius: 999px; background: transparent !important; color: var(--ev-text) !important; font: 600 15px/1 "Fredoka", system-ui, sans-serif; text-align: left; white-space: nowrap; box-shadow: none; }
 body.portada .header-navbar ul.float-right .dropdown-menu a.btn:last-child,
-body.ev .header-navbar ul.float-right .dropdown-menu a.btn:last-child { margin-bottom: 0 !important; }
+body.ev .header-navbar ul.float-right .dropdown-menu a.btn:last-child , body.ev-admin .header-navbar ul.float-right .dropdown-menu a.btn:last-child { margin-bottom: 0 !important; }
 body.portada .header-navbar ul.float-right .dropdown-menu a.btn i,
-body.ev .header-navbar ul.float-right .dropdown-menu a.btn i { width: 18px; text-align: center; font-size: .95em; color: #C94100; }
+body.ev .header-navbar ul.float-right .dropdown-menu a.btn i , body.ev-admin .header-navbar ul.float-right .dropdown-menu a.btn i { width: 18px; text-align: center; font-size: .95em; color: #C94100; }
 body.portada .header-navbar ul.float-right .dropdown-menu a.btn:nth-of-type(2) i,
-body.ev .header-navbar ul.float-right .dropdown-menu a.btn:nth-of-type(2) i { color: #8a6d00; }
+body.ev .header-navbar ul.float-right .dropdown-menu a.btn:nth-of-type(2) i , body.ev-admin .header-navbar ul.float-right .dropdown-menu a.btn:nth-of-type(2) i { color: #8a6d00; }
 body.portada .header-navbar ul.float-right .dropdown-menu a.btn:nth-of-type(3) i,
-body.ev .header-navbar ul.float-right .dropdown-menu a.btn:nth-of-type(3) i { color: var(--ev-primary); }
+body.ev .header-navbar ul.float-right .dropdown-menu a.btn:nth-of-type(3) i , body.ev-admin .header-navbar ul.float-right .dropdown-menu a.btn:nth-of-type(3) i { color: var(--ev-primary); }
 body.portada .header-navbar ul.float-right .dropdown-menu a.btn:hover, body.portada .header-navbar ul.float-right .dropdown-menu a.btn:focus-visible,
-body.ev .header-navbar ul.float-right .dropdown-menu a.btn:hover, body.ev .header-navbar ul.float-right .dropdown-menu a.btn:focus-visible { background: var(--ev-primary) !important; color: #fff !important; transform: none; }
+body.ev .header-navbar ul.float-right .dropdown-menu a.btn:hover, body.ev-admin .header-navbar ul.float-right .dropdown-menu a.btn:hover, body.ev .header-navbar ul.float-right .dropdown-menu a.btn:focus-visible , body.ev-admin .header-navbar ul.float-right .dropdown-menu a.btn:focus-visible { background: var(--ev-primary) !important; color: #fff !important; transform: none; }
 body.portada .header-navbar ul.float-right .dropdown-menu a.btn:hover i, body.portada .header-navbar ul.float-right .dropdown-menu a.btn:focus-visible i,
-body.ev .header-navbar ul.float-right .dropdown-menu a.btn:hover i, body.ev .header-navbar ul.float-right .dropdown-menu a.btn:focus-visible i { color: #fff; }
+body.ev .header-navbar ul.float-right .dropdown-menu a.btn:hover i, body.ev-admin .header-navbar ul.float-right .dropdown-menu a.btn:hover i, body.ev .header-navbar ul.float-right .dropdown-menu a.btn:focus-visible i , body.ev-admin .header-navbar ul.float-right .dropdown-menu a.btn:focus-visible i { color: #fff; }
 

@@ -32,6 +32,7 @@ function pintarSugerencias(sugerencias) {
 }
 
 export async function buscarPablabraDiccionario(texto) {
+    if (!por('palabra_buscar')) return; // sin sesión el modal no trae buscador (la API exige sesión)
     if (texto != null) por('palabra_buscar').value = texto;
     const buscada = texto == null ? por('palabra_buscar').value : texto;
 

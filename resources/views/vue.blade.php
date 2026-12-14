@@ -807,6 +807,12 @@
                         <span aria-hidden="true">×</span>
                     </button>
                 </div>
+                @if (!Session::has('logueado'))
+                <div class="modal-body" style="padding: 25px; text-align: center">
+                    <p style="font-size: 20px; color: #009199; font-weight: bold">Inicia sesión para consultar el diccionario.</p>
+                    <button type="button" class="btn btn-primary" onclick="$('#modal_diccionario').one('hidden.bs.modal', function () { $('#modalLoginForm').modal('show'); }).modal('hide');"><i class="fas fa-sign-in-alt"></i> Ingresar</button>
+                </div>
+                @else
                 <div class="modal-body" style="padding: 25px">
                     <h3 style="font-size: 20px; color: #009199; font-weight: bold">Escribe una palabra en la caja de
                         texto para encontrar su definición.</h3>
@@ -835,6 +841,7 @@
                     </div>
                     @endif
                 </div>
+                @endif
             </div>
         </div>
     </div>
