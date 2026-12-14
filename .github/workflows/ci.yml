@@ -75,5 +75,4 @@ jobs:
       - run: php artisan key:generate
       - run: npm ci
       - run: npm run build
-      - run: php artisan e2e:sembrar --base=ped_biblioteca_dev   # crea las 3 cuentas de tests/E2E/cuentas.js
-      - run: npx playwright test                                 # usa Chrome de ubuntu-latest (E2E_CANAL=chrome por defecto)
+      - run: npx playwright test                                 # crea y siembra la base efímera ped_e2e_dev (global-setup) y usa Chrome de ubuntu-latest

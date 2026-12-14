@@ -62,12 +62,13 @@ php artisan test          # PHPUnit contra ped_biblioteca_test
 npm run test:js           # pruebas unitarias del cliente (DOMPurify, con jsdom)
 composer lint              # Pint (estilo) sobre app, tests, routes y scripts; `composer lint:fix` corrige
 composer analyse           # PHPStan/Larastan nivel 6 sobre app/ (deuda conocida en phpstan-baseline.neon)
-npm run build && npm run e2e   # Playwright contra ped_biblioteca_dev (ver abajo)
+npm run build && npm run e2e   # Playwright contra la base efímera ped_e2e_dev (ver abajo)
 ```
 
-**E2E (Playwright):** necesitan Google Chrome instalado, `npm run build` hecho y las tres cuentas de `ped_biblioteca_dev`
-(`tests/E2E/cuentas.js`). `playwright.config.js` levanta `php -S` con `tests/E2E/servidor.php`, que **fuerza la base
-`ped_biblioteca_dev`**; nunca apuntes las pruebas a la base real. Inician sesión una vez y guardan las cookies en
+**E2E (Playwright):** necesitan Google Chrome instalado y `npm run build` hecho. `global-setup.js` crea la base efímera `ped_e2e_dev`
+(`e2e:limpiar`, `e2e:sembrar` con las tres cuentas de `tests/E2E/cuentas.js` y `mongo:indices`) y `global-teardown.js` la borra
+al terminar, así que el proyecto tiene **una sola base permanente** (`ped_biblioteca`). `playwright.config.js` levanta `php -S`
+con `tests/E2E/servidor.php`, que **fuerza `ped_e2e_dev`**; nunca apuntes las pruebas a la base real. Inician sesión una vez y guardan las cookies en
 `tests/E2E/.sesiones/` (ignorado) por el límite de 5 logins por minuto.
 
 Las pruebas **nunca** tocan la base real: `phpunit.xml` fuerza `MONGO_DATABASE=ped_biblioteca_test` y el arnés
@@ -204,7 +205,7 @@ publicaciones) se sanean en el servidor con `App\Support\HtmlSeguro`.
 
 - **Cola propia sobre MongoDB** (colección `tareas`): la app no tiene base SQL, así que no usa la cola de Laravel. Con `TAREAS_SEGUNDO_PLANO=false` (por defecto) cada tarea se ejecuta en línea, igual que antes. Con `true`, `POST /api/v1/apuntes/pdf` responde `202` con `{id, estado}` y la tarea se consulta en `GET /api/v1/tareas/{id}`; cada contenido nuevo deja pendiente (una sola vez) la vectorización si hay `IA_MODELO_EMBEDDINGS`.
 - **Estado:** `php artisan tareas:estado` muestra pendientes/en proceso/fallidas y sale con código 1 si la cola está atascada (pendiente de más de 5 min) o hay fallidas: úsalo en el monitoreo. `tareas:procesar` también deja un `Log::warning('Cola atascada…')`.
-- **E2E:** `E2E_BASE=ped_ci_dev` (cualquier `ped_*_dev`) corre Playwright contra otra base, p. ej. una vacía sembrada con `php artisan e2e:sembrar --base=ped_ci_dev` (igual que el CI). `LOGIN_POR_MINUTO` (por defecto 5) solo se sube en los servidores E2E.
+- **E2E:** `E2E_BASE=ped_xxx_dev` (cualquier `ped_*_dev` salvo `ped_biblioteca_dev`) corre Playwright contra otra base propia, que no se limpia ni se borra al terminar. `LOGIN_POR_MINUTO` (por defecto 5) solo se sube en los servidores E2E.
 - **Procesador:** `php artisan tareas:procesar` (bucle de ~55 s) o, programado, `* * * * * php artisan schedule:run` (o `php artisan schedule:work` en desarrollo): el Scheduler lo lanza cada minuto cuando la bandera está encendida. Reintenta hasta `TAREAS_INTENTOS`, recupera tareas abandonadas tras `TAREAS_CADUCIDAD` s y purga las completadas a los `TAREAS_RETENCION_DIAS` días.
 - **PDF de apuntes privado:** ahora se guarda en `storage/app/apuntes-pdf` con nombre único y se descarga en `GET /api/v1/apuntes/pdf/{archivo}` solo el dueño (otro caso: 404). Antes iba a `public/pdfgenerados/apunte_usuario<id>.pdf`, legible por cualquiera que adivinara el id: **conviene vaciar `public/pdfgenerados`** de los PDF viejos (ya no se usan; la carpeta sigue ignorada por Git).
-- **E2E en el CI:** `php artisan e2e:sembrar --base=ped_biblioteca_dev` crea las 3 cuentas de `tests/E2E/cuentas.js` (se niega si la base no termina en `_dev` o `_test`). El job `e2e` de `.github/workflows/ci.yml` no se pudo ejecutar en GitHub desde aquí, por eso es `continue-on-error` hasta que pase una vez.
+- **E2E en el CI:** `global-setup.js` crea la base efímera `ped_e2e_dev` y `e2e:sembrar` crea las 3 cuentas de `tests/E2E/cuentas.js` (se niega si la base no termina en `_dev` o `_test`). El job `e2e` de `.github/workflows/ci.yml` no se pudo ejecutar en GitHub desde aquí, por eso es `continue-on-error` hasta que pase una vez.

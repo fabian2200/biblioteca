@@ -1,14 +1,14 @@
 <?php
 
 /**
- * Router de `php -S` para las pruebas E2E: fuerza la base de DESARROLLO antes de arrancar Laravel
- * (`artisan serve` y `php -S` no heredan MONGO_DATABASE). Nunca debe apuntar a la base real.
+ * Router de `php -S` para las pruebas E2E: fuerza la base EFÍMERA de los E2E antes de arrancar Laravel
+ * (`artisan serve` y `php -S` no heredan MONGO_DATABASE). global-setup.js la crea y siembra; global-teardown.js la borra.
+ * Nunca debe apuntar a la base real.
  */
-$base = 'ped_biblioteca_dev';
-// Para revisar a mano con una copia o reproducir el CI con una base vacía (nunca la real): E2E_BASE=ped_biblioteca_copia_test o ped_ci_dev.
-// Solo se aceptan nombres ped_*_dev o ped_*_copia_test; cualquier otro se ignora.
+$base = 'ped_e2e_dev';
+// Para otra base propia (nunca la real): E2E_BASE=ped_xxx_dev. Solo se aceptan nombres ped_*_dev distintos de ped_biblioteca_dev.
 $pedida = getenv('E2E_BASE') ?: '';
-if ($pedida !== '' && preg_match('/^ped_[a-z0-9_]*(_dev|_copia_test)$/', $pedida)) {
+if ($pedida !== '' && $pedida !== 'ped_biblioteca_dev' && preg_match('/^ped_[a-z0-9_]*_dev$/', $pedida)) {
     $base = $pedida;
 }
 putenv('E2E_SIN_VITE_HOT=1');

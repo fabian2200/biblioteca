@@ -1,6 +1,6 @@
-// E2E de la SPA. Levanta `php -S` sobre la base ped_biblioteca_dev (ver tests/E2E/servidor.php).
+// E2E de la SPA. Levanta `php -S` sobre la base efímera ped_e2e_dev (ver tests/E2E/servidor.php): se crea y siembra al empezar y se borra al terminar.
 // Un segundo servidor con PWA=true (puerto +1) solo lo usa pwa.spec.js: el service worker no debe interferir con el resto de pruebas.
-// E2E_BASE=ped_xxx_dev elige otra base (ver servidor.php).
+// E2E_BASE=ped_xxx_dev elige otra base propia (no se borra al terminar; ver servidor.php).
 const { defineConfig } = require('@playwright/test');
 
 const PUERTO = process.env.E2E_PUERTO || '8020';
@@ -27,5 +27,6 @@ module.exports = defineConfig({
         { name: 'pwa', testMatch: /pwa\.spec\.js/, use: { baseURL: `http://127.0.0.1:${PUERTO_PWA}` } },
     ],
     globalSetup: './tests/E2E/global-setup.js',
+    globalTeardown: './tests/E2E/global-teardown.js',
     webServer: [servidor(PUERTO), servidor(PUERTO_PWA, { PWA: 'true' })],
 });

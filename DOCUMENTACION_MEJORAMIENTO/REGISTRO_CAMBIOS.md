@@ -372,3 +372,13 @@ Plan: `docs/superpowers/plans/2026-12-07-fase-9c1-estadisticas-estado-e-i18n.md`
 Cerrados: texto de más de 100 caracteres (recorte en la lectura de la URL y `maxlength` en el campo, ya no da 422); URL no canónica (`?tipo=foo`, `p` inválido, parámetros de más) se reemplaza por la canónica; fallo de «Mostrar más» ahora muestra un aviso (`errorMas`) sin perder la lista; Esc durante la espera cancela; el logo en la esquina responde a Espacio; el visor de imagen devuelve el foco, atrapa el Tab y la descarga valida el esquema (`urlSegura`); videos navegan con `router-link` (sin recarga); pestaña Imágenes vacía muestra el aviso de «sin resultados»; consultas idénticas en vuelo se comparten (precarga + clic); el tiempo mostrado desde la caché es 0; el resaltado ya no interpreta `$` del texto; los temporizadores se cancelan al desmontar y el resize va con `requestAnimationFrame`; claves de la hoja añadidas a `en.json`.
 Pruebas: JS 85, E2E 81/81 (7 casos nuevos en `portada-busqueda.spec.js`), PHPUnit 457, Pint y PHPStan limpios. Las pruebas E2E de esta tanda se escribieron después del cambio en los componentes (la lógica pura sí tuvo RED previo).
 Sigue abierto: el comodín del router frente a rutas con `/ ? #` del historial.
+
+## Una sola base permanente (14 dic 2026)
+
+| Aspecto | Cambio |
+|---|---|
+| Bases | Se borraron `ped_biblioteca_copia_test`, `ped_ci_dev` y `ped_biblioteca_dev`. Queda `ped_biblioteca` (con respaldo `ped_biblioteca-20261214-142641` hecho antes). |
+| Base real | `mongo:indices` creó los 16 índices que faltaban y `busqueda:reconstruir` generó `busqueda_texto` (2.657 documentos). No se modificaron datos. |
+| E2E | Usan la base efímera `ped_e2e_dev`: `global-setup.js` la limpia (`e2e:limpiar`), la siembra y la indexa; `global-teardown.js` la borra. Las cuentas de prueba ya no viven en ninguna base permanente. |
+| Comando nuevo | `e2e:limpiar`: solo borra `ped_e2e…_dev`; se niega con cualquier otro nombre (probado). |
+| Pendiente | `busqueda_vectores` sigue vacía: `busqueda:vectorizar` necesita `IA_MODELO_EMBEDDINGS` y Ollama. Los informes 9B1/9B2 citan `ped_biblioteca_copia_test`, que se recrea restaurando un respaldo. |
