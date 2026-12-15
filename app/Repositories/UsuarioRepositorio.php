@@ -3,20 +3,46 @@
 namespace App\Repositories;
 
 use MongoDB\BSON\ObjectId;
+use MongoDB\BSON\Regex;
 
 class UsuarioRepositorio extends Repositorio
 {
     protected string $coleccion = 'usuarios';
 
+    /**
+     * Usuario por su identificador. El campo sigue llamándose `correo`, pero guarda el nombre de usuario
+     * o, en cuentas antiguas, el correo. La búsqueda no distingue mayúsculas y es del valor completo.
+     */
     public function porCorreo(string $correo): ?object
     {
-        return $this->col()->findOne(['correo' => $correo]);
+        $filtro = $this->filtroIdentificador($correo);
+
+        return $filtro === null ? null : $this->col()->findOne($filtro);
     }
 
-    /** ¿Hay otro usuario (distinto de $idPropio) con ese correo? */
+    /** ¿Hay otro usuario (distinto de $idPropio) con ese identificador (sin distinguir mayúsculas)? */
     public function correoEnUso(string $correo, string $idPropio): bool
     {
-        return $this->col()->findOne(['correo' => $correo, '_id' => ['$ne' => new ObjectId($idPropio)]]) !== null;
+        $filtro = $this->filtroIdentificador($correo);
+        if ($filtro === null) {
+            return false;
+        }
+
+        return $this->col()->findOne($filtro + ['_id' => ['$ne' => new ObjectId($idPropio)]]) !== null;
+    }
+
+    /**
+     * Filtro `correo` anclado (^...$) e insensible a mayúsculas. El texto se escapa con preg_quote
+     * para que ni «.» ni otros símbolos actúen como expresión regular; `ana` no coincide con `ana.2` ni `xana`.
+     */
+    private function filtroIdentificador(string $correo): ?array
+    {
+        $correo = trim($correo);
+        if ($correo === '') {
+            return null;
+        }
+
+        return ['correo' => new Regex('^'.preg_quote($correo, '/').'$', 'i')];
     }
 
     /** Ficha del usuario sin la contraseña. */

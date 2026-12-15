@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\ErrorDeNegocio;
 use App\Repositories\UsuarioRepositorio;
 use App\Support\Contrasena;
+use App\Support\NombreUsuario;
 use App\Support\HtmlSeguro;
 use MongoDB\BSON\ObjectId;
 
@@ -37,8 +38,9 @@ class SesionService
     /** Registro público: siempre crea un estudiante. Devuelve el usuario creado. */
     public function registrar(array $datos): object
     {
-        if ($this->usuarios->porCorreo((string) $datos['correo'])) {
-            throw new ErrorDeNegocio(409, 'Ya hay un usuario registrado con ese nombre de correo.', ['campo' => 'correo']);
+        $correo = trim((string) $datos['correo']);
+        if ($this->usuarios->porCorreo($correo)) {
+            throw new ErrorDeNegocio(409, NombreUsuario::MENSAJE_DUPLICADO, ['campo' => 'correo']);
         }
 
         $documento = [
@@ -49,7 +51,7 @@ class SesionService
             'jornada' => $datos['jornada'] ?? null,
             'tipo_registro' => 'estudiante',
             'imagen' => $datos['imagen'] ?? null,
-            'correo' => $datos['correo'],
+            'correo' => $correo,
             'password' => Contrasena::hacer((string) $datos['password']),
         ];
         $documento['_id'] = new ObjectId($this->usuarios->insertar($documento));

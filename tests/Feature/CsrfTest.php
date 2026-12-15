@@ -72,7 +72,7 @@ class CsrfTest extends TestCase
     {
         $this->withSession(['_token' => 't'])->postJson('/api/v1/registro', [
             'nombre' => 'Ana', 'sexo' => 'F', 'grado' => '6', 'grupo' => 'A', 'jornada' => 'x',
-            'correo' => 'ana@prueba.test', 'password' => 'Clave-Ana-1', 'imagen' => '',
+            'correo' => 'ana', 'password' => 'Clave-Ana-1', 'imagen' => '',
         ], ['X-CSRF-TOKEN' => 't'])->assertCreated();
     }
 }

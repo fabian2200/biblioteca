@@ -136,7 +136,7 @@ class SesionPerfilTest extends TestCase
 
     private function datosRegistro(array $extra = []): array
     {
-        return $extra + ['nombre' => 'Ana', 'sexo' => 'F', 'grado' => '6', 'grupo' => 'A', 'jornada' => 'x', 'correo' => 'ana@prueba.test', 'password' => 'Clave-Ana-1', 'imagen' => ''];
+        return $extra + ['nombre' => 'Ana', 'sexo' => 'F', 'grado' => '6', 'grupo' => 'A', 'jornada' => 'x', 'correo' => 'ana', 'password' => 'Clave-Ana-1', 'imagen' => ''];
     }
 
     public function test_registro_crea_siempre_un_estudiante_con_hash_y_abre_sesion(): void
@@ -144,7 +144,7 @@ class SesionPerfilTest extends TestCase
         $this->postJson('/api/v1/registro', $this->datosRegistro(['tipo_registro' => 'administrador']))
             ->assertCreated()->assertExactJson(['Usuario registrado correctamente.', 1, 'estudiante']);
 
-        $u = $this->usuario('ana@prueba.test');
+        $u = $this->usuario('ana');
         $this->assertSame('estudiante', $u->tipo_registro);
         $this->assertTrue(Contrasena::esHash($u->password));
         $this->assertSame('estudiante', session('tipo_registro'));
@@ -154,14 +154,26 @@ class SesionPerfilTest extends TestCase
     {
         $this->postJson('/api/v1/registro', $this->datosRegistro(['nombre' => '<img src=x onerror=alert(1)>Ana']))->assertCreated();
 
-        $this->assertSame('Ana', $this->usuario('ana@prueba.test')->nombre);
+        $this->assertSame('Ana', $this->usuario('ana')->nombre);
     }
 
-    public function test_registro_con_correo_repetido_da_409(): void
+    public function test_registro_con_usuario_repetido_da_409(): void
     {
         MongoPrueba::sembrarUsuarios();
 
-        $this->assertProblema($this->postJson('/api/v1/registro', $this->datosRegistro(['correo' => 'docente@prueba.test'])), 409)->assertJson(['campo' => 'correo']);
+        $this->postJson('/api/v1/registro', $this->datosRegistro())->assertCreated();
+        $this->assertProblema($this->postJson('/api/v1/registro', $this->datosRegistro()), 409)->assertJson(['campo' => 'correo']);
+        // Sin distinguir mayúsculas: `Ana` es el mismo usuario que `ana`.
+        $this->assertProblema($this->postJson('/api/v1/registro', $this->datosRegistro(['correo' => 'Ana'])), 409)->assertJson(['campo' => 'correo']);
+    }
+
+    public function test_registro_publico_rechaza_un_correo_y_otro_caso_del_mismo_usuario_da_409(): void
+    {
+        MongoPrueba::sembrarUsuarios();
+
+        $this->assertProblema($this->postJson('/api/v1/registro', $this->datosRegistro(['correo' => 'docente@prueba.test'])), 422)->assertJson(['campo' => 'correo']);
+        $this->postJson('/api/v1/registro', $this->datosRegistro(['correo' => 'ana']))->assertCreated();
+        $this->assertProblema($this->postJson('/api/v1/registro', $this->datosRegistro(['correo' => 'ANA'])), 409);
     }
 
     public function test_registro_invalido_da_422(): void
@@ -284,7 +296,7 @@ class SesionPerfilTest extends TestCase
 
         $this->assert422('POST', '/api/v1/registro', null, $r(['nombre' => ['x']]), 'nombre', 'nombre arreglo');
         $this->assert422('POST', '/api/v1/registro', null, $r(['correo' => ['$gt' => '']]), 'correo', 'correo operador');
-        $this->assert422('POST', '/api/v1/registro', null, $r(['correo' => 'no-es-correo']), 'correo', 'correo mal formado');
+        $this->assert422('POST', '/api/v1/registro', null, $r(['correo' => 'ana@prueba.test']), 'correo', 'correo en vez de usuario');
         $this->assert422('POST', '/api/v1/registro', null, $r(['password' => str_repeat('a', 300)]), 'password', 'password larga');
         $this->assert422('POST', '/api/v1/registro', null, ['correo' => 'ana@prueba.test', 'password' => 'x'], 'nombre', 'sin nombre');
     }
@@ -296,7 +308,7 @@ class SesionPerfilTest extends TestCase
         $this->assert422('PUT', '/api/v1/perfil/password', 'estudiante', ['password_old' => 'Clave-Estudiante-1'], 'password_new', 'sin new');
 
         $this->assert422('PUT', '/api/v1/perfil', 'estudiante', $this->datosRegistro(['nombre' => ['x']]), 'nombre', 'perfil nombre arreglo');
-        $this->assert422('PUT', '/api/v1/perfil', 'estudiante', $this->datosRegistro(['correo' => 'mal']), 'correo', 'perfil correo');
+        $this->assert422('PUT', '/api/v1/perfil', 'estudiante', $this->datosRegistro(['correo' => 'tiene espacio']), 'correo', 'perfil correo');
         $this->assert422('PUT', '/api/v1/perfil', 'estudiante', $this->datosRegistro(['password' => ['a']]), 'password', 'perfil password arreglo');
     }
 

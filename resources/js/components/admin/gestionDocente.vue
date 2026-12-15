@@ -42,7 +42,7 @@
                                             <th>Nombre</th>
                                             <th>Sexo</th>
                                             <th>Teléfono</th>
-                                            <th>Email</th>
+                                            <th>Usuario</th>
                                             <th>Direccion</th>
                                             <th>Estado</th>
                                             <th>Editar</th>
@@ -236,7 +236,7 @@
                                                     <div class="row">
                                                         <div class="col-6">
                                                             <fieldset class="form-group position-relative has-icon-left">
-                                                                <input v-model="datosEditar.correo" type="text" class="form-control" name="correo" placeholder="Ingrese un email" required>
+                                                                <input v-model="datosEditar.correo" type="text" class="form-control" name="correo" placeholder="Ingrese un usuario" required>
                                                                 <div class="form-control-position">
                                                                     <i class="feather icon-mail"></i>
                                                                 </div>

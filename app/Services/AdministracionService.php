@@ -6,6 +6,7 @@ use App\Exceptions\ErrorDeNegocio;
 use App\Repositories\ColegioRepositorio;
 use App\Repositories\UsuarioRepositorio;
 use App\Support\Contrasena;
+use App\Support\NombreUsuario;
 use App\Support\HtmlSeguro;
 use App\Support\Propiedad;
 use App\Support\SubidaSegura;
@@ -29,9 +30,9 @@ class AdministracionService
 
     public function crear(string $perfil, array $datos): void
     {
-        $correo = (string) $datos['correo'];
+        $correo = trim((string) $datos['correo']);
         if ($this->usuarios->porCorreo($correo) !== null) {
-            throw new ErrorDeNegocio(409, 'Ya hay un usuario registrado con ese nombre de correo.', ['campo' => 'correo']);
+            throw new ErrorDeNegocio(409, NombreUsuario::MENSAJE_DUPLICADO, ['campo' => 'correo']);
         }
 
         $base = [
@@ -66,16 +67,17 @@ class AdministracionService
     public function editar(string $perfil, string $id, array $datos): void
     {
         $oid = Propiedad::oid($id, 'id')->__toString();
+        $correo = trim((string) $datos['correo']);
         if ($this->usuarios->dePerfilPorId($perfil, $oid) === null) {
             throw new ErrorDeNegocio(404, 'Usuario no encontrado.');
         }
-        if ($this->usuarios->correoEnUso((string) $datos['correo'], $oid)) {
-            throw new ErrorDeNegocio(409, 'Ya hay un usuario registrado con ese nombre de correo.', ['campo' => 'correo']);
+        if ($this->usuarios->correoEnUso($correo, $oid)) {
+            throw new ErrorDeNegocio(409, NombreUsuario::MENSAJE_DUPLICADO, ['campo' => 'correo']);
         }
 
         $set = [
             'nombre' => HtmlSeguro::texto($datos['nombre']),
-            'correo' => (string) $datos['correo'],
+            'correo' => $correo,
             'sexo' => $datos['sexo'] ?? null,
             'imagen' => $datos['imagen'] ?? null,
             'estado' => $datos['estado'] ?? 'Activo',

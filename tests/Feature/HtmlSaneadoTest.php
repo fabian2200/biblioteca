@@ -17,10 +17,10 @@ class HtmlSaneadoTest extends TestCase
         $u = MongoPrueba::sembrarUsuarios();
 
         $this->withSession(MongoPrueba::sesion($u['administrador'], 'administrador'))->postJson('/api/v1/docentes', [
-            'nombre' => '<script>alert(1)</script>Luis', 'correo' => 'luis@prueba.test', 'password' => 'Clave-Luis-1', 'sexo' => 'Masculino',
+            'nombre' => '<script>alert(1)</script>Luis', 'correo' => 'luis', 'password' => 'Clave-Luis-1', 'sexo' => 'Masculino',
             'direccion' => 'x', 'identificacion' => '1', 'telefono' => '1',
         ])->assertCreated();
 
-        $this->assertSame('Luis', MongoPrueba::base()->selectCollection('usuarios')->findOne(['correo' => 'luis@prueba.test'])->nombre);
+        $this->assertSame('Luis', MongoPrueba::base()->selectCollection('usuarios')->findOne(['correo' => 'luis'])->nombre);
     }
 }

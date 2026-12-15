@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Support\NombreUsuario;
+
 /** Alta (POST) y edición (PUT) de docentes y estudiantes (solo administrador). */
 class UsuarioAdminRequest extends SolicitudApi
 {
@@ -11,7 +13,7 @@ class UsuarioAdminRequest extends SolicitudApi
 
         $reglas = [
             'nombre' => ['required', ...$this->escalar()],
-            'correo' => ['required', 'email', ...$this->escalar()],
+            'correo' => ['required', ...$this->escalar(), $edicion ? NombreUsuario::reglaEdicion() : NombreUsuario::regla()],
             // Al editar, la contraseña vacía significa «conservar la actual».
             'password' => [$edicion ? 'nullable' : 'required', ...$this->escalar()],
         ];

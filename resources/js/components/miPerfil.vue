@@ -119,7 +119,7 @@
                                                     <div class="row">
                                                         <div class="col-6">
                                                             <fieldset class="form-group position-relative has-icon-left">
-                                                                <input v-model="datos.correo" type="text" class="form-control" name="correo" placeholder="Ingrese un email" required>
+                                                                <input v-model="datos.correo" type="text" class="form-control" name="correo" placeholder="Ingrese un usuario" required>
                                                                 <div class="form-control-position">
                                                                     <i class="feather icon-mail"></i>
                                                                 </div>
@@ -238,7 +238,7 @@
                                                     <div class="row">
                                                         <div class="col-6">
                                                             <fieldset class="form-group position-relative has-icon-left">
-                                                                <input v-model="datos.correo" type="text" class="form-control" name="correo" placeholder="Ingrese un email" required>
+                                                                <input v-model="datos.correo" type="text" class="form-control" name="correo" placeholder="Ingrese un usuario" required>
                                                                 <div class="form-control-position">
                                                                     <i class="feather icon-mail"></i>
                                                                 </div>

@@ -61,13 +61,13 @@ class AdministracionTest extends TestCase
 
     private function docente(array $extra = []): array
     {
-        return $extra + ['nombre' => 'Doc Nuevo', 'correo' => 'docnuevo@prueba.test', 'password' => 'Clave-Doc-9', 'sexo' => 'Masculino',
+        return $extra + ['nombre' => 'Doc Nuevo', 'correo' => 'docnuevo', 'password' => 'Clave-Doc-9', 'sexo' => 'Masculino',
             'direccion' => 'x', 'identificacion' => '1', 'telefono' => '1'];
     }
 
     private function estudiante(array $extra = []): array
     {
-        return $extra + ['nombre' => 'Est Nuevo', 'correo' => 'estnuevo@prueba.test', 'password' => 'Clave-Est-9', 'sexo' => 'F',
+        return $extra + ['nombre' => 'Est Nuevo', 'correo' => 'estnuevo', 'password' => 'Clave-Est-9', 'sexo' => 'F',
             'grado' => '6', 'grupo' => 'A', 'jornada' => 'Mañana', 'imagen' => 'avatars/a.png'];
     }
 
@@ -103,26 +103,30 @@ class AdministracionTest extends TestCase
         $this->como('administrador')->postJson('/api/v1/estudiantes', $this->estudiante(['tipo_registro' => 'administrador']))
             ->assertCreated()->assertExactJson(['Estudiante registrado correctamente.', 1, 'estudiante']);
 
-        $d = $this->usuario('docnuevo@prueba.test');
+        $d = $this->usuario('docnuevo');
         $this->assertSame('Luis', $d->nombre);
         $this->assertSame('docente', $d->tipo_registro);
         $this->assertSame('avatars/profesor.png', $d->imagen);
         $this->assertTrue(Contrasena::esHash($d->password));
 
-        $e = $this->usuario('estnuevo@prueba.test');
+        $e = $this->usuario('estnuevo');
         $this->assertSame('estudiante', $e->tipo_registro, 'el perfil lo fija el servidor');
         $this->assertTrue(Contrasena::verificar('Clave-Est-9', $e->password));
     }
 
     public function test_correo_repetido_da_409(): void
     {
-        $this->assertProblema($this->como('administrador')->postJson('/api/v1/docentes', $this->docente(['correo' => 'docente@prueba.test'])), 409);
+        // Un correo ya no es un identificador válido para altas.
+        $this->assertProblema($this->como('administrador')->postJson('/api/v1/docentes', $this->docente(['correo' => 'docente@prueba.test'])), 422);
+        $this->como('administrador')->postJson('/api/v1/docentes', $this->docente())->assertCreated();
+        $this->assertProblema($this->como('administrador')->postJson('/api/v1/docentes', $this->docente()), 409);
+        $this->assertProblema($this->como('administrador')->postJson('/api/v1/docentes', $this->docente(['correo' => 'DocNuevo'])), 409);
         $this->assertProblema($this->como('administrador')->putJson('/api/v1/estudiantes/'.$this->u['estudiante']['_id'], $this->estudiante(['correo' => 'docente@prueba.test', 'password' => ''])), 409);
     }
 
     public function test_validacion_de_formularios(): void
     {
-        foreach ([['nombre' => ['x']], ['correo' => 'mal'], ['password' => null], ['nombre' => str_repeat('a', 300)], ['sexo' => ['$ne' => '']]] as $cambio) {
+        foreach ([['nombre' => ['x']], ['correo' => 'a'], ['correo' => 'x@prueba.test'], ['password' => null], ['nombre' => str_repeat('a', 300)], ['sexo' => ['$ne' => '']]] as $cambio) {
             $this->assertProblema($this->como('administrador')->postJson('/api/v1/docentes', $cambio + $this->docente()), 422);
         }
         $this->assertProblema($this->como('administrador')->putJson('/api/v1/docentes/zzz', $this->docente()), 422);

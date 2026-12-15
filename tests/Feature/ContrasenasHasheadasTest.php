@@ -42,10 +42,10 @@ class ContrasenasHasheadasTest extends TestCase
     {
         $this->postJson('/api/v1/registro', [
             'nombre' => 'Nueva', 'sexo' => 'F', 'grado' => '6', 'grupo' => 'A', 'jornada' => 'x',
-            'correo' => 'nueva@prueba.test', 'password' => 'Clave-Nueva-1', 'imagen' => '',
+            'correo' => 'nueva', 'password' => 'Clave-Nueva-1', 'imagen' => '',
         ])->assertCreated();
 
-        $this->assertHash('nueva@prueba.test', 'Clave-Nueva-1');
+        $this->assertHash('nueva', 'Clave-Nueva-1');
     }
 
     public function test_el_administrador_registra_docente_y_estudiante_con_hash(): void
@@ -53,16 +53,16 @@ class ContrasenasHasheadasTest extends TestCase
         $s = $this->admin();
 
         $this->withSession($s)->postJson('/api/v1/docentes', [
-            'nombre' => 'Doc Nuevo', 'correo' => 'docnuevo@prueba.test', 'password' => 'Clave-Doc-9', 'sexo' => 'Masculino',
+            'nombre' => 'Doc Nuevo', 'correo' => 'docnuevo', 'password' => 'Clave-Doc-9', 'sexo' => 'Masculino',
             'direccion' => 'x', 'identificacion' => '1', 'telefono' => '1',
         ])->assertCreated();
         $this->withSession($s)->postJson('/api/v1/estudiantes', [
-            'nombre' => 'Est Nuevo', 'correo' => 'estnuevo@prueba.test', 'password' => 'Clave-Est-9', 'sexo' => 'F',
+            'nombre' => 'Est Nuevo', 'correo' => 'estnuevo', 'password' => 'Clave-Est-9', 'sexo' => 'F',
             'grado' => '6', 'grupo' => 'A', 'jornada' => 'x', 'imagen' => '', 'tipo_registro' => 'estudiante',
         ])->assertCreated();
 
-        $this->assertHash('docnuevo@prueba.test', 'Clave-Doc-9');
-        $this->assertHash('estnuevo@prueba.test', 'Clave-Est-9');
+        $this->assertHash('docnuevo', 'Clave-Doc-9');
+        $this->assertHash('estnuevo', 'Clave-Est-9');
     }
 
     public function test_edicion_con_clave_nueva_guarda_hash_y_sin_clave_conserva(): void
