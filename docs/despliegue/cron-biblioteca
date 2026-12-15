@@ -1,0 +1,3 @@
+# /etc/cron.d/biblioteca  (permisos 644, propietario root)
+# Scheduler de Laravel: respaldos semanales, procesador de tareas y purga de PDF.
+* * * * * www-data cd /var/www/biblioteca && /usr/bin/php8.2 artisan schedule:run >> /dev/null 2>&1

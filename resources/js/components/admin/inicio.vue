@@ -186,6 +186,7 @@
 <script>
 import * as adminService from "../../services/admin";
 
+import { markRaw } from "vue";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
 
@@ -223,7 +224,7 @@ export default {
             serie.strokeWidth = 2;
             chart.legend = new am4charts.Legend();
             chart.cursor = new am4charts.XYCursor();
-            this.chart = chart;
+            this.chart = markRaw(chart);
         },
         async obtenerdatos(){
             this.loading = true;

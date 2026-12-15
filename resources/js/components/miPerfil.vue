@@ -142,7 +142,7 @@
                                                     <hr>
                                                     <div class="col-12 d-flex flex-sm-row flex-column justify-content-end" style="padding: 0">
                                                         <button @click="editarUsuarioEstudiante" type="button" class="btn btn-primary mr-sm-1 mb-1 mb-sm-0"><i class="fas fa-save"></i> {{ $t('perfil.guardarCambios') }}</button>
-                                                        <button type="reset" class="btn btn-light"><i class="fas fa-times"></i> {{ $t('comun.cancelar') }}</button>
+                                                        <button type="button" @click="misDatos" class="btn btn-light"><i class="fas fa-times"></i> {{ $t('comun.cancelar') }}</button>
                                                     </div>
                                                 </div>
                                                 <div class="tab-pane fade " id="account-vertical-password" role="tabpanel" aria-labelledby="account-pill-password" aria-expanded="false">
@@ -174,7 +174,7 @@
                                                             </div>
                                                             <div class="col-12 d-flex flex-sm-row flex-column justify-content-end">
                                                                 <button @click="cambiarPassword" type="button" class="btn btn-primary mr-sm-1 mb-1 mb-sm-0"><i class="fas fa-save"></i> {{ $t('perfil.guardarCambios') }}</button>
-                                                                <button type="reset" class="btn btn-light"><i class="fas fa-times"></i> {{ $t('comun.cancelar') }}</button>
+                                                                <button type="button" @click="limpiarPassword" class="btn btn-light"><i class="fas fa-times"></i> {{ $t('comun.cancelar') }}</button>
                                                             </div>
                                                         </div>
                                                     </form>
@@ -184,7 +184,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="card" v-if="datos.tipo_registro == 'docente'">
+                                <div class="card" v-if="datos.tipo_registro != 'estudiante'">
                                     <div class="card-content">
                                         <div class="card-body">
                                             <div class="tab-content">
@@ -256,7 +256,7 @@
                                                     <hr>
                                                     <div class="col-12 d-flex flex-sm-row flex-column justify-content-end" style="padding: 0">
                                                         <button @click="editarUsuarioEstudiante" type="button" class="btn btn-primary mr-sm-1 mb-1 mb-sm-0"><i class="fas fa-save"></i> {{ $t('perfil.guardarCambios') }}</button>
-                                                        <button type="reset" class="btn btn-light"><i class="fas fa-times"></i> {{ $t('comun.cancelar') }}</button>
+                                                        <button type="button" @click="misDatos" class="btn btn-light"><i class="fas fa-times"></i> {{ $t('comun.cancelar') }}</button>
                                                     </div>
                                                 </div>
                                                 <div class="tab-pane fade " id="account-vertical-password" role="tabpanel" aria-labelledby="account-pill-password" aria-expanded="false">
@@ -288,7 +288,7 @@
                                                             </div>
                                                             <div class="col-12 d-flex flex-sm-row flex-column justify-content-end">
                                                                 <button @click="cambiarPassword" type="button" class="btn btn-primary mr-sm-1 mb-1 mb-sm-0"><i class="fas fa-save"></i> {{ $t('perfil.guardarCambios') }}</button>
-                                                                <button type="reset" class="btn btn-light"><i class="fas fa-times"></i> {{ $t('comun.cancelar') }}</button>
+                                                                <button type="button" @click="limpiarPassword" class="btn btn-light"><i class="fas fa-times"></i> {{ $t('comun.cancelar') }}</button>
                                                             </div>
                                                         </div>
                                                     </form>
@@ -434,6 +434,11 @@ export default {
             } catch (error) {
                 this.loading = false; // el aviso del error lo muestra http_services.js
             }
+        },
+        limpiarPassword() {
+            this.passwordOld = "";
+            this.passwordNew = "";
+            this.passwordNew2 = "";
         },
         asignarURL(url) {
             var url_nueva = url;

@@ -113,6 +113,7 @@
 </template>
 
 <script>
+import { markRaw } from "vue";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
 import am4themes_animated from "@amcharts/amcharts4/themes/animated";
@@ -135,11 +136,18 @@ export default {
         this.obtenerdatos();
         document.title = 'Estadistica - BiblioPED';
     },
+    beforeUnmount() {
+        this.destruido = true;
+        for (const k of ['chart', 'chart2', 'chart3', 'chart4', 'chart5']) {
+            if (this[k]) { this[k].dispose(); this[k] = null; }
+        }
+    },
     methods: {
         async obtenerdatos() {
             this.loading = true;
             await adminService.estadisticaData().then(respuesta => {
                 this.datos = respuesta.data;
+                if (this.destruido) return;
                 this.generarGrafico(this.datos.busquedas_agrupadas);
                 this.generarGraficoDias(this.datos.data_por_dia);
                 this.generarGraficoMeses(this.datos.data_por_dmes);
@@ -184,7 +192,7 @@ export default {
             scrollbarX.series.push(series);
             chart.scrollbarX = scrollbarX;
 
-            this.chart = chart;
+            this.chart = markRaw(chart);
 
             this.loading = false;
         },
@@ -223,7 +231,7 @@ export default {
             pieSeries.dataFields.value = "litres";
             pieSeries.dataFields.category = "country";
 
-            this.chart2 = chart2;
+            this.chart2 = markRaw(chart2);
 
             this.loading = false;
         },
@@ -276,7 +284,7 @@ export default {
                 return chart.colors.getIndex(target.dataItem.index);
             })
 
-            this.chart3 = chart;
+            this.chart3 = markRaw(chart);
             this.loading = false;
 
         },
@@ -319,7 +327,7 @@ export default {
             chart.cursor = new am4charts.XYCursor();
 
 
-            this.chart4 = chart;
+            this.chart4 = markRaw(chart);
 
             this.loading = false;
         },
@@ -396,22 +404,8 @@ export default {
 
             chart.data = data_grafica;
             
-            this.chart5 = chart;
+            this.chart5 = markRaw(chart);
             this.loading = false;
-        },
-        beforeUnmount() {
-            if (this.chart) {
-                this.chart.dispose();
-            }
-            if (this.chart2) {
-                this.chart2.dispose();
-            }
-            if (this.chart3) {
-                this.chart3.dispose();
-            }
-            if (this.chart4) {
-                this.chart4.dispose();
-            }
         },
     }
 }   

@@ -313,18 +313,42 @@ class CatalogoService
         return $contenido;
     }
 
-    /** @return array<int, string> palabras de 3 o más letras */
+    /** Conectores y palabras sin significado propio (artículos, preposiciones, conjunciones, pronombres): no cuentan para el porcentaje de coincidencia (aparecen en casi todos los textos). */
+private const VACIAS = ['ademas', 'algun', 'alguna', 'algunas', 'algunos', 'ante', 'aquel', 'aquella', 'aquellas', 'aquello', 'aquellos', 'asi', 'aun', 'aunque', 'bajo', 'cada', 'como', 'con', 'contra', 'cual', 'cuales', 'cuando', 'cuanta', 'cuantas', 'cuanto', 'cuantos', 'cuya', 'cuyas', 'cuyo', 'cuyos', 'del', 'desde', 'donde', 'durante', 'ellas', 'ello', 'ellos', 'entonces', 'entre', 'era', 'eran', 'esa', 'esas', 'ese', 'eso', 'esos', 'esta', 'estaba', 'estan', 'estar', 'estas', 'este', 'esto', 'estos', 'excepto', 'fue', 'fueron', 'haber', 'hace', 'hacia', 'han', 'hasta', 'hay', 'incluso', 'las', 'les', 'los', 'luego', 'mas', 'mediante', 'menos', 'mientras', 'mis', 'misma', 'mismas', 'mismo', 'mismos', 'muy', 'ningun', 'ninguna', 'nos', 'nosotros', 'nuestra', 'nuestras', 'nuestro', 'nuestros', 'otra', 'otras', 'otro', 'otros', 'para', 'pero', 'por', 'porque', 'pues', 'que', 'quien', 'quienes', 'salvo', 'segun', 'ser', 'sera', 'sin', 'sino', 'sobre', 'solamente', 'solo', 'son', 'sus', 'tambien', 'tampoco', 'tan', 'tanta', 'tantas', 'tanto', 'tantos', 'toda', 'todas', 'todo', 'todos', 'tras', 'tus', 'una', 'unas', 'uno', 'unos', 'usted', 'vosotros'];
+
+    /** @return array<int, string> palabras de 3 o más letras que no son vacías */
     private function palabras(string $texto): array
     {
-        return array_values(array_filter(explode(' ', $texto), fn ($p) => mb_strlen($p) >= 3));
+        return array_values(array_filter(
+            explode(' ', $texto),
+            fn ($p) => mb_strlen($p) >= 3 && ! in_array($this->sinAcentos($p), self::VACIAS, true),
+        ));
     }
 
-    /** Cuántas de las palabras aparecen completas en el texto. */
+    /** Raíz aproximada para que el plural encuentre el singular y al revés (colores → color, primarios → primario). */
+    private function raiz(string $palabra): string
+    {
+        $largo = mb_strlen($palabra);
+        if ($largo > 6 && str_ends_with($palabra, 'es')) {
+            return mb_substr($palabra, 0, -2);
+        }
+
+        return $largo > 4 && str_ends_with($palabra, 's') ? mb_substr($palabra, 0, -1) : $palabra;
+    }
+
+    /** Minúsculas y sin acentos, para que «celula» encuentre «célula». */
+    private function sinAcentos(string $texto): string
+    {
+        return strtr(mb_strtolower($texto), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u']);
+    }
+
+    /** Cuántas de las palabras aparecen en el texto (sin acentos; la palabra puede ser el inicio de otra: propiedad → propiedades). */
     private function coincidencias(array $palabras, string $contenido): int
     {
+        $contenido = $this->sinAcentos($contenido);
         $n = 0;
         foreach ($palabras as $palabra) {
-            if (preg_match('/\b'.preg_quote($palabra, '/').'\b/i', $contenido)) {
+            if (preg_match('/(?<![\p{L}\p{N}])'.preg_quote($this->raiz($this->sinAcentos($palabra)), '/').'/u', $contenido)) {
                 $n++;
             }
         }
@@ -332,7 +356,13 @@ class CatalogoService
         return $n;
     }
 
-    /** Búsqueda de respaldo cuando casi nada coincide literal: contenidos con más de la mitad de las palabras. */
+    /** Un contenido sirve si tiene más del 60 % de las palabras buscadas. */
+    private function suficientes(int $encontradas, int $total): bool
+    {
+        return $total > 0 && $encontradas / $total > 0.6;
+    }
+
+    /** Búsqueda de respaldo cuando casi nada coincide literal: contenidos con más del 60 % de las palabras. */
     private function buscarPorPalabras(string $texto, int $desde, string $asignatura, string $grado): array
     {
         $palabras = $this->palabras($texto);
@@ -340,13 +370,14 @@ class CatalogoService
 
         foreach ($this->contenido->candidatosPorPalabras($asignatura, $grado) as $candidato) {
             $n = $this->coincidencias($palabras, $candidato->contenido_busqueda->contenido_texto ?? '');
-            if ($n > count($palabras) / 2) {
+            if ($this->suficientes($n, count($palabras))) {
                 $candidato->palabras_encontradas = $n;
+                $candidato->palabras_en_titulo = $this->coincidencias($palabras, (string) ($candidato->contenido_busqueda->titulo ?? ''));
                 $resultados[] = $candidato;
             }
         }
 
-        usort($resultados, fn ($a, $b) => $b->palabras_encontradas <=> $a->palabras_encontradas);
+        usort($resultados, fn ($a, $b) => [$b->palabras_en_titulo, $b->palabras_encontradas] <=> [$a->palabras_en_titulo, $a->palabras_encontradas]);
         $resultados = array_slice($resultados, $desde, self::POR_PAGINA);
 
         foreach ($resultados as $resultado) {
@@ -397,7 +428,7 @@ class CatalogoService
         $palabras = $this->palabras($texto);
         $registros = 0;
         foreach ($this->contenido->candidatosPorPalabras($asignatura, $grado) as $candidato) {
-            if ($this->coincidencias($palabras, $candidato->contenido_busqueda->contenido_texto ?? '') > count($palabras) / 2) {
+            if ($this->suficientes($this->coincidencias($palabras, $candidato->contenido_busqueda->contenido_texto ?? ''), count($palabras))) {
                 $registros++;
             }
         }
