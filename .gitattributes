@@ -7,3 +7,7 @@
 /.github export-ignore
 CHANGELOG.md export-ignore
 *.glb filter=lfs diff=lfs merge=lfs -text
+
+# Los archivos de despliegue se ejecutan en Linux: siempre con saltos de linea LF (aunque se extraigan en Windows).
+docs/despliegue/** text eol=lf
+*.sh text eol=lf

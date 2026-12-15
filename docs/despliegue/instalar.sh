@@ -7,7 +7,7 @@ AQUI="$(cd "$(dirname "$0")" && pwd)"
 export DEBIAN_FRONTEND=noninteractive
 
 apt-get update
-apt-get install -y software-properties-common curl gnupg git unzip ca-certificates lsb-release
+apt-get install -y software-properties-common curl gnupg rsync unzip ca-certificates lsb-release
 add-apt-repository -y ppa:ondrej/php
 
 # MongoDB 7 (repositorio oficial, jammy)
@@ -54,5 +54,5 @@ Listo. Pasos manuales que quedan:
        sudo apt install certbot python3-certbot-nginx && sudo certbot --nginx -d TU_DOMINIO
      (si el nginx aún no arranca por falta del certificado, comenta el bloque 443 y ejecuta certbot primero)
   2. Crear el usuario de MongoDB y activar la autenticación (ver README.md, paso 2).
-  3. Clonar el código en /var/www/biblioteca, crear el .env y ejecutar:  sudo bash docs/despliegue/desplegar.sh
+  3. Copiar el proyecto (sudo bash copiar-desde-disco.sh RUTA), crear el .env y ejecutar:  sudo bash desplegar.sh
 TXT
