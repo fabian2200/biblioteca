@@ -146,6 +146,19 @@ export default {
         async convertirHTMLtoPDF(item){
             const $elementoParaConvertir = document.createElement("div");
             $elementoParaConvertir.innerHTML = sanear(item.data);
+            // Los subrayados son clases CSS que aquí pueden no estar cargadas: se aplican en línea para que salgan en el PDF.
+            const estilos = {
+                highlight1: 'background-color:#ffdd21;',
+                highlight2: 'background-color:#59ddfb;',
+                highlight3: 'background-color:#fe5196;color:#fff;',
+                highlight4: 'background-color:#bcf220;',
+                highlight5: 'background-color:#fff;color:#404e67;',
+            };
+            Object.keys(estilos).forEach(clase => {
+                $elementoParaConvertir.querySelectorAll('.' + clase).forEach(el => {
+                    el.style.cssText += estilos[clase];
+                });
+            });
             var self = this;
             self.tituloModal = item.titulo;
             self.isLoading = true;

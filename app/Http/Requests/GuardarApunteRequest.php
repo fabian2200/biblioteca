@@ -10,7 +10,7 @@ class GuardarApunteRequest extends SolicitudApi
             'id_contenido' => ['required', 'regex:/^[0-9]{1,12}$/'],
             'tipo_contenido' => ['required', ...$this->escalar(20)],
             'titulo' => ['required', ...$this->escalar()],
-            'data' => ['required', ...$this->escalar(1000000)],
+            'data' => ['required', ...$this->escalar(PHP_INT_MAX)],
             'ruta' => ['required', ...$this->escalar()],
         ];
     }
